@@ -5,7 +5,12 @@ keywords: ["Kubernetes", "Helm", "chart", "ingress", "cert-manager", "StatefulSe
 icon: "ship"
 ---
 
+import TryCollabase from "/snippets/try-collabase.mdx";
+import TryNote from "/snippets/try-note.mdx";
+
 Run Collabase in a Kubernetes cluster with the Helm chart that ships in the release package. This guide takes you from an empty namespace to a running installation, and then covers the choices a cluster operator makes: certificates, your own image registry, an external database, scaling and backups.
+
+<TryNote page="installation-kubernetes" />
 
 If you have a single Linux server, the [installation with Docker](/installation) is simpler and fully supported. You do not need Kubernetes to run Collabase.
 
@@ -469,3 +474,7 @@ Collect `kubectl get pods -n collabase` and the log of the failing pod or job be
     Plan how you keep Collabase current.
   </Card>
 </CardGroup>
+
+---
+
+<TryCollabase page="installation-kubernetes" />

@@ -5,7 +5,12 @@ keywords: ["Kubernetes", "Helm", "Chart", "Ingress", "cert-manager", "StatefulSe
 icon: "ship"
 ---
 
+import TryCollabaseDe from "/snippets/try-collabase-de.mdx";
+import TryNoteDe from "/snippets/try-note-de.mdx";
+
 Betreibe Collabase mit dem Helm-Chart aus dem Release-Paket in einem Kubernetes-Cluster. Dieser Leitfaden führt dich von einem leeren Namespace zu einer laufenden Installation. Danach behandelt er die Entscheidungen, die ein Cluster-Betreiber trifft: Zertifikate, eigene Image-Registry, externe Datenbank, Skalierung und Backups.
+
+<TryNoteDe page="installation-kubernetes" />
 
 Hast du einen einzelnen Linux-Server, ist die [Installation mit Docker](/installation) einfacher und vollständig unterstützt. Für Collabase brauchst du Kubernetes nicht.
 
@@ -469,3 +474,7 @@ Sammle `kubectl get pods -n collabase` und das Log des fehlgeschlagenen Pods ode
     Planen, wie du Collabase aktuell hältst.
   </Card>
 </CardGroup>
+
+---
+
+<TryCollabaseDe page="installation-kubernetes" />

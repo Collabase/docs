@@ -1,10 +1,16 @@
 {
   "language": "de",
   "navbar": {
+    "links": [
+      {
+        "label": "Proof of Concept",
+        "href": "https://collabase.ch/anfrage?utm_source=docs&utm_medium=referral&utm_campaign=docs-cta&utm_content=navbar-poc"
+      }
+    ],
     "primary": {
       "type": "button",
-      "label": "Zur Website",
-      "href": "https://collabase.ch"
+      "label": "Kostenlos testen",
+      "href": "https://collabase.ch/testen?utm_source=docs&utm_medium=referral&utm_campaign=docs-cta&utm_content=navbar-test"
     }
   },
   "footer": {
@@ -33,7 +39,7 @@
     ]
   },
   "banner": {
-    "content": "Die Leitfäden gibt es auf Deutsch. Die App-Referenz und die Administration liegen nur auf Englisch vor.",
+    "content": "Collabase kostenlos ausprobieren: [Test starten](https://collabase.ch/testen?utm_source=docs&utm_medium=referral&utm_campaign=docs-cta&utm_content=banner).",
     "dismissible": true
   },
   "labels": {
