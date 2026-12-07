@@ -540,6 +540,7 @@
                 "pages": [
                   "developer/overview",
                   "developer/app-sdk",
+                  "developer/app-clients",
                   "developer/collakit",
                   "developer/mcp",
                   "developer/plug-sdk",
@@ -1391,6 +1392,7 @@
                 "pages": [
                   "developer/overview",
                   "developer/app-sdk",
+                  "developer/app-clients",
                   "developer/collakit",
                   "developer/mcp",
                   "developer/plug-sdk",
