@@ -1,0 +1,431 @@
+---
+title: "App clients"
+sidebarTitle: "App clients"
+icon: "monitor-smartphone"
+description: "The contract for desktop apps and agents that belong to a Collabase app: sign-in, sessions, calls, files in parts and error codes."
+---
+
+An app client is a program outside Collabase that belongs to an app: a desktop application or an agent on a device. It signs in as a person, opens a session and then calls the endpoints of the app, uploads and downloads files and takes work from queues.
+
+<Note>
+  The platform for apps and clients is announced for **Q4 2026**. This page is the contract of the **preview**. Names and limits can still change until the platform is published, and changes follow the rules under [Versioning](#versioning).
+</Note>
+
+## Overview
+
+A client talks to one app on one instance. Every request goes to `/api/app-clients/<appId>/...` on the address of the instance. The app declares what the client may use in its manifest:
+
+- `clients`: the clients that belong to the app. Each entry has the `clientId`, which is the HTTPS address of the metadata document of the client, and the kinds `desktop` or `agent` that it may use.
+- `clientEndpoints`: the endpoints a client can call. Each one runs a function of the app.
+- `fileCollections`: the places where a client can store files.
+- `mcpTools` and `aiContext`: what AI assistants and clients get from the app.
+
+Here is the part of a manifest that declares a client, two endpoints and a file collection:
+
+```json manifest.json
+{
+  "clients": [
+    { "clientId": "https://sync.example.com/client.json", "kinds": ["desktop", "agent"] }
+  ],
+  "clientEndpoints": [
+    { "name": "echo", "function": "echo", "clientKinds": ["desktop", "agent"] },
+    { "name": "nextJob", "function": "nextJob", "clientKinds": ["agent"], "waitSeconds": 20 }
+  ],
+  "fileCollections": [
+    {
+      "name": "exports",
+      "maxBytes": 524288000,
+      "contentTypes": ["application/pdf", "image/*"],
+      "binding": "entity",
+      "retentionDays": 30
+    }
+  ]
+}
+```
+
+An administrator confirms the clients when the app is installed. A client that is not declared in a manifest cannot use the contract.
+
+Every response is `{ "data": ... }` or `{ "error": { "code": "...", "message": "..." } }`. The status codes are listed under [Error codes](#error-codes).
+
+## Sign-in
+
+A client signs in with OAuth 2.0, the authorization code flow with PKCE. The person approves the client in the browser, and the client then acts with the rights of that person, no more.
+
+<Steps>
+  <Step title="Read the metadata">
+    Fetch `/.well-known/oauth-protected-resource/api/app-clients` from the instance. It names the resource, the authorization server and the scopes.
+
+    ```json response
+    {
+      "resource": "https://collabase.example.com/api/app-clients",
+      "authorization_servers": ["https://collabase.example.com"],
+      "bearer_methods_supported": ["header"],
+      "scopes_supported": ["appclients:read", "appclients:write"]
+    }
+    ```
+  </Step>
+  <Step title="Start the flow">
+    Send the person to the authorization server with your `clientId`, the PKCE challenge, `resource=https://collabase.example.com/api/app-clients` and the scopes `appclients:read appclients:write`. A token carries exactly one resource.
+  </Step>
+  <Step title="Send the token">
+    Send the access token as `Authorization: Bearer <token>` on every request. Refresh it with the refresh token before it expires.
+  </Step>
+</Steps>
+
+| Scope | Allows |
+| --- | --- |
+| `appclients:read` | Read-only use, such as the read-only tools of an app |
+| `appclients:write` | Everything a client does on this page |
+
+A token for `/api/app-clients` does not work on `/api/v1` or any other resource. A client that is not registered for the app gets `APP_CLIENT_NOT_REGISTERED`, even with a valid token.
+
+When a token is missing, expired or no longer allowed, the answer is `401` with `invalid_token` and a `WWW-Authenticate` header that points to the metadata document:
+
+```http response
+HTTP/1.1 401 Unauthorized
+WWW-Authenticate: Bearer resource_metadata="https://collabase.example.com/.well-known/oauth-protected-resource/api/app-clients"
+```
+
+```json response
+{ "error": { "code": "invalid_token", "message": "The access token has expired." } }
+```
+
+Refresh the token once and repeat the request. If that fails too, ask the person to sign in again.
+
+## Sessions
+
+After signing in, a client opens a session. A session names the device and the kind of client, and every later request carries it.
+
+```http request
+POST /api/app-clients/qa.sync/sessions
+Authorization: Bearer <token>
+Content-Type: application/json
+```
+
+```json body
+{ "kind": "desktop", "name": "QA Desktop", "platform": "macos" }
+```
+
+| Field | Rules |
+| --- | --- |
+| `kind` | `desktop` or `agent`, and a kind the app allows for this client |
+| `name` | 1 to 80 characters, shown to the person and to administrators |
+| `platform` | optional, up to 40 characters |
+
+The answer is `201`:
+
+```json response
+{ "data": { "sessionId": "sess_1" } }
+```
+
+Send the id in the header `X-Client-Session` on every other request. A session that is missing, unknown, revoked or that belongs to another person or app gets `401` with `APP_CLIENT_SESSION_INVALID`. Open a new session in that case.
+
+A person can revoke a session in Collabase, and an administrator can revoke the sessions of others. Revoking ends the sign-in of that person at this client: all devices of the person sign out, and the next request fails with `invalid_token`.
+
+## Calling an endpoint
+
+An endpoint runs a function of the app and returns its result. Every call is a `POST` with a JSON body.
+
+```http request
+POST /api/app-clients/qa.sync/call/echo
+Authorization: Bearer <token>
+X-Client-Session: sess_1
+Content-Type: application/json
+```
+
+```json body
+{ "hello": "world" }
+```
+
+```json response
+{ "data": { "hello": "world" } }
+```
+
+The body is limited by `maxBytes` of the endpoint, at most 262144 bytes (256 KB). A larger body gets `413` with `PAYLOAD_TOO_LARGE`. An endpoint that is not declared gets `404` with `NOT_FOUND`. The function of the app receives the body, the query and the kind, id and name of your session.
+
+### Repeat a call safely
+
+Send the header `Idempotency-Key` with a value of your choice, such as a UUID, on calls that must not run twice. If the network fails and you repeat the call with the same key and the same body, you get the stored answer and the function does not run again. The same key with another body gets `409` with `IDEMPOTENCY_KEY_REUSED`. Keys are kept for 24 hours per session.
+
+The key does not protect two calls that run at the same moment with the same key. Wait for the first answer before you repeat.
+
+### Wait for work
+
+An endpoint with `waitSeconds` holds the request open until the function has a result or the time is over. The time is at most 20 seconds. If there is no result in time, the answer is `200` with `null`, and the client calls again.
+
+```json response
+{ "data": null }
+```
+
+Endpoints with `waitSeconds` do not accept an `Idempotency-Key`: the call gets `422` with `VALIDATION_ERROR`. Waiting calls do not count against the rate limit of the session.
+
+## Files
+
+A client stores files in a collection that the app declares. Files go up in parts of 8 MB, so a large file survives a broken connection and can resume where it stopped.
+
+| Rule | Value |
+| --- | --- |
+| Part size | 8388608 bytes (8 MB), fixed. The last part is smaller |
+| Parts | Counted from 0 |
+| Largest file | `maxBytes` of the collection, at most 500 MB |
+| Hashes | SHA-256 as 64 lowercase hex characters |
+| States | `UPLOADING`, then `READY` |
+
+### The digest
+
+The digest of a file is the SHA-256 hash of the raw hashes of its parts, joined in the order of the parts. Take the 32 raw bytes of each part hash, not their hex text, put them one after the other and hash the result. Write it in lowercase hex. The digest is known before the upload, so a client computes it in a first pass over the file.
+
+The download returns the digest as the `ETag`, in quotation marks.
+
+### Upload a file
+
+<Steps>
+  <Step title="Create the file">
+    Send the name, the size, the digest and the content type. The collection is part of the path.
+
+    ```http request
+    POST /api/app-clients/qa.sync/files/exports
+    Authorization: Bearer <token>
+    X-Client-Session: sess_1
+    ```
+
+    ```json body
+    {
+      "name": "forty.txt",
+      "size": 40,
+      "digest": "a0aa873b4c63c8a22dbe577c29b331181c6bc401fb92dce68e17e22d937d7ab5",
+      "contentType": "text/plain"
+    }
+    ```
+
+    The answer is `201`. The example uses a mock server with a part size of 16 bytes, so the file has three parts:
+
+    ```json response
+    { "data": { "fileId": "file_1", "partSize": 16, "partCount": 3 } }
+    ```
+
+    You can add `spaceId`, `entityRef` and `documentId` to bind the file to a space, an object or a document. A collection with `binding: "entity"` requires a binding.
+  </Step>
+  <Step title="Send the parts">
+    Send each part as the raw body of a `PUT` and give its SHA-256 hash in `X-Part-Sha256`.
+
+    ```http request
+    PUT /api/app-clients/qa.sync/files/file_1/parts/0
+    Authorization: Bearer <token>
+    X-Client-Session: sess_1
+    X-Part-Sha256: c6a8c7c40aa994b13b5dfae77ba5f4e6a2917d35fbd469744cbfcbb48a6084d5
+    ```
+
+    ```json response
+    { "data": { "received": 0 } }
+    ```
+
+    Repeating a part with the same hash is safe. A different hash for an index that exists gets `409` with `PART_CONFLICT`: create the file again.
+  </Step>
+  <Step title="Complete the file">
+    ```http request
+    POST /api/app-clients/qa.sync/files/file_1/complete
+    ```
+
+    ```json response
+    { "data": { "fileId": "file_1", "status": "READY" } }
+    ```
+
+    The server compares the digest of the stored parts with the one you announced. Only then is the file `READY` and visible.
+  </Step>
+</Steps>
+
+### Resume an upload
+
+Read the file to see which parts arrived, and send only the missing ones.
+
+```http request
+GET /api/app-clients/qa.sync/files/file_1
+```
+
+```json response
+{
+  "data": {
+    "status": "UPLOADING",
+    "size": 40,
+    "digest": "a0aa873b4c63c8a22dbe577c29b331181c6bc401fb92dce68e17e22d937d7ab5",
+    "partCount": 3,
+    "received": [0]
+  }
+}
+```
+
+While a file is `UPLOADING`, only the person who started it can see it. Everyone else gets `404`. An upload that stays unfinished for 24 hours is removed.
+
+### Download a file
+
+```http request
+GET /api/app-clients/qa.sync/files/file_1/content
+```
+
+The answer is the file itself, with the headers `ETag`, `Content-Length` and `Accept-Ranges: bytes`. A file that is not `READY` gets `404`.
+
+Send `Range` to read a part of the file. The answer is `206` with `Content-Range`:
+
+```http request
+GET /api/app-clients/qa.sync/files/file_1/content
+Range: bytes=0-9
+```
+
+```http response
+HTTP/1.1 206 Partial Content
+Content-Range: bytes 0-9/40
+Content-Length: 10
+```
+
+A range outside the file gets `416` with `RANGE_NOT_SATISFIABLE` and the header `Content-Range: bytes */40`.
+
+### Delete a file
+
+`DELETE /api/app-clients/qa.sync/files/file_1` removes a file. Only the person who uploaded it and administrators can do this. The answer is `{ "data": { "success": true } }`.
+
+### Limits
+
+The storage of an app is limited in bytes and in number of files. A new file over the limit gets `507` with `QUOTA_EXCEEDED`. Up to four parts are accepted at the same moment on one server, and a busy server answers `429` with `RATE_LIMITED` and `Retry-After`.
+
+## Leases
+
+A client that must not do the same work as another client needs a lease: one owner holds a job for a limited time, and a second client sees that it is taken. Clients do not call a lease endpoint. The app offers endpoints, and its functions hold the lease on the platform.
+
+The fixture app `qa.sync` shows the pattern with three endpoints:
+
+| Endpoint | Body | Answer |
+| --- | --- | --- |
+| `claimJob` | `{ "owner": "agent-a" }` | `{ "data": { "jobId": "job_1", "epoch": 1 } }`, or `{ "data": null }` while the job is held |
+| `extendJob` | `{ "jobId", "owner", "epoch" }` | `{ "data": { "extended": true } }` |
+| `completeJob` | `{ "jobId", "owner", "epoch" }` | `{ "data": { "done": true } }` |
+
+The `epoch` rises with every new owner. When `extendJob` or `completeJob` answers `{ "data": { "lost": true } }`, another client has taken the job over, so stop the work and discard its result. A lease that is not extended in time expires, and the next `claimJob` wins it with a higher `epoch`.
+
+An endpoint with `waitSeconds` works well for a claim: agents call it and get a job as soon as one is ready, with `null` when the time is over.
+
+## MCP tools of an app
+
+An app can add tools to the MCP endpoint of Collabase, so that AI assistants such as Claude can use the app. These tools do not use the client contract. They are declared in the manifest, and an assistant signs in as for any other MCP connection. See [Collabase MCP](/developer/mcp).
+
+A tool has a `name`, a `description` and an `inputSchema` in JSON Schema, at most 16 KB. The assistant sees it as `<slug>__<name>`, where `<slug>` is the slug of the app. The whole name has at most 64 characters from `A-Z`, `a-z`, `0-9`, `_` and `-`, and the part `<name>` has at most 40.
+
+```json manifest.json
+{
+  "mcpTools": [
+    {
+      "name": "createNote",
+      "description": "Create a note.",
+      "inputSchema": {
+        "type": "object",
+        "properties": { "title": { "type": "string" } },
+        "required": ["title"]
+      },
+      "write": true,
+      "function": "createNote",
+      "applyFunction": "createNote",
+      "undoFunction": "removeNote"
+    }
+  ]
+}
+```
+
+- A tool with `write: false` runs at once with the rights of the person.
+- A tool with `write: true` changes nothing when the assistant calls it. Its `function` returns a summary and the arguments to apply, and Collabase stores them as a proposal. The person confirms or rejects the proposal in Collabase, and a confirmed one runs `applyFunction`. A tool can add `undoFunction` so the person can undo it. A proposal expires after 24 hours.
+- `write: true` requires `applyFunction`, and `applyFunction` and `undoFunction` are not allowed on a tool with `write: false`.
+
+## Error codes
+
+Every error has the form `{ "error": { "code": "...", "message": "..." } }`. Read the `code`, not the `message`.
+
+| Status | `code` | When |
+| --- | --- | --- |
+| 401 | `invalid_token` | The bearer token is missing, expired or not valid for the resource, or the account, the consent or the client is no longer allowed. The response has `WWW-Authenticate` |
+| 401 | `APP_CLIENT_SESSION_INVALID` | `X-Client-Session` is missing, unknown, revoked or belongs to another person or app |
+| 403 | `APP_CLIENT_NOT_REGISTERED` | The client is not registered for this app |
+| 403 | `APP_CLIENT_KIND_NOT_ALLOWED` | The kind of the session is not allowed for the client or the endpoint |
+| 403 | `FORBIDDEN` | The app is not active, the person may not use it or the binding of the file is not allowed |
+| 404 | `NOT_FOUND` | The endpoint, the collection or the file is unknown. This includes a file of another person that is still `UPLOADING`, and the content of a file that is not `READY` |
+| 409 | `IDEMPOTENCY_KEY_REUSED` | The same `Idempotency-Key` was sent with another body |
+| 409 | `PART_CONFLICT` | The same part index was sent with another hash |
+| 409 | `DIGEST_MISMATCH` | The digest of the parts is not the one announced when the file was created |
+| 409 | `FILE_NOT_UPLOADING` | A part or the completion was sent for a file that is already `READY` |
+| 409 | `AI_CONTEXT_NOT_ACCEPTED` | A request for Collabase AI carried context without `contextAccepted`. The `message` names the scope |
+| 413 | `PAYLOAD_TOO_LARGE` | The body is over `maxBytes` of the endpoint or over the part size, or the file is over `maxBytes` of the collection |
+| 416 | `RANGE_NOT_SATISFIABLE` | The range is outside the file. The response has `Content-Range: bytes */<size>` |
+| 422 | `VALIDATION_ERROR` | The body or a header is invalid, an `Idempotency-Key` was sent to an endpoint with `waitSeconds`, or the content type of the file is not allowed |
+| 422 | `PART_HASH_MISMATCH` | The hash of the bytes is not the one in `X-Part-Sha256` |
+| 422 | `PART_SIZE_INVALID` | The part does not have the required size |
+| 422 | `PARTS_MISSING` | The file was completed before all parts arrived |
+| 429 | `RATE_LIMITED` | A limit per session or per app is reached, or a server has no free slot. The response has `Retry-After` in seconds |
+| 502 | `APP_FUNCTION_FAILED` | The function of the app failed: `TIMEOUT`, `MEMORY`, `THROWN` or `EGRESS_DENIED` |
+| 503 | `APP_UNAVAILABLE` | The sandbox service is not reachable or is busy |
+| 507 | `QUOTA_EXCEEDED` | The app has reached its quota of bytes or files |
+
+Successful requests answer `200`, except creating a session and creating a file (`201`) and a download with a range (`206`).
+
+Retry on `429` after the time in `Retry-After`, and on `503` with a growing pause. Do not retry other errors unchanged.
+
+## Versioning
+
+The contract is versioned like the manifest of an app, with semantic versions. A new field or endpoint is a minor change. A change that breaks a client, such as a removed field or a new rule that rejects valid requests, is a major change and comes with a transition period in which both versions work. Write your client so that it ignores fields it does not know.
+
+## Mock server
+
+You can build and test a client without an instance. The mock server speaks this contract, keeps its state in memory and has no dependency.
+
+Install it as a development dependency of your client:
+
+```bash
+npm install --save-dev @getcollabase/app-client-mock
+```
+
+Start it:
+
+```bash
+npx collabase-app-client-mock --port 4010
+```
+
+It prints the address, such as `http://127.0.0.1:4010`, and stops on `Ctrl+C`.
+
+| Option | Default | Effect |
+| --- | --- | --- |
+| `--port <n>` | `4010` | The port to listen on |
+| `--token <value>` | `mock-token` | The bearer token the server accepts |
+| `--part-size <bytes>` | `8388608` | The size of a part. Use a small value so test files fit in a few parts |
+
+The mock server knows one app, `qa.sync`, which must stay unchanged in the path. Another app id gets `403` with `APP_CLIENT_NOT_REGISTERED`. The token `expired-token` always answers `401`. It does not check a signature, and ids come from a counter (`sess_1`, `file_1`, `job_1`), so answers are the same on every run.
+
+| Part | What the mock server has |
+| --- | --- |
+| Client kinds | `desktop` and `agent` |
+| Endpoint `echo` | At most 1024 bytes, returns the body, accepts `Idempotency-Key` |
+| Endpoint `nextJob` | Waits for a value, then returns `null`. Rejects `Idempotency-Key` |
+| Endpoints `claimJob`, `extendJob`, `completeJob` | The lease example from [Leases](#leases) |
+| Collection `exports` | At most 1 MB, `application/pdf` and `text/plain` |
+
+For tests in Node, start the server from code and set more options:
+
+```ts
+import { createMockServer } from "@getcollabase/app-client-mock";
+
+const server = createMockServer({ partSize: 16, quotaBytes: 60, rateLimitAfter: 5, waitSeconds: 1 });
+const { url } = await server.listen();
+
+server.enqueue("nextJob", { jobId: "job_7" });
+
+await server.close();
+```
+
+| Option | Effect |
+| --- | --- |
+| `token`, `expiredToken` | The accepted and the expired token |
+| `appId` | The app id the server knows, `qa.sync` by default |
+| `partSize` | The size of a part |
+| `quotaBytes` | The total size of all files that is accepted. Above it, files get `507` |
+| `rateLimitAfter` | The call of a session from which `429` with `Retry-After: 1` is returned |
+| `waitSeconds` | How long `nextJob` waits, `1` by default |
+
+`enqueue` gives the next waiting call of an endpoint a value, and `close()` ends waiting calls with `{ "data": null }`.
+
+The mock server does not offer MCP tools, the AI endpoint or the endpoints for people.
