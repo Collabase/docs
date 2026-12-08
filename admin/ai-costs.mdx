@@ -147,7 +147,7 @@ Everything above is arithmetic. **Admin → Settings → AI settings → Usage**
 The figures come from your own database, not from the provider's billing API and not from analytics, so the page works with telemetry switched off and needs no extra credentials.
 
 <Note>
-  Cost is calculated from a price list shipped with Collabase, and the page names the date that list was last updated. A model that is not on it contributes its tokens but no cost, and the page says how many requests that affected — the total is then a lower bound, never a guess.
+  Cost is calculated from the two prices you enter on the page under **Token prices**: what your provider charges per one million input tokens and per one million output tokens, and the currency. Until you enter a price, the cost columns show a dash. Self-hosted models can stay at zero.
 </Note>
 
 Re-ranking, if you use the **Language model** option for it, appears as its own line: it is a full model call per search.

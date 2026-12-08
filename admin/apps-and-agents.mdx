@@ -13,6 +13,15 @@ Open **Admin → Members and access → Apps and agents** to control this. Only 
   This page is about outside AI agents that connect to Collabase. The agents that members define inside Studio are a different thing. See [Agents](/automation/agents). The tools of other systems that CollabaseAI and those agents can use are managed under [MCP servers](/admin/mcp-servers).
 </Note>
 
+## Collabase apps
+
+The Collabase mobile apps are built in. They need no registration: **Apps and agents** shows them in the list of applications with the label **Built in**, once the first person has started to sign in. In **Collabase apps**, the switch **Allow mobile apps** decides whether people can sign in with them.
+
+- A newly installed instance has the switch on.
+- An instance that existed before this setting was added has it off after the update. Switch it on when you want the apps.
+- Switching it off asks for confirmation, because it signs every person out of the mobile apps on all devices and removes the apps from their connected apps. Switching it on again does not bring an old sign-in back; people sign in again.
+- A built-in application cannot be deleted. Turn it off with the switch instead.
+
 ## Registration is off by default
 
 An application must be known to Collabase before it can ask anyone for access. Two ways exist, and both are off until you switch one on.
@@ -56,6 +65,10 @@ Guests cannot connect agents.
 The list shows every application that registered, how it registered, the address it returns to and the date.
 
 To remove an application, select the bin icon and confirm. Its tokens and the consent of every member are deleted at once, and its next call is refused. The application can register again only while a registration setting is on.
+
+## How long an application stays signed in
+
+The **Maximum session lifetime** of the [session policy](/admin/security-policies) also limits applications and AI agents. Renewing access never extends it: once that time has passed since a member signed in to the application, it must ask for access again. With the default of 30 days, an agent that used to renew without end now needs a new sign-in about once a month. The maximum session lifetime counts from the sign-in, not from the last use.
 
 ## Take access away from one member
 

@@ -1,0 +1,62 @@
+---
+title: "Capture"
+sidebarTitle: "Overview"
+description: "Record a conversation in the browser, get a transcript in the meeting, and decide who reads it. Audio never leaves your installation."
+icon: "mic"
+---
+
+import TryCollabase from "/snippets/try-collabase.mdx";
+
+<Note>
+Capture is an experimental app. It is off on a standard installation until a system administrator switches it on in **Settings → Collabase Lab**. A group also needs the Capture app right under **Administration → Groups → App access**.
+</Note>
+
+Capture records a conversation without a bot and turns it into a transcript on the [meeting](/meetings/overview). It runs on your own installation: the audio never goes to a third party, and no meeting tool tells the other people in the call that you record.
+
+## What works today {#today}
+
+| You can | Page |
+|---|---|
+| Record a meeting, or a conversation without an appointment, in the browser, after you confirm that everyone is informed | [Record a meeting](/capture/record-a-meeting) |
+| Read the transcript, see who may read it and delete it | [Transcripts](/capture/transcripts) |
+| Get a note with what was discussed, decisions and next steps, with a template that fits the meeting | [Notes](/capture/notes) |
+| Give or withdraw your consent before text goes to a cloud AI provider | [AI and privacy in Capture](/capture/ai-and-privacy) |
+| Read transcripts and the list of recordings from another system | [Capture API](/api/capture/overview) |
+
+## In preparation {#in-preparation}
+
+These parts are not available yet, so do not plan around them:
+
+- Recording from the desktop app, with the sound of the computer and the microphone.
+- Transcription on your own device.
+
+## Who can record and who can read {#who}
+
+| Person | Can |
+|---|---|
+| Person with the Capture app right | Start a recording in a meeting they take part in, or a recording without a meeting |
+| Organizer and participants with an account | Read the transcript of the meeting |
+| Guests, space readers and administrators who did not take part | Not read it |
+
+Reading a transcript does not depend on the app right. A transcript that exists stays readable after an administrator switches Capture off.
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Record a meeting" icon="mic" href="/capture/record-a-meeting">
+    Confirm, record and follow the transcript.
+  </Card>
+  <Card title="Transcripts" icon="file-text" href="/capture/transcripts">
+    Who reads a transcript, and how to delete it.
+  </Card>
+  <Card title="Notes" icon="notebook-pen" href="/capture/notes">
+    The note of a recording and its templates.
+  </Card>
+  <Card title="Administration" icon="settings" href="/capture/administration">
+    Switch Capture on and run the transcriber.
+  </Card>
+</CardGroup>
+
+---
+
+<TryCollabase page="capture-overview" />

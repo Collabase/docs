@@ -55,6 +55,8 @@ This typically takes 2 to 5 minutes, depending on your connection. Pre-update ba
 
 New versions occasionally need new configuration. The update script adds missing keys to `.env` and generates new secrets itself. If the output warns about new configuration, review `.env` afterwards.
 
+The update adds the transcriber for meeting capture, with its secret, and starts it. It needs up to 4 GB of RAM and 2 CPUs while it transcribes, see [System requirements](/admin/system-requirements#cpu-and-memory). If it cannot start, the update still completes and meeting capture reports `degraded`.
+
 ## Update on Kubernetes {#kubernetes}
 
 Unpack the new release package and run an upgrade with the values file you used for the install. The chart installs the version it belongs to, so the new package moves every image to the new release.

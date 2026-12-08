@@ -1,0 +1,71 @@
+---
+title: "Record a meeting"
+description: "Start a recording in the browser, confirm that everyone is informed, take notes while you record, and find out what happens when the connection breaks."
+---
+
+You record in the browser with your microphone. Capture sends the audio to your installation while you record, turns it into text after you end the recording, and then deletes the audio. You need the Capture app right and, for an existing meeting, you must take part in it with your account.
+
+## Start a recording {#start}
+
+<Steps>
+  <Step title="Choose the meeting">
+    Open the meeting you want to record. For a conversation without an appointment, start a new recording instead: Capture creates a meeting with you as organizer. You can change its title and participants afterwards.
+  </Step>
+  <Step title="Confirm that everyone is informed">
+    Before every recording, a dialog asks you to confirm that all participants know they are recorded. The dialog offers a sentence you can copy and read out in your language. Without the confirmation nothing starts. The confirmation counts for this one recording only.
+  </Step>
+  <Step title="Allow the microphone">
+    Your browser asks for access to the microphone. If you refuse, the recording does not start and the message names the reason.
+  </Step>
+  <Step title="Record">
+    Pause and resume as often as you like, without a new confirmation. End the recording when the conversation is over.
+  </Step>
+</Steps>
+
+If someone already records this meeting, a second recording does not start and the message names who records. A meeting can have several recordings one after the other, never two at the same time.
+
+<Warning>
+You are responsible for informing the participants. Capture does not tell the other people in a call or in the room that they are recorded.
+</Warning>
+
+## Languages {#languages}
+
+Capture transcribes German, English, French and Italian. The language is detected, or you choose it. Italian shows a quality notice: its accuracy is still being checked, so read the transcript before you rely on it. A conversation that changes language halfway may be transcribed less well.
+
+## Notes while you record {#notes}
+
+While you record, write down what matters to you next to the recording. Enter adds a note, Shift+Enter starts a new line. Each note carries the moment you wrote it. The AI reads your notes together with the transcript and treats them as what mattered to you. Your notes stay readable by you alone and are not deleted when the transcript is deleted.
+
+## What the browser does not do {#limits}
+
+- It records the microphone only, not the sound of the computer. The transcript says so, and it does not tell the speakers apart.
+- It shows no live text. The transcript appears after you end the recording.
+- A recording ends on its own after 4 hours. Capture then offers a new one.
+
+## After you end the recording {#after}
+
+The transcript is made on your installation, and the page shows the state: uploaded, waiting, running, done or failed. The audio is kept only until the transcript exists, and never longer than 24 hours after the end of the recording.
+
+If the connection breaks or you close the tab, at most the last 30 seconds are lost. A recording without any sign of life is interrupted and ended for you, and the part that was already uploaded is processed.
+
+## Troubleshooting {#troubleshooting}
+
+**Transcription is not available.**
+The transcription service is not installed or does not answer. The audio stays for up to 24 hours and you are notified. Ask an administrator to check the service, then choose **Process again** in the meeting.
+
+**You were notified that the transcript failed.**
+The notice says whether the audio is still kept and for how many hours. While it is kept, choose **Process again** in the meeting. After that the audio is gone, and keywords and the text saved so far remain.
+
+**The recording does not start.**
+You may lack the Capture app right, you may not take part in the meeting, or the browser blocked the microphone. A person without the app right does not see the entry point at all.
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Transcripts" icon="file-text" href="/capture/transcripts">
+    Read a transcript and decide who may.
+  </Card>
+  <Card title="AI and privacy in Capture" icon="shield" href="/capture/ai-and-privacy">
+    What leaves your installation, and when.
+  </Card>
+</CardGroup>

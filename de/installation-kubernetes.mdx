@@ -51,10 +51,11 @@ Das Chart erstellt sechs Workloads mit je einer Instanz und zwei einmalige Jobs.
 | **Dokument-Prozessor** | Deployment | Dateikonvertierung und PDF-Export | 1,5 GB | 1 | keines |
 | **Kollaborations-Relay** | Deployment | Live-Bearbeitung, abschaltbar | 768 MB | 1 | keines |
 | **Plug-Sandbox** | Deployment | Isolierte Ausführung von Automation-Plugs, abschaltbar | 2 GB | 2 | 2 GB |
+| **Transkriptionsdienst** | Deployment | Sprache-zu-Text für die Meeting-Aufnahme, abschaltbar | 4 GB | 2 | keines (2 GB im Arbeitsspeicher) |
 | **Migration** | Job | Datenbankänderungen, läuft bei der Installation und vor jedem Upgrade | | | |
 | **Seed** | Job | Legt den ersten Administrator an, läuft nur bei der Installation | | | |
 
-Der Scheduler reserviert 512 MB für die App, 1 GB für die Datenbank und 256 MB für die Sandbox. Das Chart setzt ausserdem kleine CPU-Requests: 250m für die App, je 100m für den Dokument-Prozessor, die Sandbox und das Kollaborations-Relay. Datenbank und Queue setzen keine. Verlangt ein Resource Quota oder ein Limit Range in deinem Namespace mehr, trägst du es in deiner Werte-Datei ein, siehe [Ressourcen anpassen](#ressourcen-anpassen).
+Der Scheduler reserviert 512 MB für die App, 1 GB für die Datenbank, 256 MB für die Sandbox und 1 GB für den Transkriptionsdienst. Der Transkriptionsdienst ruht, bis ein Meeting transkribiert wird. Seine Limits begrenzen ihn auf 2 CPUs und 4 GB, für das Live-Tempo sind 4 CPUs vorgesehen, und auf einem grösseren Node erhöhst du `transcriber.resources.limits.cpu`. Mit `transcriber.enabled: false` lässt du ihn weg. Das Chart setzt ausserdem kleine CPU-Requests: 250m für die App, je 100m für den Dokument-Prozessor, die Sandbox und das Kollaborations-Relay. Datenbank und Queue setzen keine. Verlangt ein Resource Quota oder ein Limit Range in deinem Namespace mehr, trägst du es in deiner Werte-Datei ein, siehe [Ressourcen anpassen](#ressourcen-anpassen).
 
 <Note>
   Mit den Standardeinstellungen laufen die App und ihre Volumes als einzelne Instanz. Für mehr als eine Instanz siehe [Skalieren](#skalieren).
@@ -172,6 +173,7 @@ Viele Cluster können nicht von `ghcr.io` laden. Kopiere die Images in deine Reg
     ghcr.io/collabase/collabase-document-processor
     ghcr.io/collabase/collabase-collab
     ghcr.io/collabase/collabase-sandbox
+    ghcr.io/collabase/collabase-transcriber
     pgvector/pgvector:pg16
     redis:7-alpine
     ```
@@ -241,7 +243,7 @@ secrets:
   existingSecret: collabase-secrets
 ```
 
-Das Secret braucht diese Schlüssel: `postgresPassword`, `nextauthSecret`, `adminPassword`, `pdfPrintToken`, `automationEncryptionKey`, `encryptionKey`, `mailEncryptionKey`, `databaseUrl`, `collabSharedSecret`, `sandboxSharedSecret` und `engineTokenSecret`. Bei S3-Speicher kommen `s3AccessKeyId` und `s3SecretAccessKey` dazu. Erzeuge jeden Wert als Zufallszeichenfolge von mindestens 32 Zeichen.
+Das Secret braucht diese Schlüssel: `postgresPassword`, `nextauthSecret`, `adminPassword`, `pdfPrintToken`, `automationEncryptionKey`, `encryptionKey`, `mailEncryptionKey`, `databaseUrl`, `collabSharedSecret`, `sandboxSharedSecret`, `engineTokenSecret` und `transcriberSharedSecret`. Fehlt der letzte, startet Collabase trotzdem, und die Meeting-Aufnahme bleibt aus. Bei S3-Speicher kommen `s3AccessKeyId` und `s3SecretAccessKey` dazu. Erzeuge jeden Wert als Zufallszeichenfolge von mindestens 32 Zeichen.
 
 Ziehst du eine bestehende Docker-Installation auf Kubernetes um, kopierst du `ENCRYPTION_KEY`, `MAIL_ENCRYPTION_KEY`, `AUTOMATION_ENCRYPTION_KEY`, `NEXTAUTH_SECRET`, `PDF_PRINT_TOKEN` und `POSTGRES_PASSWORD` bei der ersten Installation aus der Datei `.env` in den Abschnitt `secrets` deiner Werte-Datei.
 
@@ -268,6 +270,7 @@ Denselben Block `resources` gibt es für `documentProcessor`, `collab`, `sandbox
 | **Dokument-Prozessor** | `documentProcessor.resources.requests.cpu` | `100m` |
 | **Kollaborations-Relay** | `collab.resources.requests.cpu` | `100m` |
 | **Plug-Sandbox** | `sandbox.resources.requests.cpu` | `100m` |
+| **Transkriptionsdienst** | `transcriber.resources.requests.cpu` | `250m` |
 
 Ohne CPU-Request würde Kubernetes das ganze Limit als Request reservieren. Die kleinen Werte lassen den Scheduler die Pods platzieren, ohne Kerne zu blockieren, die sie nicht brauchen. Wie du die gesamte Installation für dein Team dimensionierst, steht unter [Dimensionierung und Skalierung](/de/admin/scaling). Die Datenbankeinstellungen unter `postgresql.tuning` gehen von einem Node mit mindestens 8 GB RAM aus. Senke `shared_buffers` und `effective_cache_size` auf einem kleineren.
 
@@ -299,7 +302,7 @@ Eine Policy-Engine kann ausserdem Resource Requests und Limits, Images aus freig
 
 ## Netzwerkverbindungen {#netzwerkverbindungen}
 
-Das Chart liefert eine einzige Network Policy mit, für die Plug-Sandbox. Verweigert dein Cluster Verkehr standardmässig, erlaube diese Verbindungen. Alle Ports sind TCP.
+Das Chart liefert eine Network Policy für die Plug-Sandbox und eine für den Transkriptionsdienst mit. Der Transkriptionsdienst nimmt nur Verbindungen der App-Pods und des Worker-Pods an und hat keinen Internetzugang, weil sein Sprachmodell im Image steckt. Verweigert dein Cluster Verkehr standardmässig, erlaube diese Verbindungen. Alle Ports sind TCP.
 
 | Von | Nach | Port | Zweck |
 |---|---|---|---|
@@ -310,6 +313,7 @@ Das Chart liefert eine einzige Network Policy mit, für die Plug-Sandbox. Verwei
 | App | Dokument-Prozessor | 8000 | Dateikonvertierung und PDF-Export |
 | App | Plug-Sandbox | 8100 | Ausführung von Plugs |
 | Plug-Sandbox | App | 3000 | Plugs rufen Collabase zurück auf |
+| App | Transkriptionsdienst | 8001 | Meeting-Transkription |
 | Kollaborations-Relay | App | 3000 | Dokumente speichern |
 | Migrations- und Seed-Jobs | Datenbank | 5432 | Datenbank einrichten |
 | App | Ausserhalb des Clusters | 443 und wie konfiguriert | Anmeldeanbieter, Mail, S3, KI-Anbieter, verbundene Dienste |
@@ -334,6 +338,7 @@ Collabase hat keinen Metrics-Endpunkt für Prometheus. Überwache es mit Probes,
 | **App-Readiness** | `/api/health/ready` auf Port 3000 | Die App erreicht ihre Datenbank. Ein Pod, der das nicht besteht, wird aus dem Service genommen. |
 | **Dokument-Prozessor** | `/health` auf Port 8000 | Der Dienst läuft. |
 | **Plug-Sandbox** | `/health` auf Port 8100 | Antwortet `200`, und `degraded`, wenn die Isolation nicht startet. |
+| **Transkriptionsdienst** | `/health` auf Port 8001 | Antwortet `200`, und `degraded`, wenn sein Secret fehlt. Die Meeting-Aufnahme ist dann aus. |
 | **Logs** | Ausgabe jedes Pods, als JSON | Das Level setzt du mit `app.logLevel`. |
 
 Richte Alarme ein für Pods, die neu starten oder nicht bereit bleiben, für fehlgeschlagene Jobs, für volllaufende Volumes, für ein Zertifikat kurz vor dem Ablauf und für `degraded` in der Health-Antwort. Siehe [Health-Check](/api/health).

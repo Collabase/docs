@@ -1,0 +1,102 @@
+---
+title: "Add results"
+description: "Add accepted recipe results to a work item description, create child items or test cases from them, or create a Collabase Docs page."
+---
+
+Nothing from a recipe changes your data until you add it. You review a block, accept it, and then add the accepted blocks to one of four targets. Everything you add is marked as made by the RE-Assistant.
+
+## The four targets
+
+| Target | What happens | Where it applies |
+|---|---|---|
+| **Description of a work item** | The new wording is appended as a marked section. The existing text stays. | Requirements that came from a work item |
+| **Child items** | Each line becomes a child work item of the requirement | Requirements that came from a work item |
+| **Test cases** | Each Gherkin scenario becomes a test case | Results with Gherkin scenarios |
+| **Page** | The accepted blocks become one new page | Any run |
+
+You need the right to do it in the target. If you may not edit a work item, its description stays unchanged and a message names it.
+
+## Add to a work item
+
+<Steps>
+  <Step title="Accept the blocks">
+    Click **Accept** on every block you want. Edit it first if needed.
+  </Step>
+  <Step title="Open the transfer">
+    Click **Add to work item** on a block, or **Add accepted to work items** to add all accepted blocks at once.
+  </Step>
+  <Step title="Choose the target">
+    Under **Target**, choose **Append to the description**, or **Create each line as a child item of** the work item. For child items, choose the **Type of the new work items**.
+  </Step>
+  <Step title="Confirm">
+    Click **Add**. Progress shows as "done of total". A link takes you to the work item.
+  </Step>
+</Steps>
+
+The section is headed **RE-Assistant: revised wording of** and the date. If the work item already holds an earlier wording, the new one is appended as a second section, and a notice says so.
+
+Child items take their title from the line, cut at 200 characters, and the full text goes into the description. One block creates at most 25 child items. If the project offers no work item type, no child items can be created, but the wording can still be appended.
+
+Adding the same result twice does not create it twice. The message says **already transferred**, and parts created before a failure are not created again.
+
+## Create test cases
+
+<Steps>
+  <Step title="Accept the blocks">
+    Accept the blocks with Gherkin scenarios. A scenario that is not valid Gherkin is listed in red. Correct or remove it first.
+  </Step>
+  <Step title="Open the transfer">
+    Click **Transfer accepted as test cases**.
+  </Step>
+  <Step title="Choose the test project">
+    Choose a **Test project**. Only active test projects where you may create test cases are offered.
+  </Step>
+  <Step title="Confirm">
+    Click **Create test cases**.
+  </Step>
+</Steps>
+
+Each scenario becomes a test case. Its steps become test steps, and the feature and the background become its precondition. A requirement that came from an analysis gets a reference. If a block was transferred before and changed since, its scenarios become new test cases and the earlier ones stay.
+
+Gherkin keywords stay English, whatever language the names and steps are written in.
+
+## Create a page
+
+<Steps>
+  <Step title="Accept the blocks">
+    Accept the blocks you want on the page.
+  </Step>
+  <Step title="Open the dialog">
+    Click **Create page from accepted**.
+  </Step>
+  <Step title="Fill in the page">
+    Enter the **Title of the page** and choose a **Space**. Optionally choose a **Parent page**.
+  </Step>
+  <Step title="Create">
+    Click **Create page**. **Open page** takes you to it.
+  </Step>
+</Steps>
+
+The page is created as a draft. Tables stay tables, and the page says **Created with the RE-Assistant**. Only spaces with Collabase Docs where you may create pages are offered.
+
+<Note>
+Every addition is recorded in the audit log: **RE-Assistant: work items extended**, **work items created**, **test cases created** and **page created**.
+</Note>
+
+## Troubleshooting
+
+| Message | What to do |
+|---|---|
+| The wording still holds placeholders for people. Replace them before accepting. | Edit the block and put the names in place of the placeholders. |
+| The work item was changed at the same time. Nothing was added; try again. | Click **Add** again. |
+| You may not edit the work item. Its description is unchanged. | Ask someone with the right, or choose another target. |
+| The run was changed in another window at the same time. Nothing was added; try again. | Reload the run and add again. |
+| Your latest changes could not be saved first. Nothing was added. | Try again. |
+| The transfer stopped. What was added stays; try again for the rest. | Click **Add** again. Parts already added are not added twice. |
+| This space has no active test project where you may create test cases. | Choose another space or test project. |
+| The page could not be created. Try again. | Try again. |
+
+## Next steps
+
+- [My results](/re-assistant/my-results)
+- [Test Management](/test-management/overview)

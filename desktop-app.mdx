@@ -117,6 +117,48 @@ macOS refuses to let an unsigned application update itself. Check **Collabase �
 updates…** now and then, or watch the [download page](https://collabase.ch/en/download).
 </Note>
 
+## Recording meetings (in preparation) {#recording}
+
+Recording from the desktop app is in preparation and not available yet. Today you record meetings in the browser, see [Record a meeting](/capture/record-a-meeting).
+
+Once it arrives, the app records your microphone and, on Windows, the sound of the computer as two separate tracks. On macOS it records the microphone only for now: system sound follows once it has been measured there. The app needs these permissions from your operating system:
+
+| Permission | macOS | Windows |
+|---|---|---|
+| Microphone | **System Settings → Privacy & Security → Microphone** | **Settings → Privacy & security → Microphone** |
+| Sound of the computer | Not recorded yet, no permission needed | Needs no separate permission |
+
+The app will never record in secret. If the sound of the computer is not available, it says so and records the microphone only.
+
+### Install a speech model without internet {#offline-model}
+
+For transcription on your computer the app needs a speech model. Normally it downloads the model itself. On a computer without internet access you copy it in by hand:
+
+<Steps>
+  <Step title="Download the file">
+    On a computer with internet access, download the model file from the address below the table. Pick the model the app recommends for your computer.
+  </Step>
+  <Step title="Open the model folder">
+    In the app, choose **Help → Open log folder**. Next to the log, create the folder `capture-models` if it does not exist. The folder is usually `~/Library/Application Support/Collabase` on macOS, `%APPDATA%\Collabase` on Windows and `~/.config/Collabase` on Linux.
+  </Step>
+  <Step title="Copy the file">
+    Copy the file into `capture-models` and add `.part` to its name, for example `ggml-medium.bin.part`.
+  </Step>
+  <Step title="Install it">
+    Start the model download in the app. It finds the complete file, checks its SHA-256 checksum without going online and installs it. A file with a different checksum is deleted.
+  </Step>
+</Steps>
+
+| Model | File name | Size | SHA-256 |
+|---|---|---|---|
+| `small` | `ggml-small.bin` | 488 MB | `1be3a9b2063867b937e64e2ec7483364a79917e157fa98c5d94b5c1fffea987b` |
+| `medium` | `ggml-medium.bin` | 1.5 GB | `6c14d5adee5f86394037b4e4e8b59f1673b6cee10e3cf0b11bbdbee79c156208` |
+| `large-v3-turbo` | `ggml-large-v3-turbo.bin` | 1.6 GB | `1fc70f774d38eb169993ac391eea357ef47c88757ef72ee5943879b7e8e2bc69` |
+
+The files come from `https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/<file name>`. To check a file yourself, run `shasum -a 256 <file>` on macOS or Linux, or `certutil -hashfile <file> SHA256` on Windows.
+
+The unsigned build also affects these steps: you open the app once with **Open Anyway** as described above before your system lets you grant a permission. A signed and notarized build for macOS is planned. Until it exists, the manual release stays necessary.
+
 ## Managing your signed-in devices
 
 A desktop sign-in is an ordinary session. It appears under **Settings → Security → Active

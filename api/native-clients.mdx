@@ -7,11 +7,38 @@ A native app signs people in through the browser, receives a token for the API a
 
 ## Before you start
 
-An administrator has to allow applications to register themselves, or has to register your app. Each person decides on a consent page what the app may do for them.
+An administrator has to allow applications to register themselves. Each person decides on a consent page what the app may do for them. Collabase's own apps need neither: see [Collabase's own apps](#collabases-own-apps).
 
 <Warning>
   An app never gets more than the person may do. A guest cannot connect an app at all, and scopes that answer about everyone on the instance go to system administrators only.
 </Warning>
+
+## Check compatibility
+
+Before the sign-in, an app can ask the server whether they work together. The call needs no token.
+
+```bash
+curl "https://your-collabase.ch/api/v1/handshake"
+```
+
+```json
+{
+  "data": {
+    "serverVersion": "1.3.0",
+    "clients": { "ios": { "minVersion": "1.0.0", "allowed": true } },
+    "capabilities": []
+  }
+}
+```
+
+| Field | Meaning |
+|---|---|
+| `serverVersion` | The version of the server, the same one the login page shows in its footer. |
+| `clients.ios.minVersion` | The oldest Collabase iOS app version this server expects. |
+| `clients.ios.allowed` | `false` when an administrator switched the Collabase mobile apps off. The value changes at once. |
+| `capabilities` | Names of optional functions this server offers. Empty for now. |
+
+The app compares the versions itself (`MAJOR.MINOR.PATCH`): it shows a message when `serverVersion` is older than the app needs, when the app is older than `minVersion`, or when `allowed` is `false`. The route is limited per IP address like the other open API calls and answers `500` when the server cannot read its settings, never `allowed: true`.
 
 ## Sign in
 
@@ -37,16 +64,87 @@ An administrator has to allow applications to register themselves, or has to reg
   A token is valid for one resource only. A token issued for the MCP endpoint does not work on `/api/v1`, and a request for both resources at once is refused. An app that already connected for the MCP endpoint is asked to agree again for `/api/v1`.
 </Note>
 
+## Collabase's own apps {#collabases-own-apps}
+
+Every instance knows the Collabase iOS app. Nothing has to be registered and no address is fetched. The app uses the client `collabase-ios`, a public client without a secret that must use PKCE.
+
+| | |
+|---|---|
+| Redirect address | `app.collabase.ios:/oauth`, a private scheme with a single slash. Any other address is refused without sending a code to it. |
+| Resource | Exactly one: `resource=https://your-collabase.ch/api/v1`. |
+| Scopes | `offline_access`, `me:read`, `me:write`, `notifications:read` and `notifications:write`. A request for another scope is refused with `invalid_scope`. |
+| Access token | Valid for 15 minutes. Refresh it with the refresh token. |
+
+There is no consent page. The sign-in in the browser ends in the app, the person receives a mail the first time, and the app appears under **Connected apps** in their profile. Guests cannot sign in.
+
+A refused request is answered with a redirect to the app, carrying `state` unchanged:
+
+| `error` | `error_description` | Meaning |
+|---|---|---|
+| `access_denied` | `app_disabled` | An administrator switched the mobile apps off. |
+| `access_denied` | `guest_not_allowed` | The person is a guest. |
+| `invalid_target` | | The request named no resource, a second one or one other than `/api/v1`. |
+
+To sign out a device, revoke its refresh token. Send the form-encoded call without a secret:
+
+```bash
+curl -X POST "https://your-collabase.ch/api/auth/oauth2/revoke" \
+  -d "token=<refresh token>" -d "token_type_hint=refresh_token" -d "client_id=collabase-ios"
+```
+
+The other devices of the person stay signed in. Revoking or refreshing with a token that was already revoked or replaced ends every refresh token the person holds for the app, because it looks like a stolen token. An unknown token is answered with `400` and `invalid_request`; treat that as signed out. The access token stays valid until it expires.
+
+## Session limit
+
+Every refresh token carries the time of the sign-in it descends from, and renewing it never resets that time. When the **Maximum session lifetime** of the [session policy](/admin/security-policies) has passed since that sign-in, the token endpoint refuses the renewal with `400`:
+
+```json
+{ "error": "invalid_grant", "error_description": "session_limit_reached" }
+```
+
+The refusal does not revoke the token and does not affect the person's other devices. The person has to sign in again. The limit is 30 days by default, and a refresh token that is not renewed also ends after 30 days. It applies to every application and AI agent, not only the Collabase apps. A shortened limit takes effect within a minute.
+
+If the person already had a browser session when the app opened its sign-in, the sign-in time is that of the older session. Use an ephemeral web session (`prefersEphemeralWebBrowserSession` on iOS) so the time starts at the sign-in in the app.
+
 ## Scopes
 
-Scopes are an area and a level, such as `tests:read`. Two areas exist for apps:
+Scopes are an area and a level, such as `tests:read`. These scopes concern the person and their app:
 
 | Scope | Allows |
 |---|---|
-| `me:read` | `GET /api/v1/me`: the person's own id, name and groups. |
+| `me:read` | `GET /api/v1/me`, `GET /api/v1/me/avatar` and `GET /api/v1/me/apps`: the person's own profile, picture, groups and apps. |
+| `me:write` | `PUT /api/v1/me/pinned-apps`: the person's own pinned apps. |
+| `notifications:read` | Read the person's own inbox and unread count. |
+| `notifications:write` | Mark the person's own notifications as read, unread or archived. |
 | `appgroups:write` | Create, rename, delete and fill the groups of your app. |
 
 Ask for the area scopes of the data your app uses, for example `tests:read` and `tests:write`.
+
+## Apps and pinned apps
+
+```bash
+curl "https://your-collabase.ch/api/v1/me/apps" -H "Authorization: Bearer <access token>"
+```
+
+```json
+{
+  "data": {
+    "apps": [
+      { "id": "projects", "name": "Projects", "kind": "core", "icon": "projects", "iconUrl": null },
+      { "id": "meetings", "name": "Meetings", "kind": "drawer", "icon": "meetings", "iconUrl": null }
+    ],
+    "pinned": ["meetings"]
+  }
+}
+```
+
+`apps` lists what the person may open, with the rules of the web: the fixed apps of the sidebar, then the apps of the app drawer, then installed store apps. A guest gets only the drawer apps that guests may use. `name` is in the person's language. `kind` is `core`, `drawer` or `store`. `pinned` holds the ids of the pinned apps in the person's order, without any app they can no longer open. The list is short (the app catalog plus the installed store apps) and has no paging.
+
+`icon` is a key of a closed list: the id of every `core` and `drawer` app, and `store` for installed store apps. Show a neutral symbol for a key you do not know. `iconUrl` is the absolute address of the picture of a store app, otherwise `null`.
+
+The answer carries an `ETag`; send it as `If-None-Match` to get `304` when nothing changed.
+
+`PUT /api/v1/me/pinned-apps` replaces the whole list. The body is `{ "pinned": ["meetings"] }` with at most 20 ids, no duplicates, and only `drawer` or `store` apps from the list above. Otherwise the call answers `422` with `VALIDATION_ERROR`. Send the `ETag` of your last read as `If-Match`: when the apps or pins changed since, the call answers `409` with `STALE_PINNED_APPS` and changes nothing, so reload the list. The answer is `{ "data": { "pinned": [...] } }` with the new `ETag`.
 
 ## When access ends
 
@@ -59,8 +157,35 @@ curl "https://your-collabase.ch/api/v1/me" -H "Authorization: Bearer <access tok
 ```
 
 ```json
-{ "data": { "id": "u_1", "name": "Ada Lovelace", "groups": [{ "id": "g_1", "name": "Desktop: Testers", "appClientId": "client-1" }] } }
+{
+  "data": {
+    "id": "u_1",
+    "name": "Ada Lovelace",
+    "email": "ada@example.com",
+    "image": "https://your-collabase.ch/api/v1/me/avatar",
+    "language": "de",
+    "timeZone": "Europe/Zurich",
+    "accountType": "internal",
+    "groups": [{ "id": "g_1", "name": "Desktop: Testers", "appClientId": "client-1" }]
+  }
+}
 ```
+
+| Field | Value |
+|---|---|
+| `name` | The display name, or `null` when the person has none. |
+| `image` | The address of the picture, or `null`. A picture stored on your Collabase points to `/api/v1/me/avatar`; a picture from a single sign-on provider is the provider's own `https` address. |
+| `language` | One of `en`, `de`, `fr`, `it` or `gsw`. |
+| `timeZone` | The person's IANA time zone, or the instance default when they chose none. |
+| `accountType` | `internal` or `guest`. It never shows the role behind it. |
+
+### Load the profile picture
+
+```bash
+curl "https://your-collabase.ch/api/v1/me/avatar" -H "Authorization: Bearer <access token>" --output avatar.webp
+```
+
+The call needs the `me:read` scope and always returns the picture of the person who owns the token; there is no way to name another person. It answers `404` when the picture is not stored on your Collabase (an external `image` address is loaded directly from its provider) or the file is gone. The response is an image (`webp`, `png` or `jpeg`), sent with `Cache-Control: private, no-cache`, so ask again to see a changed picture.
 
 ## Groups for your app's roles
 

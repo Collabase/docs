@@ -42,7 +42,7 @@ A number without a country code, such as `044 123 45 67`, is not accepted: **Sav
 
 ### Language
 
-Collabase is fully translated into four languages. Choose yours on the **Preferences** tab:
+Collabase is available in five languages. Choose yours on the **Preferences** tab:
 
 | Language | Code |
 |---|---|
@@ -50,6 +50,9 @@ Collabase is fully translated into four languages. Choose yours on the **Prefere
 | German | DE |
 | French | FR |
 | Italian | IT |
+| Zurich German | GSW |
+
+Zurich German is machine-translated. Where a text is missing, Collabase shows the German one.
 
 Changing your language takes effect immediately — the interface reloads in the selected language.
 
@@ -69,30 +72,33 @@ In-app notifications appear in the **bell icon** in the top navigation bar. Clic
 
 Click **Mark all as read** to clear all unread indicators at once.
 
-### Per-event notification toggles
+### Notifications by category
 
-You can enable or disable notifications for specific events:
+Notifications are grouped by category. Each category has two switches, **In the app** and **Email**:
 
-| Event | What triggers it |
+| Category | Examples |
 |---|---|
-| **Task assigned to you** | Someone assigns a task to your account |
-| **Task mentioned you** | Your name is @mentioned in a task comment or description |
-| **Page commented** | A comment is added to a page you follow |
-| **Page mentioned you** | Your name is @mentioned in a page |
-| **Test run completed** | A test run you are watching finishes |
-| **Automation notification** | An automation pipeline sends you a direct notification |
+| **Mentions and comments** | @mentions, comments on your work item, suggestions on your page |
+| **Assignments and work items** | A work item is assigned to you or changes |
+| **Pages and shares** | A page is shared with you or a page you follow changes |
+| **Projects** | Status reports, phase gates, budget warnings |
+| **Time tracking** | Timesheets submitted and reviewed |
+| **Meetings** | Invitations, changes, cancellations, meeting notes |
+| **Spaces and access** | You are added to a space, a guest accepted your invitation |
+| **Studio and apps** | Messages from automations and apps |
+| **Searches and filters** | A filter is shared with you, subscribed filters by email |
+| **Security** | Notices about your account. Always on, the switches are locked. |
 
-Toggle each event on or off to match your preferences.
+Your administrator sets the starting values; your own choice always wins.
 
-### Email digest
+### Email frequency
 
-If email is configured on your Collabase instance, you can receive a summary of unread notifications by email:
+If email is configured on your Collabase instance, choose under **Email frequency** how mail arrives:
 
 | Option | What it sends |
 |---|---|
-| **Off** | No email notifications |
-| **Daily** | A digest of the previous day's unread notifications, sent in the morning |
-| **Weekly** | A digest of the past week's unread notifications, sent on Monday |
+| **Right away** | One email per notification, as it happens |
+| **Once a day** | One summary email at the hour you choose |
 
 ---
 
@@ -163,7 +169,7 @@ To revoke a token, click the **delete** button next to it. The token stops worki
 
 ## Connected apps
 
-The Security tab also lists the applications and AI agents you allowed to act for you, with what each may do, when you connected it and when it last acted. Select the bin icon and confirm to withdraw an application. It is refused from its next call.
+The Security tab also lists the applications and AI agents you allowed to act for you, with what each may do, when you connected it and when it last acted. The Collabase iOS app is listed too. It signs in without a consent page, so you receive a mail the first time it connects. Select the bin icon and confirm to withdraw an application. It is refused from its next call.
 
 See [Connect an AI agent](/concepts/connect-ai-agents) for how to connect one.
 

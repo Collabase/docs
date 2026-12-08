@@ -1,0 +1,127 @@
+---
+title: "Rule check and recipes"
+description: "Run the rule check with an optional AI stage, decide each finding, and review, edit and refine the result of a recipe."
+---
+
+The quality check tests requirements against written rules and shows a traffic light per requirement. Recipes ask the AI to do a task with the requirements, and you review what comes back.
+
+## Run the quality check
+
+<Steps>
+  <Step title="Open the check">
+    On the overview, click **Quality check** in the group **Check**.
+  </Step>
+  <Step title="Choose requirements">
+    Choose a source and the requirements. See [Requirements and sources](/re-assistant/requirements-and-sources).
+  </Step>
+  <Step title="Decide on the AI stage">
+    Tick the checkbox **Add the AI stage (conflicts, duplicates, gaps, testability)** if you want it. The text goes to the AI provider named next to the checkbox, with names anonymised. Without CollabaseAI the checkbox is off and the rule check runs on its own.
+  </Step>
+  <Step title="Start">
+    Click **Check quality**. The run page opens.
+  </Step>
+</Steps>
+
+The rule check is ready at once. The AI stage runs in the background, and its findings appear below the rules, marked **AI finding**, as they come. You can leave the page and come back.
+
+### Read the result
+
+Each requirement shows a traffic light:
+
+| Light | Meaning |
+|---|---|
+| **Serious findings** | At least one finding of severity **High** |
+| **Findings to review** | At least one finding of severity **Medium**, none **High** |
+| **No serious findings** | Only **Low** findings, or none |
+
+A finding shows its criterion, its severity (**High**, **Medium**, **Low**), the reason, and the text it found. The criteria come from four catalogs:
+
+| Catalog | Examples of what it checks |
+|---|---|
+| **IREB CPRE** | Vague words, a missing binding modal verb, very long sentences |
+| **ISO 29148** | One requirement per statement, escape clauses such as "if possible", missing or duplicate identifiers |
+| **INVEST** | Words that cannot be tested, such as "user-friendly" |
+| **INCOSE** | Mixed units, absolutes such as "always", combinations such as "and/or" |
+
+The AI stage adds findings of the kinds **Conflict**, **Duplicate**, **Gap**, **Dependency**, **Terminology**, **Not testable** and **Other**. If the requirements were sent in several packages, a notice says so, and conflicts or duplicates between two packages are not found.
+
+The rule check reads each requirement in its own language. If the language is unclear, it uses your interface language. For some languages only the rules that work in every language apply, and a notice says so.
+
+### Decide a finding
+
+Click **Dismiss** on a finding to set it aside. It then shows **Dismissed**. Click it again to take the dismissal back. Your decision holds for you and for this wording only. If the text of the requirement changes, the finding is judged again. A decision expires after 90 days, like a run.
+
+An administrator can narrow what the rule check shows, see [RE-Assistant settings](/admin/re-assistant-settings).
+
+## Run a recipe
+
+A recipe needs CollabaseAI and background processing. The start page lists recipes by task under **Recipes**. If your installation offers none, the page says **No recipe is released for this installation yet.**
+
+<Steps>
+  <Step title="Open the recipe">
+    Click the recipe on the overview. The recipe page shows what it does.
+  </Step>
+  <Step title="Choose requirements">
+    Choose a source and the requirements. Some recipes take a limited number of requirements, and the page says so.
+  </Step>
+  <Step title="Set the options">
+    Choose the recipe's options, and the **Output language**: **German**, **French**, **Italian** or **English**. An administrator can preset option values, but you can change them per run.
+  </Step>
+  <Step title="Start">
+    Click **Start**. The hint above the button names the AI provider that receives the text.
+  </Step>
+</Steps>
+
+The run page shows the status and the progress in percent. The run continues in the background, and you can leave the page. Click **Cancel run** to stop it. Finished parts stay and can be used. When a run ends and you did not look at it in the last 30 seconds, you get a notification: **Your RE run is ready** or **Your RE run failed**.
+
+### Review the result
+
+A recipe answers per requirement, in blocks. A block can hold a **New wording**, a **Rationale**, **Assumptions**, **Open questions**, lists or tables. Every block starts as **Not reviewed**.
+
+| Action | What it does |
+|---|---|
+| **Accept** | Marks the block for adding to a work item, test cases or a page |
+| **Reject** | Rules the block out. Nothing from it is added. |
+| **Edit** | Lets you change the text, or the entries of a list or table. Click **Done editing** when finished. |
+| **Undo** | Takes your last change back |
+| **Show changes** | Marks word by word what changed against the original, for texts of up to 1,500 words |
+| **Restore original** | Returns the block to the AI version. Your edits of the block are lost. |
+| **Refine** | Runs only this block again with your answer or instruction |
+
+Your edits save by themselves a moment after the last change.
+
+The RE-Assistant checks the answer before it shows it, and marks what needs your attention. Examples are **AI draft**, quotes that were not found in the source, numbers that the source does not back, and modal verbs or conditions that changed. A text that still holds a code for a person cannot be accepted until you replace the code.
+
+### Refine a block
+
+<Steps>
+  <Step title="Open Refine">
+    Click **Refine** on the block.
+  </Step>
+  <Step title="Answer or instruct">
+    Answer the question back or the open questions, or describe what should change in **What should change?**. Each is cut off at 500 characters.
+  </Step>
+  <Step title="Run it again">
+    Click **Refine now**. If it fails, the previous result is kept.
+  </Step>
+</Steps>
+
+Refining needs CollabaseAI. Accepting, editing and adding still work without it.
+
+## Troubleshooting
+
+| Message | What to do |
+|---|---|
+| CollabaseAI is not set up, so recipes cannot start. | Ask an administrator to set up a provider. The rule check works without it. |
+| You have no access to CollabaseAI, so recipes cannot start. | Ask an administrator for access to CollabaseAI. |
+| Your AI budget is used up for today. | Try again tomorrow, or ask an administrator. |
+| The AI budget of this instance is used up for this month. | Ask an administrator. |
+| Background processing is not available on this instance, so recipes cannot start. | Ask an administrator. The rule check works without it. |
+| The AI did not answer in time. The run was stopped. | Click **Start again**. |
+| The run stopped without an answer from the server. Start it again. | Click **Start again**. |
+| No usable answer for this requirement. Refine it to try again. | Click **Refine** on the block. |
+
+## Next steps
+
+- [Add results](/re-assistant/add-results)
+- [My results](/re-assistant/my-results)

@@ -1,0 +1,50 @@
+---
+title: "Capture API"
+sidebarTitle: "Overview"
+description: "Read the transcripts of recorded meetings and the list of their recordings from another system through /api/v1, with the rights of the token owner."
+---
+
+The Capture API lets an integration read what Capture recorded in a meeting: the transcript and the
+list of recordings. Every call runs as the person who issued the token. The API only reads. Starting,
+ending and deleting a recording, and editing a transcript, are possible in the app only.
+
+## Who can read a transcript
+
+Only people who took part in the meeting with their own account can read its transcript. That is
+the same rule as in the app, and a token never reaches further than its owner:
+
+- The organizer and every participant with an account can read it, whatever their role and whether or
+  not they accepted the invitation.
+- Guests, people who only have read access to the space, and administrators who did not take part
+  cannot. The same applies to a person who was removed from the meeting.
+- A transcript someone may not read answers `404 NOT_FOUND`, exactly like a meeting that does not exist.
+
+Reading does not depend on the Capture app being switched on for the token owner. A transcript that
+exists stays readable after the app is switched off.
+
+## Scopes
+
+| Scope | Allows |
+|---|---|
+| `capture:read` | [Get a transcript](/api/capture/get-transcript) and [List recordings](/api/capture/list-recordings) |
+
+The scope `meetings:read` does not include this one: a token that may read meetings cannot read their
+transcripts unless `capture:read` is added. A token without the scope receives `403 INSUFFICIENT_SCOPE`.
+
+## Conventions
+
+- **Pages.** Both endpoints return `data.items` and `data.nextCursor`. Pass `nextCursor` as `cursor`
+  to get the next page; it is `null` on the last page. A page holds 50 entries by default and at
+  most 200; a larger `limit` is cut down to 200.
+- **Times.** `startMs` and `endMs` count milliseconds from the start of the recording. Instants such
+  as `startedAt` are ISO 8601 in UTC.
+- **Unknown parameters** are rejected with `422 VALIDATION_ERROR`.
+
+## Errors
+
+| Status | Meaning |
+|---|---|
+| `401 UNAUTHENTICATED` | The token is missing, unknown, expired or revoked |
+| `403 INSUFFICIENT_SCOPE` | The token lacks `capture:read` |
+| `404 NOT_FOUND` | The meeting does not exist, or the token owner did not take part in it |
+| `422 VALIDATION_ERROR` | A parameter is invalid, for example a `limit` of `0` or a `cursor` that was not returned by the API |

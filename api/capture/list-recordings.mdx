@@ -1,0 +1,71 @@
+---
+title: "List recordings"
+description: "List the recordings of the meetings the token owner took part in, oldest first, with a cursor."
+api: "GET /api/v1/capture/recordings"
+---
+
+Returns the recordings of every meeting the token owner took part in with an account, or of one
+meeting. Discarded recordings and recordings whose transcript was deleted do not appear. A meeting the
+token owner may not read gives an empty list, not an error, so the call does not reveal whether the
+meeting exists.
+
+<Info>
+  Scope `capture:read`.
+</Info>
+
+## Query parameters
+
+<ParamField query="meetingId" type="string">Only the recordings of this meeting.</ParamField>
+<ParamField query="cursor" type="string">The `nextCursor` of the previous page.</ParamField>
+<ParamField query="limit" type="number" default="50">1 to 200; more is cut down to 200.</ParamField>
+
+## Response
+
+<ResponseField name="data" type="object" required>
+  <Expandable title="properties">
+    <ResponseField name="items" type="array" required>
+      <Expandable title="properties">
+        <ResponseField name="id" type="string" required>The recording.</ResponseField>
+        <ResponseField name="meetingId" type="string" required>The meeting it belongs to.</ResponseField>
+        <ResponseField name="status" type="string" required>`RECORDING`, `PAUSED`, `INTERRUPTED`, `ENDED`, `WAITING`, `TRANSCRIBING`, `TRANSCRIBED` or `FAILED`. The transcript is complete at `TRANSCRIBED`.</ResponseField>
+        <ResponseField name="startedAt" type="string" required>When the recording started, ISO 8601 in UTC.</ResponseField>
+        <ResponseField name="endedAt" type="string | null" required>When it ended, `null` while it runs.</ResponseField>
+        <ResponseField name="durationMs" type="number | null" required>Length in milliseconds, `null` while it runs.</ResponseField>
+        <ResponseField name="language" type="string | null" required>Language code, `null` until it is known.</ResponseField>
+      </Expandable>
+    </ResponseField>
+    <ResponseField name="nextCursor" type="string | null" required>`null` on the last page.</ResponseField>
+  </Expandable>
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/capture/recordings?meetingId=cm3meet0001" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "data": {
+    "items": [
+      {
+        "id": "cm3rec00001",
+        "meetingId": "cm3meet0001",
+        "status": "TRANSCRIBED",
+        "startedAt": "2026-11-19T10:00:00.000Z",
+        "endedAt": "2026-11-19T10:42:10.000Z",
+        "durationMs": 2530000,
+        "language": "en"
+      }
+    ],
+    "nextCursor": null
+  }
+}
+```
+
+</ResponseExample>

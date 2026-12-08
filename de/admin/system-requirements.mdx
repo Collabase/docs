@@ -48,6 +48,8 @@ Dimensioniere für die Personen, die gleichzeitig arbeiten, nicht für die Zahl 
 
 Bei Docker bricht der Installer unter 2 GB RAM oder 10 GB freiem Speicher ab. Unter 4 GB schaltest du die [Live-Zusammenarbeit](/docs/collaboration#turning-it-off) aus.
 
+Der Transkriptionsdienst für die Meeting-Aufnahme startet bei jeder Installation. Er ruht, bis ein Meeting transkribiert wird. Während er arbeitet, braucht er zusätzlich zu den obigen Werten bis zu 4 GB RAM und 2 CPUs, und für Transkription im Live-Tempo sind 4 CPUs vorgesehen. Auf einem kleineren Server senkst du `TRANSCRIBER_MEMORY_LIMIT` in der Datei `.env`, oder die Transkription ist langsam oder scheitert. Der Rest von Collabase ist nicht betroffen.
+
 Bei Kubernetes reservierst du dieselbe Kapazität im Namespace. Was die einzelnen Teile von Collabase höchstens nutzen dürfen, steht unter [Was im Cluster läuft](/de/installation-kubernetes#was-im-cluster-laeuft). Die Speicherlimits aller Teile ergeben zusammen gut 11 GB, und der Speicher, den der Scheduler dafür reserviert, liegt bei etwa 1,75 GB. Im Normalbetrieb liegt der Verbrauch weit unter den Limits. Die Limits schützen den Cluster vor einem ausser Kontrolle geratenen Prozess.
 
 Betreibe Test- und Produktivsystem als getrennte Installationen mit je eigener Datenbank. Ein Testsystem kommt mit dem Minimum aus.
@@ -121,6 +123,7 @@ Eine interne Adresse wie `collabase.company.local` braucht ein Zertifikat deiner
 | `ghcr.io/collabase/collabase-document-processor` | Dateikonvertierung und PDF-Export |
 | `ghcr.io/collabase/collabase-collab` | Live-Zusammenarbeit |
 | `ghcr.io/collabase/collabase-sandbox` | Isolierte Ausführung von Automation-Plugs |
+| `ghcr.io/collabase/collabase-transcriber` | Sprache-zu-Text für die Meeting-Aufnahme. Gross, weil es das Sprachmodell enthält. |
 | `ghcr.io/collabase/collabase-caddy` | Der Reverse Proxy bei Docker und Swarm. Bei Kubernetes nicht im Einsatz. |
 | `pgvector/pgvector:pg16` | Die Datenbank |
 | `redis:7-alpine` | Die Queue |

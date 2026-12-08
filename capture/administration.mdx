@@ -1,0 +1,73 @@
+---
+title: "Capture for administrators"
+description: "Switch Capture on, run the transcriber that turns recordings into text, size it, and check its state on the status page."
+---
+
+Capture needs three things from an administrator: the app switched on, the app right for the people who record, and the transcriber, the service that turns server recordings into text.
+
+## Switch Capture on {#switch-on}
+
+<Steps>
+  <Step title="Turn on the app">
+    A system administrator switches on Capture in **Settings → Collabase Lab**.
+  </Step>
+  <Step title="Give the app right">
+    Under **Administration → Groups → App access**, give the Capture app right to the groups whose members may record. Reading a transcript needs no app right, only participation in the meeting.
+  </Step>
+  <Step title="Check the status">
+    Open **Administration → Capture → Status**. It shows whether the transcriber runs, which model it uses and whether the AI provider for notes is ready.
+  </Step>
+</Steps>
+
+## The transcriber {#transcriber}
+
+The transcriber runs as its own container, `ghcr.io/collabase/collabase-transcriber`, on the internal network of your installation. The speech model is part of the image, so the image is large and the service never reaches the internet. On Docker, Swarm and Kubernetes it starts with every installation and update. Its shared secret depends on how you install:
+
+- **Docker:** `install.sh` and `update.sh` generate it.
+- **Kubernetes:** the Helm chart generates it and keeps it across upgrades. With `secrets.existingSecret`, add the key `transcriberSharedSecret` to your Secret yourself.
+- **Swarm:** you create it once and keep it in the deploy environment, see [Install on Docker Swarm](/installation-swarm#updating).
+
+If it cannot start, the rest of Collabase keeps working and Capture reports that transcription is not available.
+
+Audio is kept in memory only, on a RAM disk mounted at `/sessions`. The transcriber deletes the audio of a recording 26 hours after its last upload, and 30 hours after its first upload at the latest. Collabase itself deletes it after the transcript is done, and 24 hours after the end of the recording at the latest.
+
+| Resource | Need |
+|---|---|
+| Memory | Up to 4 GB while a meeting is transcribed. The speech model loads with the first transcription and then stays in memory, about 1 to 2 GB, until the container restarts |
+| CPU | 2 CPUs by default, 4 CPUs for live pace |
+| RAM disk for audio | 2 GB by default, about 115 MB per hour of recording and track |
+
+The transcriber works on one recording at a time and queues the others. See [System requirements](/admin/system-requirements#cpu-and-memory) for the whole installation.
+
+## Variables {#variables}
+
+| Variable | Set on | Meaning |
+|---|---|---|
+| `TRANSCRIBER_URL` | App | Address of the transcriber. The bundled packages set it. Without it, recordings on the server are not transcribed |
+| `TRANSCRIBER_SHARED_SECRET` | App and transcriber | Shared secret of at least 32 characters, the same on both sides. Generated on Docker and Kubernetes, created by hand on Swarm. A shorter or missing secret switches the server transcription off, and the status page says so |
+| `TRANSCRIBER_CPUS`, `TRANSCRIBER_MEMORY_LIMIT`, `TRANSCRIBER_SESSIONS_SIZE` | Docker `.env` | Optional caps of the container: CPUs (default `2.0`), memory (default `4G`) and the RAM disk for audio (default `2g`). Run `bash update.sh` after a change |
+| `TRANSCRIBER_MAX_SESSION_BYTES`, `TRANSCRIBER_MAX_TOTAL_BYTES` | Docker and Swarm `.env`, Helm `transcriber.limits` | Optional. Audio one recording and all recordings together may hold, in bytes (defaults 1 GB and 4 GB). Above it, and when the RAM disk is full, the transcriber refuses new audio and the recording shows that the service is busy |
+
+On Kubernetes, the chart sets the secret, the resources and the size of the RAM disk under `transcriber` in its values, see [Install on Kubernetes](/installation-kubernetes).
+
+## Troubleshooting {#troubleshooting}
+
+**The status page says the service is not installed.**
+`TRANSCRIBER_URL` is not set for the app. On Docker, run `bash update.sh`; it adds the transcriber and its settings.
+
+**The status page says the shared secret was refused or is not set.**
+The secret differs between the app and the transcriber, or it is shorter than 32 characters. Set the same value on both and restart them.
+
+**Recordings fail after a restart of the transcriber.**
+A restart empties the RAM disk, so the audio of recordings that were not transcribed yet is gone. The person who recorded is notified; keywords and the text saved so far remain. Restart the transcriber when no recording is running or waiting.
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="System requirements" icon="server" href="/admin/system-requirements">
+    Size the server for the transcriber.
+  </Card>
+  <Card title="AI and privacy" icon="shield" href="/capture/ai-and-privacy">
+    What leaves your installation, and when.
+  </Card>
+</CardGroup>

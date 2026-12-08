@@ -11,7 +11,7 @@ A server that cannot reach a container registry can still run Collabase. You bui
 | | |
 |---|---|
 | **Result** | Collabase runs on a server with no route to the internet, and you can update it the same way. |
-| **Time** | Depends on how fast you can transfer about 1.5 GB. The scripts themselves take a few minutes. |
+| **Time** | Depends on how fast you can transfer about 3.5 GB. The scripts themselves take a few minutes. |
 | **You need** | Shell access on the target server and on one machine with Docker and internet access. |
 | **Edition** | All editions. The licence is a signed token that Collabase verifies locally. |
 
@@ -26,7 +26,7 @@ Two paths lead through this guide:
 
 - **Docker 27 or later.** Older versions cannot restrict the export to one architecture and fail on the multi-architecture PostgreSQL image.
 - **Internet access** to `ghcr.io` and Docker Hub.
-- **About 6 GB of free disk space** for intermediate layers. The finished bundle is about 1.5 GB.
+- **About 10 GB of free disk space** for the pulled images and the bundle. The finished bundle is about 3.5 GB, of which about 2 GB is the transcriber with its speech model.
 
 An Apple Silicon Mac works as the connected machine. The bundle always contains `linux/amd64` images, which is what the server runs.
 
@@ -81,7 +81,7 @@ The script writes two files into `./offline/`:
 
 | File | Purpose |
 |---|---|
-| **`collabase-offline-<version>.tar.gz`** | All images, about 1.5 GB. |
+| **`collabase-offline-<version>.tar.gz`** | All images, about 3.5 GB. |
 | **`collabase-offline-<version>.tar.gz.sha256`** | Checksum. The install and update scripts verify it before loading. |
 
 <Check>

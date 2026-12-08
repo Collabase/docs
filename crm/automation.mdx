@@ -9,7 +9,7 @@ The **CRM** plug of the [automation](/automation/overview) platform lets a flow 
 
 ## Whose rights a flow has
 
-A flow that works on the CRM acts as **the person who published its current version**, not as the workspace account.
+A flow that works on the CRM acts as **the person who published its current version**, not as the workspace's service account.
 
 - A step creates or changes a record, a task, a note or a list entry only as far as that person's CRM roles allow. The roles are read again for every step, so a right taken away stops the next run.
 - A trigger starts a flow only for records that person may read, and its data holds only the fields their roles show.

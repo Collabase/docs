@@ -1,0 +1,54 @@
+---
+title: "AI and privacy in Capture"
+description: "What stays on your installation, when the text of a transcript may go to a cloud AI provider, and how you give or withdraw your consent."
+---
+
+Audio never leaves your installation. Capture sends no audio to an AI provider and has no path to do so. Only the text of a transcript can go to an AI provider, and only under the conditions on this page.
+
+## What is kept and for how long {#kept}
+
+| Data       | Where it is                                            | How long                                                                                   |
+| ---------- | ------------------------------------------------------ | ------------------------------------------------------------------------------------------ |
+| Audio      | Temporarily on your installation while it becomes text | Until the transcript exists, and never longer than 24 hours after the end of the recording |
+| Transcript | On your installation, in the meeting                   | Until the organizer or the person who recorded deletes it                                  |
+| Notes      | On your installation, readable by you only             | They stay when the transcript is deleted                                                   |
+
+## When text goes to an AI provider {#when}
+
+If your administrator connected a model on your own server, the text stays on your installation and nothing needs your consent. If the provider is a cloud provider, Capture asks you for consent before it first sends the text of a transcript.
+
+The consent dialog says that the text of the transcript, not the audio, goes to that provider. Your consent:
+
+- applies to you alone, and to that provider alone.
+- covers every AI function of Capture, not only one.
+- falls away when the administrator changes the provider, and Capture asks again.
+
+Without your consent no transcript text goes to the provider. The function then behaves as if AI were off.
+
+## Give or withdraw consent {#consent}
+
+Choose **Allow** in the dialog to consent, or **Not now** to decide later. To withdraw, choose **Withdraw consent**. From then on no new request goes to the provider. A request that is already running may finish.
+
+## Names of other people {#names}
+
+Before text goes to a cloud provider, Capture replaces the names from the participant list, the e-mail addresses and the title of the meeting, and restores them in the answer. In the chat, names and titles stay as codes such as P1 and T1, and the link of each hit leads to its meeting.
+
+<Note>
+    The detection is not complete. Names that only come up in the conversation, nicknames and names in other languages
+    can pass through as written.
+</Note>
+
+## Who sees what {#who}
+
+Administrators do not read transcripts of meetings they did not take part in, not even in an emergency. The Capture API gives a person the same access as in the app and never more, see [Capture API](/api/capture/overview).
+
+## Next steps
+
+<CardGroup cols={2}>
+    <Card title="Transcripts" icon="file-text" href="/capture/transcripts">
+        Who reads a transcript, and how to delete it.
+    </Card>
+    <Card title="AI and privacy in Meetings" icon="shield" href="/meetings/ai-and-privacy">
+        The AI functions of the Meetings app.
+    </Card>
+</CardGroup>

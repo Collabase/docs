@@ -77,6 +77,8 @@ cd deployment
     ```
 
     All services should reach `1/1` replicas within a few minutes.
+
+    The stack includes `collabase-transcriber`, the speech-to-text service for meeting capture. It runs on an internal network without internet access and needs up to 4 GB of RAM and 2 CPUs while it transcribes. Its shared secret comes from the deploy environment: set `TRANSCRIBER_SHARED_SECRET` to a random string of at least 32 characters (`openssl rand -hex 32`) and keep it for later deploys. Without it the service reports `degraded` and meeting capture is off, and the rest of the stack is not affected. See `deployment/swarm/README.md`.
   </Step>
 </Steps>
 
@@ -90,6 +92,18 @@ rollback if a service fails to start:
 ```bash
 docker stack deploy -c swarm/docker-compose.swarm.yml collabase
 ```
+
+Swarm has no update script, so a new secret is not created for you. Before the first
+deploy of version 1.4.0 or later, create the shared secret of the transcriber once in
+`deployment/swarm/`; the first line leaves an existing secret alone:
+
+```bash
+grep -q '^TRANSCRIBER_SHARED_SECRET=' .env || printf 'TRANSCRIBER_SHARED_SECRET=%s\n' "$(openssl rand -hex 32)" >> .env
+set -a; . ./.env; set +a; docker stack deploy -c docker-compose.swarm.yml collabase
+```
+
+Without it the transcriber reports `degraded` and meeting capture is off; everything
+else keeps working.
 
 ---
 

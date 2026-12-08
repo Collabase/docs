@@ -1,0 +1,106 @@
+---
+title: "RE-Assistant"
+sidebarTitle: "Overview"
+description: "Check requirements against quality rules, optionally let AI look for conflicts and gaps, and add the results to work items, test cases or pages."
+---
+
+import TryCollabase from "/snippets/try-collabase.mdx";
+
+<Note>
+The RE-Assistant is an experimental app. It is off on a standard installation until a system administrator switches it on in **Settings → Collabase Lab**.
+</Note>
+
+<img src="/images/apps/re-assistant-light.png" alt="RE-Assistant app icon" width="64" noZoom className="dark:hidden" />
+<img src="/images/apps/re-assistant-dark.png" alt="RE-Assistant app icon" width="64" noZoom className="hidden dark:block" />
+
+The RE-Assistant helps requirements engineers and business analysts check and improve requirements. You choose requirements from work items, text, a file or pages. The rule check reports findings by severity without AI. You can add an AI stage that looks for conflicts, duplicates, gaps and requirements that cannot be tested.
+
+## Why use the RE-Assistant
+
+<AccordionGroup>
+  <Accordion title="A rule check that needs no AI">
+    The rule check applies the criteria of IREB CPRE, ISO 29148, INVEST and INCOSE to every requirement and shows a traffic light per requirement. It works without CollabaseAI and sends nothing to a provider.
+  </Accordion>
+  <Accordion title="AI only when you ask for it">
+    The AI stage is a checkbox on the quality check. Nothing is sent to the AI provider unless you tick it or start a recipe. Names of people Collabase knows are anonymised before the text leaves.
+  </Accordion>
+  <Accordion title="Results you control">
+    Results are drafts. You accept, reject, edit and refine them, and only what you accept goes into a work item, a set of test cases or a page. What you add is marked as made by the RE-Assistant.
+  </Accordion>
+</AccordionGroup>
+
+## Key concepts
+
+<AccordionGroup>
+  <Accordion title="Source">
+    The requirements a run works on. A source is a work item or a saved filter, entered text, a PDF or DOCX file, pages, or a finished requirement analysis. See [Requirements and sources](/re-assistant/requirements-and-sources).
+  </Accordion>
+  <Accordion title="Quality check">
+    The rule check of the chosen requirements, with an optional AI stage. It is always available. See [Rule check and recipes](/re-assistant/rule-check-and-recipes).
+  </Accordion>
+  <Accordion title="Recipe">
+    A ready-made task for the AI, for example reformulating a requirement. A recipe has options and an output language, and its result comes in blocks that you review. The start page lists the recipes your installation offers.
+  </Accordion>
+  <Accordion title="Run">
+    One start of a quality check or a recipe. A run keeps going in the background, and you find it again under **My results** for 90 days. See [My results](/re-assistant/my-results).
+  </Accordion>
+</AccordionGroup>
+
+## Who can use it {#who}
+
+Two things must be true before a person sees the app:
+
+- A system administrator has switched on the **RE-Assistant** in **Settings → Collabase Lab**.
+- A group of the person holds the **RE-Assistant** right under **Administration → Groups → App access**. The right is called **Can open the RE-Assistant**.
+
+System administrators need the group right as well. Without it they do not see the app, and its address answers "not found".
+
+| Role | Can do |
+|---|---|
+| User | Open the app, check requirements, start recipes, review and add results, see their own runs |
+| System administrator | Change the [RE-Assistant settings](/admin/re-assistant-settings) for the whole installation |
+
+## How to access the RE-Assistant
+
+<Steps>
+  <Step title="Open the app drawer">
+    Click **More** at the bottom of the left sidebar.
+  </Step>
+  <Step title="Open the RE-Assistant">
+    Click **RE-Assistant**. The sidebar has **Overview** and **My results**.
+  </Step>
+</Steps>
+
+The overview shows your figures (runs, running, finished), your latest run and the tasks you can start: the **Quality check** and the recipes.
+
+## What needs CollabaseAI
+
+| Needs CollabaseAI | Works without it |
+|---|---|
+| Recipes, refining a result, the AI stage of the quality check | The rule check, review of earlier results, editing and adding accepted results |
+
+Without CollabaseAI the recipe tiles are locked and a notice says why. Recipes and the AI stage also need background processing on the installation. Without it a notice says so, and the rule check still works.
+
+## Next steps
+
+<CardGroup cols={3}>
+  <Card title="Requirements and sources" icon="list-checks" href="/re-assistant/requirements-and-sources">
+    The five sources and how to choose requirements.
+  </Card>
+  <Card title="Rule check and recipes" icon="clipboard-check" href="/re-assistant/rule-check-and-recipes">
+    Run the check, decide findings, review recipe results.
+  </Card>
+  <Card title="Add results" icon="arrow-right" href="/re-assistant/add-results">
+    Work item, child items, test cases and pages.
+  </Card>
+  <Card title="My results" icon="history" href="/re-assistant/my-results">
+    Find, filter and delete your runs.
+  </Card>
+  <Card title="RE-Assistant settings" icon="settings" href="/admin/re-assistant-settings">
+    House rules, quality profile, presets and recipes.
+  </Card>
+</CardGroup>
+
+---
+
+<TryCollabase page="re-assistant-overview" />

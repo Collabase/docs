@@ -11,7 +11,7 @@ All AI features are **off by default**. The settings live under **Admin → Sett
 
 | Page | What it configures |
 |---|---|
-| **Language model** | The model that writes answers. Everything else is optional on top of it. |
+| **Language model** | The models that write answers, and which one is the primary model. Everything else is optional on top of it. |
 | **RAG model & pipeline** | The embedding model that indexes your pages, and how results are ranked. |
 | **Re-ranking model** | An optional second model that reorders search results before the answer is written. |
 | **Usage** | Token consumption, cost, and whether each of the three slots is currently working. |
@@ -71,6 +71,66 @@ The deciding question is usually whether content may leave your infrastructure. 
     Collabase saves the page, then calls the model once and makes it use a tool. Tool calling is the one capability the assistant cannot work without, and a model that answers prose but refuses tools passes a plain ping and fails on the first real question.
   </Step>
 </Steps>
+
+---
+
+## Connecting several models {#several-models}
+
+**Language model** lists every model you have connected. You can connect more than one, for example a fast model for everyday questions and a larger one for demanding work. People who may use CollabaseAI choose between the enabled models in the chat.
+
+A model belongs to a **connection**: the provider, the endpoint and the key. The model itself adds a model name and, if you like, its own name.
+
+<Steps>
+  <Step title="Open Settings > AI > Language model">
+    The page lists the models with their connection and whether each one is **Primary**, **Enabled** or **Off**.
+  </Step>
+  <Step title="Select Add model">
+    The dialog asks you to choose a **Connection**.
+  </Step>
+  <Step title="Choose a connection or create one">
+    Pick an existing connection, or select **New connection**, choose the provider and enter its credentials as described under [Provider configuration fields](#provider-configuration-fields).
+  </Step>
+  <Step title="Enter the model and an optional label">
+    Enter the model name. Fill in **Label (optional)** if the model should appear under another name.
+  </Step>
+  <Step title="Check and save">
+    Select **Check connection** to test the model, then save. Enabled models appear in the model picker of the chat.
+  </Step>
+</Steps>
+
+### Reusing a connection {#reusing-a-connection}
+
+Enter the credentials of a provider once. A further model of the same provider, for example a second Infomaniak model, uses the existing connection and needs no new login. In the dialog, choose that connection under **Connection**.
+
+To change the endpoint or the key of a connection, select **Edit connection**. Keys are stored encrypted and are not shown again: the field says that a key is stored, and you leave it empty to keep it. Removing a model does not remove its connection or its key, so other models keep working.
+
+### Own names {#own-names}
+
+**Label (optional)** sets the name shown in the model picker instead of the model name. Leave it empty to show the model name. A model that is not **Enabled** is not offered in the chat. Models from other makers that a provider serves show the mark of their maker next to the name.
+
+### The primary model {#primary-model}
+
+Exactly one model is the **primary model**. It answers wherever a person does not choose a model on purpose: the RE-Assistant, requirements, automations and the other places where CollabaseAI works without a picker. The primary model is listed first and carries the **Primary** status.
+
+To change it, select **Set as primary** on another model. Only an enabled model can become the primary model.
+
+You cannot remove the primary model, or switch it off, while other models exist. Make another model the primary model first. When it is the last model, you can remove it, and the instance then has no model until you connect a new one.
+
+### Switching the model in the chat {#switching-in-the-chat}
+
+People who may use CollabaseAI see a model picker in the chat. It shows the model that answers the conversation. Select it to choose another enabled model.
+
+- The choice is remembered for that conversation in the browser. Another browser or another device starts again on the primary model.
+- A new conversation starts on the primary model.
+- With a single model, the picker shows only that one, so it is always clear which model answers.
+
+### What happens on upgrade {#what-happens-on-upgrade}
+
+An instance that had a model connected before this feature keeps it. The model becomes the first connection and the primary model automatically. Nothing is lost, and answers, key and usage stay the same.
+
+<Note>
+  The embedding model for semantic search and the re-ranking model keep their own settings. They are not part of this list.
+</Note>
 
 ---
 

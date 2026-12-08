@@ -11,6 +11,21 @@ Every year brings a new major version with its own name. The monthly versions in
 Each release has one entry here with its version and month, and a link to it ends in the version, for example `#v1-0-0`. Every release also has its own page with the full notes. Filter the entries by category with the tags, or subscribe with the RSS button.
 
 <Update
+  label="v1.3.0"
+  description="December 2026 · Rigi"
+  tags={["Breaking changes", "New apps", "New features", "Bug fixes", "Security", "Administration", "Performance & stability", "Capture", "RE-Assistant", "Projects", "Registry", "Search", "Spaces", "Collabase AI"]}
+  rss={{ title: "Collabase 1.3.0", description: "Capture records a conversation in the browser and writes a transcript and a note into the meeting. The RE-Assistant checks requirements against rules, the Collabase app for iPhone signs in without setup, and sign-in, uploads and personal data are better protected." }}
+>
+  Collabase 1.3 adds Capture, which records a conversation in the browser and writes the transcript and a note into the meeting, and the RE-Assistant, which checks requirements against rules. The Collabase app for iPhone signs in without setup, connection points, search, spaces, the AI limit and the audit log are fixed, and sign-in, uploads and personal data are better protected. It adds database migrations and a new service, the transcriber.
+
+  <Warning>
+    The maximum session lifetime now also ends the access of applications and AI agents, and the experimental Intranet checks the app right of the group. [Read the breaking changes](/changelog/v1-3-0#breaking-changes).
+  </Warning>
+
+  [Read the full release notes for v1.3.0](/changelog/v1-3-0)
+</Update>
+
+<Update
   label="v1.2.0"
   description="December 2026 · Rigi"
   tags={["New apps", "New features", "Administration", "Performance & stability", "CRM", "Meetings", "Studio", "Collabase AI", "Bug fixes", "Projects", "Registry", "Test management", "Search"]}

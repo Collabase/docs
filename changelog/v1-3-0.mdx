@@ -1,0 +1,168 @@
+---
+title: "Collabase 1.3.0 release notes"
+sidebarTitle: "v1.3.0"
+description: "What is new, improved and changed in Collabase 1.3.0, released in December 2026."
+---
+
+Each entry carries a label that says who it concerns: <Badge color="gray">Everyone</Badge> is for everything a person notices in their work, <Badge color="blue">Admins</Badge> is for changes that only administrators use or must act on.
+
+Collabase 1.3 adds Capture, an experimental app that records a conversation in the browser and writes the transcript and a note into the meeting, and the RE-Assistant, a new app that checks requirements against rules. The Collabase app for iPhone signs in without setup. The connection points of relations are back in the Registry designer and in the other diagrams, errors in search, spaces, the AI limit and the audit log are fixed, and gaps in uploads, sign-in and personal data are closed. It adds database migrations and a new service, the transcriber, that start with every installation.
+
+<Warning>
+Two changes need a look before you update: the maximum session lifetime now also ends the access of applications and AI agents, and the experimental Intranet checks the app right of the group. See [Breaking changes](#breaking-changes).
+</Warning>
+
+**Supported until:** October 2027. Collabase 1 gets fixes and security updates for one year after its release, in its newest minor version.
+
+## Breaking changes
+
+- <Badge color="blue">Admins</Badge> **Maximum session lifetime now applies to applications and AI agents:** the **Maximum session lifetime** of the session policy also ends the access of connected applications and agents, counted from the sign-in. With the default of 30 days, an agent that used to renew its access without end now needs a new sign-in about once a month. Check the value under the session policy if your agents run unattended. [Learn more](/admin/apps-and-agents)
+- <Badge color="blue">Admins</Badge> **Intranet (experimental) checks the app right of the group:** a group without the administrator role needs the Intranet app right to read the Intranet, and a person without it now gets "not found" where it used to be "forbidden". Check the app right of your groups under **Administration** → **Groups** → **App access** if you use the experimental Intranet.
+
+## New apps and features
+
+- <Badge color="gray">Everyone</Badge> **Capture:** record a meeting or a conversation without an appointment in the browser, after you confirm that everyone is informed, read the transcript in the meeting and get a note with what was discussed, decisions and next steps. Only people who took part in the meeting with an account can read the transcript. Recording from the desktop app follows in a later version. The app is experimental: a system administrator switches it on in Collabase Lab, and a group needs the Capture app right. [Learn more](/capture/overview)
+- <Badge color="gray">Everyone</Badge> **Collabase app for iPhone:** the app signs in with your normal sign-in, without a consent page and without any setup by an administrator. New instances allow it right away; on an instance that existed before this update, a system administrator switches it on under **Apps and Agents** → **Collabase apps**. The first sign-in sends you an email so you notice a sign-in that was not you. [Learn more](/api/native-clients)
+
+- <Badge color="gray">Everyone</Badge> **RE-Assistant:** choose requirements from work items, a saved filter, text, a PDF or DOCX file, pages or a finished requirement analysis. Run the rule check and dismiss findings that do not apply. AI recipes that sharpen requirements, split them into child items or derive test cases are built into the app and follow in a later version. The app is experimental: a system administrator switches it on in Collabase Lab, and a group needs the RE-Assistant app right, also for administrators. [Learn more](/re-assistant/overview)
+
+## <span aria-hidden="true"><Icon icon="mic" size={20} /></span> Capture
+
+**New features**
+
+- <Badge color="gray">Everyone</Badge> A recording starts only after a confirmation that all participants are informed, and the confirmation counts for one recording. Pause and resume need no new confirmation. [Learn more](/capture/record-a-meeting)
+- <Badge color="gray">Everyone</Badge> The browser sends the audio to your installation while you record. After you end the recording, the transcript is made there and the audio is deleted, after 24 hours at the latest. If the connection breaks, at most the last 30 seconds are lost.
+- <Badge color="gray">Everyone</Badge> Keywords you type during a recording stay readable by you alone. The organizer and the person who recorded can delete a transcript for good. [Learn more](/capture/transcripts)
+- <Badge color="gray">Everyone</Badge> Before the text of a transcript goes to a cloud AI provider, Capture asks for your consent, which you can withdraw at any time. Audio never goes to a provider. [Learn more](/capture/ai-and-privacy)
+- <Badge color="gray">Everyone</Badge> Capture transcribes German, English, French and Italian. Italian is marked with a quality notice until its accuracy is measured. [Learn more](/capture/record-a-meeting#languages)
+- <Badge color="gray">Everyone</Badge> After the transcript, Collabase AI writes a note as a draft section into the meeting notes, with one of four templates (General, First call, Weekly meeting, Decision). You review the draft before you share it, and in the list of your recordings you can write the note again or change its template. [Learn more](/capture/notes)
+- <Badge color="gray">Everyone</Badge> A failed transcript or note notifies the person who recorded, with the hours the audio is still kept. **Process again** in the meeting starts it anew while the audio is there. [Learn more](/capture/record-a-meeting#troubleshooting)
+- <Badge color="blue">Admins</Badge> Integrations read transcripts and the list of recordings through the API with the new scope `capture:read`, with the rights of the token owner. [Learn more](/api/capture/overview)
+
+## <span aria-hidden="true"><img src="/images/apps/re-assistant-light.png" alt="RE-Assistant app icon" width="24" noZoom className="inline-block dark:hidden m-0 mr-2 align-text-bottom" /><img src="/images/apps/re-assistant-dark.png" alt="RE-Assistant app icon" width="24" noZoom className="hidden dark:inline-block m-0 mr-2 align-text-bottom" /></span> RE-Assistant
+
+**New features**
+
+- <Badge color="gray">Everyone</Badge> Five sources for requirements: work items (one, or several through a saved filter), text, PDF or DOCX, pages and finished requirement analyses. A notice appears before a check if the text holds e-mail addresses, phone numbers or IBANs.
+- <Badge color="gray">Everyone</Badge> A rule check without AI that reports findings by severity with a traffic light. You dismiss a finding that does not apply, and the decision is remembered for that wording.
+- <Badge color="blue">Admins</Badge> Settings under **Settings > AI > RE-Assistant**: house rules and the quality profile, with figures for checks, active people and AI use of the month. [Learn more](/admin/re-assistant-settings)
+
+**Bug fixes**
+
+- <Badge color="gray">Everyone</Badge> A person who switched the RE-Assistant on in Collabase Lab saw an empty list of recipes. The list shows the recipes that are ready while the app is experimental.
+
+## <span aria-hidden="true"><img src="/images/apps/projects-light.png" alt="Projects app icon" width="24" noZoom className="inline-block dark:hidden m-0 mr-2 align-text-bottom" /><img src="/images/apps/projects-dark.png" alt="Projects app icon" width="24" noZoom className="hidden dark:inline-block m-0 mr-2 align-text-bottom" /></span>Projects
+
+**Bug fixes**
+
+- <Badge color="gray">Everyone</Badge> In the workflow editor and in the relation graph of a work item, the connection points show again when you move the mouse over a status or a work item, so you can draw a transition or a relation. [Learn more](/admin/workflows)
+
+## <span aria-hidden="true"><img src="/images/apps/registry-light.png" alt="Registry app icon" width="24" noZoom className="inline-block dark:hidden m-0 mr-2 align-text-bottom" /><img src="/images/apps/registry-dark.png" alt="Registry app icon" width="24" noZoom className="hidden dark:inline-block m-0 mr-2 align-text-bottom" /></span>Registry
+
+**Bug fixes**
+
+- <Badge color="gray">Everyone</Badge> In the schema designer, the connection points of an object type show again when you move the mouse over it, so you can create a relation to another object type by dragging from one point to another. Since 1.1.0 they showed only when you pointed exactly at the edge of the type. [Learn more](/registry/schema-designer)
+- <Badge color="gray">Everyone</Badge> The relation graph of a registry object shows its connection points again on mouse over.
+
+## <span aria-hidden="true"><Icon icon="magnifying-glass" size={20} /></span> Search
+
+**Bug fixes**
+
+- <Badge color="gray">Everyone</Badge> Searching, filtering and grouping by work item type works again. Conditions such as `type = Bug` failed with an error, and with them the dashboard gadgets, saved filters and boards that filter by type.
+
+## <span aria-hidden="true"><Icon icon="folder-open" size={20} /></span> Spaces
+
+**Bug fixes**
+
+- <Badge color="gray">Everyone</Badge> A new space no longer takes the address of an app area. A space named like "CRM" or "Meetings" got an address that hid the app, so its pages could not be opened. Such a space now gets a numbered address.
+
+## <span aria-hidden="true"><Icon icon="sparkles" size={20} /></span> Collabase AI
+
+**New features**
+
+- <Badge color="blue">Admins</Badge> You can connect several models under **Settings > AI > Language model**. The credentials of a provider are entered once and reused for further models of the same provider. Each model can have its own name, shown in the model picker, and can be switched on or off. Exactly one model is the primary model: it answers wherever nobody chooses a model on purpose, for example in the RE-Assistant and in automations. A model connected before the update becomes the first connection and the primary model automatically. [Learn more](/admin/ai-configuration#several-models)
+- <Badge color="gray">Everyone</Badge> People who may use Collabase AI pick the model for a conversation in the chat. The choice is remembered per conversation in the browser, and a new conversation starts on the primary model.
+
+**Bug fixes**
+
+- <Badge color="gray">Everyone</Badge> The monthly AI limit and the usage figures count the month from the same moment, the start of the month in the time zone of the instance. Before, they could differ for a few hours around the turn of the month.
+
+## <span aria-hidden="true"><Icon icon="table-columns" size={20} /></span> Page headers
+
+**Improvements**
+
+- <Badge color="gray">Everyone</Badge> The headers of Risks, Test Management, Projects, CRM and Costs share one look: app icon, title, short subtitle and the main actions on the right. The subtitles are one size smaller than before.
+
+## Critical bug fixes
+
+These fixes concern errors that stopped a feature.
+
+| App | What was wrong |
+|---|---|
+| Registry | Relations between object types could hardly be created in the schema designer, because the connection points stayed invisible. They show on mouse over again. |
+| Search | A condition on the work item type failed with an error, and so did the gadgets, filters and boards that use it. It works again. |
+| Audit log | The page did not load when an entry had no email address of its actor, for example after a person was anonymised. It shows such entries again. |
+| All apps | After a restart of Redis, the counter of a rate limit could stay without an end and answer every write of one person with "too many requests". The counter now repairs itself. |
+
+## Security
+
+<Badge color="blue">Admins</Badge>
+
+- A PDF or DOCX upload is counted while it is read and refused above 20 MB, also when the request carries no length.
+- Texts are scanned for e-mail addresses without a runtime that grows with the square of the text length.
+- The right to the RE-Assistant follows the group rights only: system administrators need a group right as well, and the presets of the dashboards respect that.
+- The dependencies `fast-xml-parser` and `minimatch` are updated to versions that close two reported denial-of-service weaknesses (one in the server, one in the build of the desktop app).
+- An application that asks for access with a form instead of a link is now held to the same rules: it gets only the scopes the person may grant and only one target at a time. Before, a form request could ask for scopes about everyone on the instance.
+- Uploaded files are sent with a header that keeps browsers from reading them as another file type.
+- The user filter of an LDAP connection is checked by the same parser that runs the search, so a filter the directory would refuse is caught when you save it.
+- The sign-in page forwards a person only to an address on your own instance after sign-in.
+- The SAML library `samlify` is updated to 2.15.1, which closes eight reported weaknesses, among them a signature check that trusted a key taken from the response.
+- Three routes that read values from a request now refuse a value of the wrong type with a clear message instead of passing it on: the roles of a space, the PDF export of the administration and the Intranet configuration.
+
+## Administration
+
+<Badge color="blue">Admins</Badge>
+
+- The settings sidebar is grouped into categories that you can open and close, with the general topics first (workspace and brand, people and access, security, platform, AI, fields and structure, data), followed by the settings of each app with its app icon. The categories you close are remembered for you.
+- **Apps and Agents** has a new card **Collabase apps** with the switch **Allow mobile apps**. Turning it off signs every person out of the Collabase mobile apps on all devices. The Collabase apps appear in the list of applications as **Built in** and cannot be deleted. [Learn more](/admin/apps-and-agents)
+- The health check of the file storage now writes into every upload folder, so a folder without write access shows as a problem before an upload fails.
+- <Badge color="blue">Admins</Badge> Collabase apps and integrations read the apps a person may open with `GET /api/v1/me/apps` and set the pinned apps with `PUT /api/v1/me/pinned-apps`. The new scope `me:write` allows the second call. [Learn more](/api/native-clients#apps-and-pinned-apps)
+- On **Settings > AI > Usage** you enter what your provider charges per one million input and output tokens, with a currency, and the costs are calculated from it. The RE-Assistant, Test Management and Service Management appear there as apps with their icon. [Learn more](/admin/ai-costs)
+
+## Performance & stability
+
+- <Badge color="gray">Everyone</Badge> Expired sign-in tokens of connected applications are removed in the background instead of piling up.
+- <Badge color="gray">Everyone</Badge> Switching a Collabase Lab feature on or off works again after a feature has left Collabase Lab. Before, the setting was rejected as a whole.
+
+## Update notice for self-hosters
+
+<Badge color="blue">Admins</Badge>
+
+**What the update does**
+
+- Database migrations run at the start: they add the tables of the RE-Assistant and of Capture, the Capture app right, a request key for test cases, the prices of AI tokens, the connections of several AI models, the switch for the Collabase mobile apps (off on existing instances), an index for removing expired sign-in tokens and the tables of an office booking app that is not available yet. No downtime beyond the restart.
+- Capture is off until a system administrator switches it on in Collabase Lab.
+- A new service, the transcriber (`ghcr.io/collabase/collabase-transcriber`), starts with every installation and update on Docker, Swarm and Kubernetes. On Docker the install and update scripts generate its shared secret, and the Helm chart does the same unless you bring your own Secret. On Swarm you create the secret once, see [Install on Docker Swarm](/installation-swarm#updating). The image is large because it contains the speech model. The service loads its speech model with the first transcription and keeps it in memory from then on (about 1 to 2 GB); while it transcribes it uses up to 4 GB of RAM and 2 CPUs. It keeps audio in memory only and deletes it 26 hours after the last upload at the latest. If it cannot start, the update still succeeds and Capture reports that transcription is not available. See [Capture for administrators](/capture/administration) and the [system requirements](/admin/system-requirements#cpu-and-memory).
+- PDF and DOCX import in the RE-Assistant uses the document processor that is already part of the installation.
+
+**Supported platforms**
+
+| Component | Supported |
+|---|---|
+| Docker | Version 24 or later with Docker Compose v2 |
+| Kubernetes | Version 1.26 or later, Helm 3.10 or later |
+| Linux (Docker install) | Ubuntu 22.04 or later, Debian 12 or later, RHEL 9 or later |
+| PostgreSQL | Version 16 or later with `pgvector` (bundled: `pgvector/pgvector:pg16`) |
+| Redis | Version 7 (bundled: `redis:7-alpine`) |
+| Application runtime | Node.js 24 LTS, inside the image |
+
+See the [system requirements](/admin/system-requirements) for sizing and ports.
+
+**Configuration**
+
+| Variable | Where | Change |
+|---|---|---|
+| `TRANSCRIBER_URL` | App | New. Address of the transcriber, set by the bundled packages. Without it the server transcription is off |
+| `TRANSCRIBER_SHARED_SECRET` | App and transcriber | New. At least 32 characters. Generated by the install and update scripts on Docker and by the Helm chart on Kubernetes, created by hand on Swarm. Without it the server transcription is off and the transcriber reports `degraded` |
+| `TRANSCRIBER_CPUS`, `TRANSCRIBER_MEMORY_LIMIT`, `TRANSCRIBER_SESSIONS_SIZE` | Docker `.env` | New, optional. Caps of the transcriber, defaults `2.0`, `4G` and `2g` |
+| `TRANSCRIBER_MAX_SESSION_BYTES`, `TRANSCRIBER_MAX_TOTAL_BYTES` | Transcriber | New, optional. Audio one recording and all recordings may hold, defaults 1 GB and 4 GB |

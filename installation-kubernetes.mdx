@@ -51,10 +51,11 @@ The chart creates six workloads, each with one instance, and two one-time jobs.
 | **Document processor** | Deployment | File conversion and PDF export | 1.5 GB | 1 | none |
 | **Collaboration relay** | Deployment | Live editing, can be turned off | 768 MB | 1 | none |
 | **Plug sandbox** | Deployment | Isolated execution of automation plugs, can be turned off | 2 GB | 2 | 2 GB |
+| **Transcriber** | Deployment | Speech-to-text for meeting capture, can be turned off | 4 GB | 2 | none (2 GB in memory) |
 | **Migration** | Job | Database changes, runs on install and before every upgrade | | | |
 | **Seed** | Job | Creates the first administrator, runs on install only | | | |
 
-The memory the scheduler reserves is 512 MB for the app, 1 GB for the database and 256 MB for the sandbox. The chart also sets small CPU requests: 250m for the app, 100m each for the document processor, the sandbox and the collaboration relay. The database and the queue set none. If your namespace has a resource quota or a limit range that demands more, set them in your values file, see [Adjust resources](#adjust-resources).
+The memory the scheduler reserves is 512 MB for the app, 1 GB for the database, 256 MB for the sandbox and 1 GB for the transcriber. The transcriber is idle until a meeting is transcribed. Its limits cap it at 2 CPUs and 4 GB, live pace assumes 4 CPUs, and you can raise `transcriber.resources.limits.cpu` on a larger node. Set `transcriber.enabled: false` to leave it out. The chart also sets small CPU requests: 250m for the app, 100m each for the document processor, the sandbox and the collaboration relay. The database and the queue set none. If your namespace has a resource quota or a limit range that demands more, set them in your values file, see [Adjust resources](#adjust-resources).
 
 <Note>
   With the default settings the app and its volumes run as a single instance. To run more than one instance, see [Scale out](#scaling-out).
@@ -172,6 +173,7 @@ Many clusters cannot pull from `ghcr.io`. Copy the images into your registry, th
     ghcr.io/collabase/collabase-document-processor
     ghcr.io/collabase/collabase-collab
     ghcr.io/collabase/collabase-sandbox
+    ghcr.io/collabase/collabase-transcriber
     pgvector/pgvector:pg16
     redis:7-alpine
     ```
@@ -241,7 +243,7 @@ secrets:
   existingSecret: collabase-secrets
 ```
 
-The secret needs these keys: `postgresPassword`, `nextauthSecret`, `adminPassword`, `pdfPrintToken`, `automationEncryptionKey`, `encryptionKey`, `mailEncryptionKey`, `databaseUrl`, `collabSharedSecret`, `sandboxSharedSecret` and `engineTokenSecret`. With S3 storage add `s3AccessKeyId` and `s3SecretAccessKey`. Generate each value as a random string of at least 32 characters.
+The secret needs these keys: `postgresPassword`, `nextauthSecret`, `adminPassword`, `pdfPrintToken`, `automationEncryptionKey`, `encryptionKey`, `mailEncryptionKey`, `databaseUrl`, `collabSharedSecret`, `sandboxSharedSecret`, `engineTokenSecret` and `transcriberSharedSecret`. Without the last one, Collabase still starts and meeting capture stays off. With S3 storage add `s3AccessKeyId` and `s3SecretAccessKey`. Generate each value as a random string of at least 32 characters.
 
 If you move an existing Docker installation to Kubernetes, copy `ENCRYPTION_KEY`, `MAIL_ENCRYPTION_KEY`, `AUTOMATION_ENCRYPTION_KEY`, `NEXTAUTH_SECRET`, `PDF_PRINT_TOKEN` and `POSTGRES_PASSWORD` from the `.env` file into the `secrets` section of your values file on the first install.
 
@@ -268,6 +270,7 @@ The same `resources` block exists for `documentProcessor`, `collab`, `sandbox` a
 | **Document processor** | `documentProcessor.resources.requests.cpu` | `100m` |
 | **Collaboration relay** | `collab.resources.requests.cpu` | `100m` |
 | **Plug sandbox** | `sandbox.resources.requests.cpu` | `100m` |
+| **Transcriber** | `transcriber.resources.requests.cpu` | `250m` |
 
 Without a CPU request Kubernetes would reserve the whole limit as the request, so these small values let the scheduler place the pods without holding cores they do not use. To size the whole installation for your team, see [Sizing & scaling](/admin/scaling). The database settings under `postgresql.tuning` assume a node with at least 8 GB of RAM. Lower `shared_buffers` and `effective_cache_size` on a smaller one.
 
@@ -337,7 +340,7 @@ A policy engine may also require resource requests and limits, images from appro
 
 ## Network connections {#network-connections}
 
-The chart ships one network policy, for the plug sandbox. If your cluster denies traffic by default, allow these connections. All ports are TCP.
+The chart ships a network policy for the plug sandbox and one for the transcriber. The transcriber accepts connections from the app pods and the worker pod only and has no internet access, because its speech model is part of the image. If your cluster denies traffic by default, allow these connections. All ports are TCP.
 
 | From | To | Port | Purpose |
 |---|---|---|---|
@@ -348,6 +351,7 @@ The chart ships one network policy, for the plug sandbox. If your cluster denies
 | App | Document processor | 8000 | File conversion and PDF export |
 | App | Plug sandbox | 8100 | Plug execution |
 | Plug sandbox | App | 3000 | Plug calls back into Collabase |
+| App | Transcriber | 8001 | Meeting transcription |
 | Collaboration relay | App | 3000 | Saving documents |
 | Migration and seed jobs | Database | 5432 | Database setup |
 | App | Outside the cluster | 443 and as configured | Sign-in provider, mail, S3, AI provider, connected services |
@@ -372,6 +376,7 @@ Collabase has no metrics endpoint for Prometheus. Monitor it with probes, cluste
 | **App readiness** | `/api/health/ready` on port 3000 | The app can reach its database. A pod that fails it is taken out of the service. |
 | **Document processor** | `/health` on port 8000 | The service runs. |
 | **Plug sandbox** | `/health` on port 8100 | Answers `200`, and `degraded` when the jail cannot start. |
+| **Transcriber** | `/health` on port 8001 | Answers `200`, and `degraded` when its secret is missing. Meeting capture is then off. |
 | **Logs** | Output of each pod, in JSON | Set the level with `app.logLevel`. |
 
 Alert on pods that restart or stay unready, on failed jobs, on volumes that fill up, on a certificate close to expiry and on `degraded` in the health response. See [Health check](/api/health).

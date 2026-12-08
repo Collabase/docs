@@ -1,0 +1,69 @@
+---
+title: "My results"
+description: "Find your earlier runs, filter them by recipe, status and period, open a result again, and delete a run you no longer need."
+---
+
+**My results** lists your runs of the last 90 days. Open one to continue reviewing and adding. Runs are deleted automatically once they are older.
+
+## Open the list
+
+<Steps>
+  <Step title="Open the RE-Assistant">
+    Click **More** at the bottom of the left sidebar, then **RE-Assistant**.
+  </Step>
+  <Step title="Click My results">
+    Click **My results** in the sidebar.
+  </Step>
+</Steps>
+
+The list shows the **Title**, the **Recipe**, when the run was **Started** and its **Status**. The title of a run on a work item is the key and title of that work item. Click **Show more** for older runs.
+
+## Statuses
+
+| Status | Meaning |
+|---|---|
+| **Waiting for processing** | The run is queued |
+| **Running** | The run is being processed in the background |
+| **Finished** | The result is ready to review |
+| **Invalid** | The AI did not answer in the required form, even after a correction. Nothing can be added. |
+| **Failed** | The run could not be completed. Open it to see why, and start it again. |
+| **Cancelled** | You stopped the run. Finished parts stay and can be used. |
+
+## Filter the list
+
+Use **Filter runs** to narrow the list.
+
+| Filter | Choices |
+|---|---|
+| **Recipe** | **All recipes**, a recipe, or **Quality check** |
+| **Status** | **All statuses**, or one status |
+| **Period** | **Any time**, **Last 7 days**, **Last 30 days** |
+
+## Notifications
+
+When a run ends, you get a notification: **Your RE run is ready** or **Your RE run failed**. It names the run and opens it. You get none if you looked at the run in the last 30 seconds.
+
+## Retention and deletion
+
+A run is deleted 90 days after it was created. A nightly job deletes expired runs, and your decisions on findings expire the same way. Deleting a person deletes their runs and decisions.
+
+To delete a run earlier, click **Delete run** on its row and confirm with **Delete**. The run is deleted for good and cannot be restored. What you added to work items, pages or test cases stays.
+
+<Warning>
+A deleted run cannot be restored. Add everything you want to keep before you delete it or before the 90 days end.
+</Warning>
+
+## Troubleshooting
+
+| Message | What to do |
+|---|---|
+| This run can no longer be read, for example after a change of the instance key. Start it again. | Start the run again. |
+| This run is no longer available to you. | The run was deleted or you lost access to the RE-Assistant. |
+| The list could not be loaded. Try again. | Reload the page. |
+| The run could not be deleted. Try again. | Try again. |
+| The server cannot be reached. This page keeps trying. | Check your connection. The page continues by itself. |
+
+## Next steps
+
+- [Rule check and recipes](/re-assistant/rule-check-and-recipes)
+- [Add results](/re-assistant/add-results)

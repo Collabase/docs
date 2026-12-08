@@ -1,0 +1,94 @@
+---
+title: "Requirements and sources"
+description: "Choose the requirements for a run from work items, text, a PDF or DOCX file, pages or a finished requirement analysis, and see which limits apply."
+---
+
+A run works on the requirements you choose. The RE-Assistant offers five sources, in the same tabs for the quality check and for recipes.
+
+## The five sources
+
+| Tab | What it reads |
+|---|---|
+| **Work items** | One work item, found by title or key, or all work items a saved filter finds |
+| **Text** | Text you type or paste, split into requirements |
+| **PDF or DOCX** | A file with lines, lists or a table of requirements |
+| **Pages** | Published content of Collabase Docs pages |
+| **Requirement analysis** | The requirements of a finished requirement analysis |
+
+You only ever see work items, pages and analyses you may read. An item you may no longer read is treated as not found.
+
+## Choose requirements
+
+<Steps>
+  <Step title="Open a source tab">
+    Open the **Quality check** or a recipe from the overview. The tabs are at the top of the page.
+  </Step>
+  <Step title="Pick the requirements">
+    The next sections describe each tab. Where a list appears, use **Choose all** and **Choose none**, or tick single requirements. The page shows how many are chosen.
+  </Step>
+  <Step title="Check the notices">
+    A notice appears if a requirement is too long or the text holds personal data. See [Limits](#limits) and [Personal data](#personal-data).
+  </Step>
+  <Step title="Start">
+    Click **Check quality** or **Start**.
+  </Step>
+</Steps>
+
+### Work items
+
+Search a work item by its title or key, and choose it. A work item without a description counts with its title as the requirement.
+
+To check several work items, switch to **Saved filter** and choose a filter by name. The list shows the work items the filter finds that you may read, with the number chosen. If the filter finds more than 500, the list shows the first 500, and you narrow the filter to see the rest.
+
+### Text
+
+Enter one requirement per line, or a list. An identifier such as `REQ-001` at the start of a line is kept. Click **Split into requirements**, then choose which ones go into the run. If an identifier is used twice, a notice names it. The text stays as it is, and the rule check reports the duplicate.
+
+### PDF or DOCX
+
+Drop a file of at most 20 MB, or click **Choose file**. Reading takes up to a minute. The file is read and not kept. Only PDF and DOCX files can be imported.
+
+### Pages
+
+Choose a space, add a page, and repeat for up to 20 pages. Only spaces with Collabase Docs are offered. Click **Read requirements** to split the pages into requirements. Only published content is used. A page that is not published yet is named in a notice and skipped.
+
+### Requirement analysis
+
+Choose a finished requirement analysis in the list. It shows the title and the space. Analyses of spaces where you may not view test results are not offered.
+
+## Limits {#limits}
+
+| Limit | Value |
+|---|---|
+| Requirements per run | 200 |
+| Length of one requirement | 4,000 characters |
+| Pages per source | 20 |
+| Size of a PDF or DOCX file | 20 MB |
+| Matches a saved filter lists | 500 |
+
+A requirement over 4,000 characters is marked **Too long**. The rule check still runs on it, but a recipe cannot start until you leave it out. If you choose more than 200 requirements, leave some out to start.
+
+## Personal data {#personal-data}
+
+Before a run, the RE-Assistant scans the chosen requirements for e-mail addresses, phone numbers and IBANs and shows how many of each it found. These are not replaced. They go to the AI provider with the text if you start a recipe or the AI stage. You can still start.
+
+<Warning>
+Names of people that Collabase knows are anonymised before the text goes to the AI provider. E-mail addresses, phone numbers and IBANs are not. Remove them from the requirements first if your agreements do not allow them to leave.
+</Warning>
+
+## Troubleshooting
+
+| Message | What to do |
+|---|---|
+| This work item cannot be found, or you may no longer read it. | Choose another work item. |
+| The filter finds no work item you may read. | Choose another filter or change this one. |
+| The text holds more than 200 requirements. | Shorten the text. |
+| File not readable (encrypted, without a text layer or damaged) | Use an unprotected file with a text layer. |
+| No requirement was found in the file. | Check that the file holds lines, lists or a table with requirements. |
+| The file could not be read right now. Try again in a moment. | Try again. If it persists, ask an administrator. |
+| Not yet published, so not read | Publish the page, or remove it from the list. |
+
+## Next steps
+
+- [Rule check and recipes](/re-assistant/rule-check-and-recipes)
+- [Add results](/re-assistant/add-results)

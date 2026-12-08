@@ -306,6 +306,29 @@
                       "crm/roles"
                     ],
                     "icon": "address-book"
+                  },
+                  {
+                    "group": "RE-Assistant",
+                    "pages": [
+                      "re-assistant/overview",
+                      "re-assistant/requirements-and-sources",
+                      "re-assistant/rule-check-and-recipes",
+                      "re-assistant/add-results",
+                      "re-assistant/my-results"
+                    ],
+                    "icon": "clipboard-check"
+                  },
+                  {
+                    "group": "Capture",
+                    "pages": [
+                      "capture/overview",
+                      "capture/record-a-meeting",
+                      "capture/transcripts",
+                      "capture/notes",
+                      "capture/ai-and-privacy",
+                      "capture/administration"
+                    ],
+                    "icon": "mic"
                   }
                 ]
               }
@@ -369,6 +392,7 @@
                 "pages": [
                   "admin/ai-configuration",
                   "admin/ai-costs",
+                  "admin/re-assistant-settings",
                   "admin/mcp-servers"
                 ]
               },
@@ -664,6 +688,14 @@
                 ]
               },
               {
+                "group": "Capture",
+                "pages": [
+                  "api/capture/overview",
+                  "api/capture/get-transcript",
+                  "api/capture/list-recordings"
+                ]
+              },
+              {
                 "group": "Meetings",
                 "pages": [
                   "api/meetings/overview",
@@ -812,6 +844,7 @@
                     "group": "Collabase 1",
                     "expanded": false,
                     "pages": [
+                      "changelog/v1-3-0",
                       "changelog/v1-2-0",
                       "changelog/v1-1-0",
                       "changelog/v1-0-1",
@@ -1158,6 +1191,29 @@
                       "crm/roles"
                     ],
                     "icon": "address-book"
+                  },
+                  {
+                    "group": "RE-Assistant",
+                    "pages": [
+                      "re-assistant/overview",
+                      "re-assistant/requirements-and-sources",
+                      "re-assistant/rule-check-and-recipes",
+                      "re-assistant/add-results",
+                      "re-assistant/my-results"
+                    ],
+                    "icon": "clipboard-check"
+                  },
+                  {
+                    "group": "Capture",
+                    "pages": [
+                      "capture/overview",
+                      "capture/record-a-meeting",
+                      "capture/transcripts",
+                      "capture/notes",
+                      "capture/ai-and-privacy",
+                      "capture/administration"
+                    ],
+                    "icon": "mic"
                   }
                 ]
               }
@@ -1221,6 +1277,7 @@
                 "pages": [
                   "admin/ai-configuration",
                   "admin/ai-costs",
+                  "admin/re-assistant-settings",
                   "admin/mcp-servers"
                 ]
               },
@@ -1516,6 +1573,14 @@
                 ]
               },
               {
+                "group": "Capture",
+                "pages": [
+                  "api/capture/overview",
+                  "api/capture/get-transcript",
+                  "api/capture/list-recordings"
+                ]
+              },
+              {
                 "group": "Meetings",
                 "pages": [
                   "api/meetings/overview",
@@ -1664,6 +1729,7 @@
                     "group": "Collabase 1",
                     "expanded": false,
                     "pages": [
+                      "de/changelog/v1-3-0",
                       "de/changelog/v1-2-0",
                       "de/changelog/v1-1-0",
                       "de/changelog/v1-0-1",

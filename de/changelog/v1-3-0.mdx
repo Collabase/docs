@@ -1,0 +1,168 @@
+---
+title: "Collabase 1.3.0 Release Notes"
+sidebarTitle: "v1.3.0"
+description: "Was in Collabase 1.3.0 neu, besser und anders ist, veröffentlicht im Dezember 2026."
+---
+
+Jeder Eintrag trägt eine Markierung, für wen er gilt: <Badge color="gray">Alle</Badge> steht für alles, was eine Person in ihrer Arbeit bemerkt, <Badge color="blue">Admins</Badge> für Änderungen, die nur Administratoren nutzen oder beachten müssen.
+
+Collabase 1.3 bringt Capture, eine experimentelle App, die ein Gespräch im Browser aufnimmt und das Transkript samt Notiz ins Meeting schreibt, und den RE-Assistant, eine neue App, die Anforderungen gegen Regeln prüft. Die Collabase-App für iPhone meldet sich ohne Einrichtung an. Die Verbindungspunkte für Relationen sind im Registry-Designer und in den anderen Diagrammen zurück, Fehler in der Suche, in Spaces, im KI-Limit und im Audit-Log sind behoben, und Lücken bei Uploads, Anmeldung und personenbezogenen Daten sind geschlossen. Es kommen Datenbankmigrationen und ein neuer Dienst dazu, der Transcriber, die mit jeder Installation starten.
+
+<Warning>
+Zwei Änderungen verlangen vor dem Update einen Blick: Die maximale Sitzungsdauer beendet jetzt auch den Zugriff von Anwendungen und KI-Agents, und das experimentelle Intranet prüft das App-Recht der Gruppe. Siehe [Breaking Changes](#breaking-changes).
+</Warning>
+
+**Unterstützt bis:** Oktober 2027. Collabase 1 erhält ein Jahr nach dem Release Fehlerbehebungen und Sicherheitsupdates, in der neuesten Minor-Version.
+
+## Breaking Changes
+
+- <Badge color="blue">Admins</Badge> **Die maximale Sitzungsdauer gilt jetzt auch für Anwendungen und KI-Agents:** Die **maximale Sitzungsdauer** der Sitzungsrichtlinie beendet auch den Zugriff verbundener Anwendungen und Agents, gezählt ab der Anmeldung. Mit dem Standard von 30 Tagen braucht ein Agent, der seinen Zugriff bisher ohne Ende erneuert hat, etwa einmal im Monat eine neue Anmeldung. Prüfe den Wert in der Sitzungsrichtlinie, wenn deine Agents unbeaufsichtigt laufen. [Mehr erfahren](/admin/apps-and-agents)
+- <Badge color="blue">Admins</Badge> **Das Intranet (experimentell) prüft das App-Recht der Gruppe:** Eine Gruppe ohne die Administratorrolle braucht das App-Recht Intranet, um das Intranet zu lesen, und eine Person ohne dieses Recht erhält jetzt «nicht gefunden», wo es früher «verboten» hiess. Prüfe das App-Recht deiner Gruppen unter **Administration** → **Gruppen** → **App-Zugriff**, wenn du das experimentelle Intranet nutzt.
+
+## Neue Apps und Funktionen
+
+- <Badge color="gray">Alle</Badge> **Capture:** Nimm ein Meeting oder ein Gespräch ohne Termin im Browser auf, nachdem du bestätigt hast, dass alle informiert sind, lies das Transkript im Meeting und erhalte eine Notiz mit dem Besprochenen, den Entscheiden und den nächsten Schritten. Nur Personen mit Konto, die am Meeting teilgenommen haben, können das Transkript lesen. Die Aufnahme aus der Desktop-App folgt in einer späteren Version. Die App ist experimentell: Eine Systemadministration schaltet sie in Collabase Lab ein, und eine Gruppe braucht das App-Recht Capture. [Mehr erfahren](/capture/overview)
+- <Badge color="gray">Alle</Badge> **Collabase-App für iPhone:** Die App meldet sich mit deiner normalen Anmeldung an, ohne Zustimmungsseite und ohne Einrichtung durch eine Administration. Neue Instanzen erlauben sie sofort; auf einer Instanz, die es vor diesem Update schon gab, schaltet eine Systemadministration sie unter **Apps und Agents** → **Collabase-Apps** ein. Die erste Anmeldung schickt dir eine E-Mail, damit du eine fremde Anmeldung bemerkst. [Mehr erfahren](/api/native-clients)
+
+- <Badge color="gray">Alle</Badge> **RE-Assistant:** Wähle Anforderungen aus Arbeitselementen, einem gespeicherten Filter, Text, einer PDF- oder DOCX-Datei, Seiten oder einer fertigen Anforderungsanalyse. Lass die Regelprüfung laufen und ignoriere Befunde, die nicht zutreffen. KI-Rezepte, die Anforderungen schärfen, in Unteraufgaben zerlegen oder Testfälle ableiten, sind in der App angelegt und folgen in einer späteren Version. Die App ist experimentell: Eine Systemadministration schaltet sie in Collabase Lab ein, und eine Gruppe braucht das App-Recht RE-Assistant, auch für Administratoren. [Mehr erfahren](/re-assistant/overview)
+
+## <span aria-hidden="true"><Icon icon="mic" size={20} /></span> Capture
+
+**Neue Funktionen**
+
+- <Badge color="gray">Alle</Badge> Eine Aufnahme startet erst nach einer Bestätigung, dass alle Teilnehmenden informiert sind, und die Bestätigung gilt für eine Aufnahme. Pause und Fortsetzen brauchen keine neue Bestätigung. [Mehr erfahren](/capture/record-a-meeting)
+- <Badge color="gray">Alle</Badge> Der Browser sendet das Audio während der Aufnahme an deine Installation. Nach dem Ende der Aufnahme entsteht dort das Transkript, und das Audio wird gelöscht, spätestens nach 24 Stunden. Bricht die Verbindung ab, gehen höchstens die letzten 30 Sekunden verloren.
+- <Badge color="gray">Alle</Badge> Stichwörter, die du während einer Aufnahme tippst, kannst nur du lesen. Die Organisation des Meetings und die aufnehmende Person können ein Transkript endgültig löschen. [Mehr erfahren](/capture/transcripts)
+- <Badge color="gray">Alle</Badge> Bevor der Text eines Transkripts an einen Cloud-KI-Anbieter geht, fragt Capture nach deiner Einwilligung, die du jederzeit widerrufen kannst. Audio geht nie an einen Anbieter. [Mehr erfahren](/capture/ai-and-privacy)
+- <Badge color="gray">Alle</Badge> Capture transkribiert Deutsch, Englisch, Französisch und Italienisch. Italienisch trägt einen Qualitätshinweis, bis die Genauigkeit gemessen ist. [Mehr erfahren](/capture/record-a-meeting#languages)
+- <Badge color="gray">Alle</Badge> Nach dem Transkript schreibt Collabase AI eine Notiz als Entwurfsabschnitt in die Meeting-Notizen, mit einer von vier Vorlagen (Allgemein, Erstgespräch, Wochenmeeting, Entscheid). Du prüfst den Entwurf, bevor du ihn teilst, und in der Liste deiner Aufnahmen kannst du die Notiz neu schreiben oder die Vorlage ändern. [Mehr erfahren](/capture/notes)
+- <Badge color="gray">Alle</Badge> Ein fehlgeschlagenes Transkript oder eine fehlgeschlagene Notiz benachrichtigt die aufnehmende Person, mit den Stunden, die das Audio noch aufbewahrt wird. **Erneut verarbeiten** im Meeting startet neu, solange das Audio da ist. [Mehr erfahren](/capture/record-a-meeting#troubleshooting)
+- <Badge color="blue">Admins</Badge> Integrationen lesen Transkripte und die Liste der Aufnahmen über die API mit dem neuen Scope `capture:read`, mit den Rechten der Token-Inhaberin oder des Token-Inhabers. [Mehr erfahren](/api/capture/overview)
+
+## <span aria-hidden="true"><img src="/images/apps/re-assistant-light.png" alt="RE-Assistant-App-Symbol" width="24" noZoom className="inline-block dark:hidden m-0 mr-2 align-text-bottom" /><img src="/images/apps/re-assistant-dark.png" alt="RE-Assistant-App-Symbol" width="24" noZoom className="hidden dark:inline-block m-0 mr-2 align-text-bottom" /></span> RE-Assistant
+
+**Neue Funktionen**
+
+- <Badge color="gray">Alle</Badge> Fünf Quellen für Anforderungen: Arbeitselemente (eines oder mehrere über einen gespeicherten Filter), Text, PDF oder DOCX, Seiten und fertige Anforderungsanalysen. Vor einer Prüfung erscheint ein Hinweis, wenn der Text E-Mail-Adressen, Telefonnummern oder IBAN enthält.
+- <Badge color="gray">Alle</Badge> Eine Regelprüfung ohne KI, die Befunde nach Schwere mit einer Ampel meldet. Du ignorierst einen Befund, der nicht zutrifft, und der Entscheid gilt für diese Formulierung weiter.
+- <Badge color="blue">Admins</Badge> Einstellungen unter **Einstellungen > KI > RE-Assistant**: Hausregeln und Qualitätsprofil, mit Zahlen zu Prüfungen, aktiven Personen und dem KI-Verbrauch des Monats. [Mehr erfahren](/admin/re-assistant-settings)
+
+**Fehlerbehebungen**
+
+- <Badge color="gray">Alle</Badge> Wer den RE-Assistant in Collabase Lab eingeschaltet hatte, sah eine leere Liste von Rezepten. Die Liste zeigt die fertigen Rezepte, solange die App experimentell ist.
+
+## <span aria-hidden="true"><img src="/images/apps/projects-light.png" alt="Projects-App-Symbol" width="24" noZoom className="inline-block dark:hidden m-0 mr-2 align-text-bottom" /><img src="/images/apps/projects-dark.png" alt="Projects-App-Symbol" width="24" noZoom className="hidden dark:inline-block m-0 mr-2 align-text-bottom" /></span>Projects
+
+**Fehlerbehebungen**
+
+- <Badge color="gray">Alle</Badge> Im Workflow-Editor und im Relationsgraph eines Work Items erscheinen die Verbindungspunkte wieder, wenn du die Maus über einen Status oder ein Work Item bewegst. So kannst du wieder einen Übergang oder eine Relation ziehen. [Mehr erfahren](/admin/workflows)
+
+## <span aria-hidden="true"><img src="/images/apps/registry-light.png" alt="Registry-App-Symbol" width="24" noZoom className="inline-block dark:hidden m-0 mr-2 align-text-bottom" /><img src="/images/apps/registry-dark.png" alt="Registry-App-Symbol" width="24" noZoom className="hidden dark:inline-block m-0 mr-2 align-text-bottom" /></span>Registry
+
+**Fehlerbehebungen**
+
+- <Badge color="gray">Alle</Badge> Im Schema-Designer erscheinen die Verbindungspunkte eines Objekttyps wieder, wenn du die Maus darüber bewegst. Eine Relation zu einem anderen Objekttyp erstellst du, indem du von einem Punkt zum anderen ziehst. Seit 1.1.0 erschienen die Punkte nur, wenn du genau auf den Rand des Typs gezeigt hast. [Mehr erfahren](/registry/schema-designer)
+- <Badge color="gray">Alle</Badge> Der Relationsgraph eines Registry-Objekts zeigt seine Verbindungspunkte bei Mouseover wieder.
+
+## <span aria-hidden="true"><Icon icon="magnifying-glass" size={20} /></span> Suche
+
+**Fehlerbehebungen**
+
+- <Badge color="gray">Alle</Badge> Suchen, Filtern und Gruppieren nach dem Typ eines Work Items funktioniert wieder. Bedingungen wie `type = Bug` endeten mit einem Fehler, und mit ihnen die Dashboard-Gadgets, gespeicherten Filter und Boards, die nach Typ filtern.
+
+## <span aria-hidden="true"><Icon icon="folder-open" size={20} /></span> Spaces
+
+**Fehlerbehebungen**
+
+- <Badge color="gray">Alle</Badge> Ein neuer Space übernimmt nicht mehr die Adresse eines App-Bereichs. Ein Space mit Namen wie «CRM» oder «Meetings» erhielt eine Adresse, die die App verdeckte, sodass ihre Seiten sich nicht öffnen liessen. Ein solcher Space bekommt nun eine nummerierte Adresse.
+
+## <span aria-hidden="true"><Icon icon="sparkles" size={20} /></span> Collabase AI
+
+**Neue Funktionen**
+
+- <Badge color="blue">Admins</Badge> Unter **Einstellungen > KI > Sprachmodell** verbindest du mehrere Modelle. Die Zugangsdaten eines Anbieters gibst du einmal ein, sie gelten für weitere Modelle desselben Anbieters. Jedes Modell kann einen eigenen Namen tragen, der in der Modellauswahl erscheint, und lässt sich ein- oder ausschalten. Genau ein Modell ist das Primärmodell: Es antwortet überall dort, wo niemand bewusst ein Modell wählt, zum Beispiel im RE-Assistant und in Automationen. Ein Modell, das vor dem Update verbunden war, wird automatisch die erste Verbindung und das Primärmodell. [Mehr erfahren](/admin/ai-configuration#several-models)
+- <Badge color="gray">Alle</Badge> Wer Collabase AI nutzen darf, wählt im Chat das Modell für eine Unterhaltung. Die Wahl wird pro Unterhaltung im Browser gemerkt, und eine neue Unterhaltung beginnt mit dem Primärmodell.
+
+**Fehlerbehebungen**
+
+- <Badge color="gray">Alle</Badge> Das monatliche KI-Limit und die Verbrauchszahlen zählen den Monat ab demselben Zeitpunkt, dem Monatsanfang in der Zeitzone der Instanz. Vorher konnten sie rund um den Monatswechsel einige Stunden voneinander abweichen.
+
+## <span aria-hidden="true"><Icon icon="table-columns" size={20} /></span> Seitenköpfe
+
+**Verbesserungen**
+
+- <Badge color="gray">Alle</Badge> Die Köpfe von Risiken, Test Management, Projects, CRM und Kosten sehen gleich aus: App-Symbol, Titel, kurzer Untertitel und die Hauptaktionen rechts. Die Untertitel sind eine Stufe kleiner als vorher.
+
+## Kritische Fehlerbehebungen
+
+Diese Korrekturen betreffen Fehler, die eine Funktion lahmgelegt haben.
+
+| App | Was falsch war |
+|---|---|
+| Registry | Relationen zwischen Objekttypen liessen sich im Schema-Designer kaum erstellen, weil die Verbindungspunkte unsichtbar blieben. Sie erscheinen wieder bei Mouseover. |
+| Suche | Eine Bedingung auf den Typ eines Work Items endete mit einem Fehler, ebenso die Gadgets, Filter und Boards, die sie nutzen. Sie funktioniert wieder. |
+| Audit-Log | Die Seite lud nicht, wenn ein Eintrag keine E-Mail-Adresse seiner handelnden Person hatte, zum Beispiel nach einer Anonymisierung. Solche Einträge werden wieder angezeigt. |
+| Alle Apps | Nach einem Neustart von Redis konnte der Zähler eines Rate Limits ohne Ende stehen bleiben und jeden Schreibzugriff einer Person mit «zu viele Anfragen» beantworten. Der Zähler repariert sich jetzt selbst. |
+
+## Sicherheit
+
+<Badge color="blue">Admins</Badge>
+
+- Ein PDF- oder DOCX-Upload wird beim Lesen mitgezählt und über 20 MB abgelehnt, auch wenn die Anfrage keine Länge angibt.
+- Texte werden auf E-Mail-Adressen durchsucht, ohne dass die Laufzeit mit dem Quadrat der Textlänge wächst.
+- Das Recht auf den RE-Assistant folgt nur den Gruppenrechten: Systemadministrationen brauchen ebenfalls ein Gruppenrecht, und die Vorlagen der Dashboards beachten das.
+- Die Abhängigkeiten `fast-xml-parser` und `minimatch` sind auf Versionen aktualisiert, die zwei gemeldete Denial-of-Service-Schwachstellen schliessen (eine im Server, eine im Build der Desktop-App).
+- Eine Anwendung, die Zugriff per Formular statt per Link anfragt, unterliegt jetzt denselben Regeln: Sie erhält nur die Scopes, die die Person gewähren darf, und nur ein Ziel auf einmal. Vorher konnte eine Formular-Anfrage Scopes über alle Personen der Instanz verlangen.
+- Hochgeladene Dateien werden mit einem Header ausgeliefert, der Browser daran hindert, sie als anderen Dateityp zu lesen.
+- Der Benutzerfilter einer LDAP-Verbindung wird vom selben Parser geprüft, der die Suche ausführt, sodass ein Filter, den das Verzeichnis ablehnen würde, schon beim Speichern auffällt.
+- Die Anmeldeseite leitet nach der Anmeldung nur noch auf eine Adresse deiner eigenen Instanz weiter.
+- Die SAML-Bibliothek `samlify` ist auf 2.15.1 aktualisiert und schliesst acht gemeldete Schwachstellen, darunter eine Signaturprüfung, die einem Schlüssel aus der Antwort vertraute.
+- Drei Routen, die Werte aus einer Anfrage lesen, lehnen einen Wert des falschen Typs jetzt mit einer klaren Meldung ab, statt ihn weiterzureichen: die Rollen eines Space, der PDF-Export der Administration und die Intranet-Konfiguration.
+
+## Administration
+
+<Badge color="blue">Admins</Badge>
+
+- Die Einstellungs-Seitenleiste ist in Kategorien gegliedert, die du auf- und zuklappen kannst. Zuerst kommen die übergreifenden Themen (Arbeitsbereich und Marke, Personen und Zugriff, Sicherheit, Plattform, KI, Felder und Struktur, Daten), danach die Einstellungen jeder App mit ihrem App-Symbol. Die Kategorien, die du zuklappst, merkt sich die Seitenleiste für dich.
+- **Apps und Agents** hat eine neue Karte **Collabase-Apps** mit dem Schalter **Mobile Apps erlauben**. Ausschalten meldet alle Personen auf allen Geräten aus den Collabase-Mobile-Apps ab. Die Collabase-Apps stehen in der Liste der Anwendungen als **Eingebaut** und lassen sich nicht löschen. [Mehr erfahren](/admin/apps-and-agents)
+- Die Gesundheitsprüfung des Dateispeichers schreibt jetzt in jeden Upload-Ordner, sodass ein Ordner ohne Schreibrecht als Problem erscheint, bevor ein Upload scheitert.
+- <Badge color="blue">Admins</Badge> Collabase-Apps und Integrationen lesen die Apps, die eine Person öffnen darf, mit `GET /api/v1/me/apps` und setzen die angepinnten Apps mit `PUT /api/v1/me/pinned-apps`. Der neue Scope `me:write` erlaubt den zweiten Aufruf. [Mehr erfahren](/api/native-clients#apps-and-pinned-apps)
+- Unter **Einstellungen > KI > Verbrauch** gibst du an, was dein Anbieter pro eine Million Eingabe- und Ausgabe-Token berechnet, mit einer Währung, und die Kosten werden daraus berechnet. Der RE-Assistant, Test Management und Service Management erscheinen dort als Apps mit ihrem Symbol. [Mehr erfahren](/admin/ai-costs)
+
+## Leistung & Stabilität
+
+- <Badge color="gray">Alle</Badge> Abgelaufene Anmelde-Tokens verbundener Anwendungen werden im Hintergrund entfernt, statt sich anzuhäufen.
+- <Badge color="gray">Alle</Badge> Ein Collabase-Lab-Feature ein- oder auszuschalten funktioniert wieder, nachdem ein Feature Collabase Lab verlassen hat. Vorher wurde die Einstellung als Ganzes abgelehnt.
+
+## Update-Hinweis für Self-Hoster
+
+<Badge color="blue">Admins</Badge>
+
+**Was das Update macht**
+
+- Beim Start laufen Datenbankmigrationen: Sie legen die Tabellen des RE-Assistant und von Capture, das App-Recht Capture, einen Anfrageschlüssel für Testfälle, die Preise der KI-Token, die Verbindungen mehrerer KI-Modelle, den Schalter für die Collabase-Mobile-Apps (auf bestehenden Instanzen aus), einen Index zum Entfernen abgelaufener Anmelde-Tokens und die Tabellen einer Büro-Buchungs-App an, die noch nicht verfügbar ist. Keine Ausfallzeit ausser dem Neustart.
+- Capture ist aus, bis eine Systemadministration es in Collabase Lab einschaltet.
+- Ein neuer Dienst, der Transcriber (`ghcr.io/collabase/collabase-transcriber`), startet mit jeder Installation und jedem Update auf Docker, Swarm und Kubernetes. Auf Docker erzeugen die Install- und Update-Skripte sein gemeinsames Geheimnis, das Helm-Chart tut es ebenso, ausser du bringst ein eigenes Secret mit. Auf Swarm legst du das Secret einmal an, siehe [Auf Docker Swarm installieren](/installation-swarm#updating). Das Image ist gross, weil es das Sprachmodell enthält. Der Dienst lädt sein Sprachmodell mit der ersten Transkription und hält es danach im Speicher (etwa 1 bis 2 GB); während er transkribiert, braucht er bis zu 4 GB RAM und 2 CPUs. Audio hält er nur im Speicher und löscht es spätestens 26 Stunden nach dem letzten Upload. Startet er nicht, gelingt das Update trotzdem, und Capture meldet, dass die Transkription nicht verfügbar ist. Siehe [Capture für Administratoren](/capture/administration) und die [Systemanforderungen](/admin/system-requirements#cpu-and-memory).
+- Der PDF- und DOCX-Import im RE-Assistant nutzt den Dokumentenprozessor, der schon zur Installation gehört.
+
+**Unterstützte Plattformen**
+
+| Komponente | Unterstützt |
+|---|---|
+| Docker | Version 24 oder neuer mit Docker Compose v2 |
+| Kubernetes | Version 1.26 oder neuer, Helm 3.10 oder neuer |
+| Linux (Docker-Installation) | Ubuntu 22.04 oder neuer, Debian 12 oder neuer, RHEL 9 oder neuer |
+| PostgreSQL | Version 16 oder neuer mit `pgvector` (mitgeliefert: `pgvector/pgvector:pg16`) |
+| Redis | Version 7 (mitgeliefert: `redis:7-alpine`) |
+| Anwendungslaufzeit | Node.js 24 LTS, im Image |
+
+Grössen und Ports stehen in den [Systemanforderungen](/admin/system-requirements).
+
+**Konfiguration**
+
+| Variable | Wo | Änderung |
+|---|---|---|
+| `TRANSCRIBER_URL` | App | Neu. Adresse des Transcribers, von den mitgelieferten Paketen gesetzt. Ohne sie ist die Server-Transkription aus |
+| `TRANSCRIBER_SHARED_SECRET` | App und Transcriber | Neu. Mindestens 32 Zeichen. Von den Install- und Update-Skripten auf Docker und vom Helm-Chart auf Kubernetes erzeugt, auf Swarm von Hand angelegt. Ohne es ist die Server-Transkription aus, und der Transcriber meldet `degraded` |
+| `TRANSCRIBER_CPUS`, `TRANSCRIBER_MEMORY_LIMIT`, `TRANSCRIBER_SESSIONS_SIZE` | Docker-`.env` | Neu, optional. Obergrenzen des Transcribers, Standard `2.0`, `4G` und `2g` |
+| `TRANSCRIBER_MAX_SESSION_BYTES`, `TRANSCRIBER_MAX_TOTAL_BYTES` | Transcriber | Neu, optional. Audio, das eine Aufnahme und alle Aufnahmen halten dürfen, Standard 1 GB und 4 GB |

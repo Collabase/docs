@@ -1,0 +1,79 @@
+---
+title: "RE-Assistant settings"
+sidebarTitle: "RE-Assistant"
+description: "Set house rules, the quality profile, presets and the recipes offered for the RE-Assistant, and read the figures of the month."
+icon: "clipboard-check"
+---
+
+The RE-Assistant settings apply to the whole installation. They set the rules the AI follows, what the rule check reports, which values recipes start with, and which recipes people see. Only system administrators open this page.
+
+<Note>
+The RE-Assistant is an experimental app. Switch it on in **Settings → Collabase Lab**, then give a group the **RE-Assistant** right under **Administration → Groups → App access**. Administrators need the right too.
+</Note>
+
+## Open the settings
+
+Go to **Settings → AI → RE-Assistant**. The entry appears only while the app is switched on.
+
+## Figures of the month
+
+The top of the page shows **This month**: the figures of all runs, without titles, contents or names.
+
+| Figure | Meaning |
+|---|---|
+| **Feature switched on** | Whether the app is on for the installation |
+| **CollabaseAI set up** | Whether a provider is configured |
+| **Active people with the RE right** | People who hold the group right and are active |
+| **Runs** | Runs started this month |
+| **Failed runs** | Runs that failed |
+| **AI calls** | Calls to the AI provider |
+| **Tokens in / out** | Tokens sent and received |
+| **Estimated cost** | Estimated cost of the AI calls |
+
+Without a provider, a notice says that people can use the rule check, but no recipe starts until a provider is set up under **Settings → AI**. The calls also show on the AI usage page.
+
+## The settings
+
+| Setting | What it does |
+|---|---|
+| **House rules** | Instructions for every recipe call, for example terms to use. Up to 4,000 characters. They rank below the standing rules, so labelling, evidence and replaced names always stay. |
+| **Quality catalogs** | The catalogs the rule check applies: **IREB CPRE**, **ISO/IEC/IEEE 29148**, **INVEST**, **INCOSE**. At least one. |
+| **Minimum severity** | Findings below this severity are not shown. The choices are **High**, **Medium**, **Low**. The default is **Low**. |
+| **Criteria left out** | Criteria the rule check skips, for example sentence length for deliberately short stories |
+| **Presets** | Values the recipe options start with. Each person can change them per run. **Recipe default** keeps the recipe's own value. |
+| **Recipes offered** | Switch off a recipe to hide it everywhere. Existing results stay readable. |
+
+Changes apply to the next run. Click **Save** to keep them or **Discard** to drop them. A saved change is recorded in the audit log as **RE-Assistant settings changed**.
+
+<Tip>
+Use **Criteria left out** instead of lowering the **Minimum severity** when only one rule does not fit your way of writing.
+</Tip>
+
+## What data leaves and what is kept
+
+| Topic | Behaviour |
+|---|---|
+| Rule check | Runs on the server and sends nothing to a provider |
+| AI stage and recipes | Send the chosen requirements to the provider set in CollabaseAI |
+| People's names | Anonymised before the text is sent, and put back after |
+| E-mail addresses, phone numbers, IBANs | Not replaced. Users see a notice before a run. |
+| Run content | Encrypted and deleted 90 days after the run was created |
+| Decisions on findings | Expire after 90 days |
+
+Deleting a person deletes their runs and decisions. Files you upload for import are read and not kept. PDF and DOCX import uses the document processor that is part of the installation.
+
+## Troubleshooting
+
+| Message | What to do |
+|---|---|
+| Choose at least one quality catalog. | Tick at least one catalog. |
+| The settings contain a value that is not allowed. | Check the fields and save again. |
+| The settings could not be saved. Try again. | Try again. |
+| Recipes cannot start | Check that CollabaseAI has a provider, the group has access to CollabaseAI, the budget is not used up and background processing is available. |
+| This run can no longer be read, for example after a change of the instance key. | Runs are encrypted with the instance key. Users start the run again. |
+
+## Related
+
+- [AI configuration](/admin/ai-configuration)
+- [AI model and cost](/admin/ai-costs)
+- [RE-Assistant overview](/re-assistant/overview)

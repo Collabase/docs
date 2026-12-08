@@ -1,0 +1,68 @@
+---
+title: "Meeting notes from recordings"
+description: "Get a note with what was discussed, decisions and next steps from every transcript, let Collabase pick the template that fits the meeting and write it again."
+---
+
+After a transcript is made, Collabase AI writes a note from it. The note lands in the notes of the meeting as a draft, so you review it before anyone else reads it.
+
+## What a note contains {#contents}
+
+Each recording gets its own section in the meeting notes. A new section goes below the others, so the sections follow the order in which their notes were finished, not the order of the recordings. You do not choose a template before a recording. Collabase AI picks the one that fits from the start of the transcript, and you can change it afterwards. The headings depend on the template:
+
+| Template       | Headings                                         |
+| -------------- | ------------------------------------------------ |
+| General        | Discussed, Decisions, Open points and next steps |
+| First call     | Background, Needs and requirements, Next steps   |
+| Weekly meeting | Progress, Blockers and risks, Next steps         |
+| Decision       | Options, Decisions, Reasons                      |
+
+Each statement links to its position in the transcript, so you can check what was said. The notes you wrote during the recording feed into the note, and they mark what mattered to you. When a transcript holds nothing usable, the section says so instead of inventing content.
+
+## Summaries {#summaries}
+
+Each section starts with a short summary of its own recording, so a meeting with two recordings has two summaries. The meeting notes keep their own summary only while no section has one: as soon as a section brings a summary, the summary of the meeting notes is removed. A section without a summary, for example because the transcript was empty or held sensitive content, leaves the summary of the meeting notes in place.
+
+When you generate a note again and the new run brings no summary, the earlier summary of that section stays.
+
+When a meeting without space and series is already closed and its notes had no place yet, the section opens a page in the space the organizer last worked in. The agenda, decisions and tasks of the meeting are then written above the sections.
+
+## When no note is written {#without-ai}
+
+The transcript stays, and the note shows **Without AI**, when:
+
+- Collabase AI is off or has no model, or you have no access to it.
+- You did not give your [consent](/capture/ai-and-privacy#consent) for a cloud provider.
+- The AI budget is used up.
+- The transcript holds sensitive content, which Collabase does not send to a cloud provider.
+
+When the reason is gone, for example after you consent, write the note again.
+
+## Write the note again or change the template {#regenerate}
+
+Open **Capture** and find the recording in the list. In **Note actions**:
+
+- **Write note again** writes the note with the same template.
+- **Change template** writes it with another template. The section of this recording is replaced; changes you made in it stay in the version history of the page. The other sections of the meeting notes are not touched.
+
+## Share the note {#share}
+
+The note is shared like any meeting note. The transcript is never shared with it: people who did not take part in the meeting read the note, not the transcript. Each person you share it with is notified.
+
+## Troubleshooting {#troubleshooting}
+
+**The note shows Failed.**
+Writing it failed three times and you were notified. Choose **Process again** in the meeting. The transcript is not touched.
+
+**The note is still Waiting.**
+The note starts once the transcript is done. A long recording takes longer to transcribe.
+
+## Next steps
+
+<CardGroup cols={2}>
+    <Card title="AI and privacy" icon="shield" href="/capture/ai-and-privacy">
+        When text goes to an AI provider, and your consent.
+    </Card>
+    <Card title="Transcripts" icon="file-text" href="/capture/transcripts">
+        Who reads a transcript, and how to delete it.
+    </Card>
+</CardGroup>
