@@ -1,0 +1,56 @@
+---
+title: "List project links"
+description: "The web links of a project, in order."
+api: "GET /api/v1/projects/{projectId}/links"
+---
+
+<Info>
+    Scope `projects:read`. While the web links feature is off, the call answers `404`. A project the person who issued the key cannot open answers `404`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="projectId" type="string" required>
+    The project.
+</ParamField>
+
+The call takes no query parameters; an unknown one answers `422`.
+
+## Response {#response}
+
+A project link points to a place that belongs to the project, such as a file share or a requirements folder.
+
+<ResponseField name="data.items" type="object[]" required>
+    Up to 200 links in order: `id`, `title`, `url`, `order`, `isInheritable`, `createdAt` and `updatedAt`.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/projects/clx0proj01/links" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "items": [
+            {
+                "id": "clx0link01",
+                "title": "Requirements folder",
+                "url": "https://files.example.com/requirements",
+                "order": 0,
+                "isInheritable": false,
+                "createdAt": "2026-11-05T09:00:00.000Z",
+                "updatedAt": "2026-11-05T09:00:00.000Z"
+            }
+        ]
+    }
+}
+```
+
+</ResponseExample>

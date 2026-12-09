@@ -1,0 +1,76 @@
+---
+title: "Bind the space risk register"
+description: "Confirm the registry type and fields the risk register of a space reads."
+api: "PUT /api/v1/spaces/{spaceId}/risks"
+---
+
+<Info>
+    Scope `spaces:admin`, which an app never receives, so the call is for personal keys. The key acts as the person who issued it. A space the person cannot view answers `404`. A body with an unknown field answers `422`. People are named by `id` only; no call looks a person up by mail address. It needs the right to manage space settings in the space. Risk calls answer `404` while the risk module is off.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="spaceId" type="string" required>
+    The `id` of the space, as returned by [List spaces](/api/spaces/list-spaces).
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="schemaId" type="string" required>
+    The registry schema.
+</ParamField>
+
+<ParamField body="objectTypeId" type="string" required>
+    The object type that holds the risks.
+</ParamField>
+
+<ParamField body="probabilityFieldKey" type="string" required>
+    The field key of the probability.
+</ParamField>
+
+<ParamField body="impactFieldKey" type="string" required>
+    The field key of the impact.
+</ParamField>
+
+<ParamField body="scoreFieldKey" type="string | null">
+    The field key of the score.
+</ParamField>
+
+<ParamField body="statusFieldKey" type="string | null">
+    The field key of the status.
+</ParamField>
+
+<ParamField body="ownerFieldKey" type="string | null">
+    The field key of the owner.
+</ParamField>
+
+<ParamField body="dueDateFieldKey" type="string | null">
+    The field key of the due date.
+</ParamField>
+
+<ParamField body="projectFieldKey" type="string | null">
+    The field key of the project reference.
+</ParamField>
+
+<ParamField body="portfolioFieldKey" type="string | null">
+    The field key of the portfolio reference.
+</ParamField>
+
+<ParamField body="measureFieldKey" type="string | null">
+    The field key of the measure.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with the stored binding, with the fields of the body.
+
+<RequestExample>
+
+```bash cURL
+curl -X PUT "https://your-collabase.ch/api/v1/spaces/clx0space01/risks" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"schemaId": "clx0schema1", "objectTypeId": "clx0type01", "probabilityFieldKey": "probability", "impactFieldKey": "impact"}'
+```
+
+</RequestExample>

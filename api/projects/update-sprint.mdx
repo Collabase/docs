@@ -1,0 +1,54 @@
+---
+title: "Update or start a sprint"
+description: "Change a sprint or start it by setting its status to ACTIVE."
+api: "PATCH /api/v1/projects/{projectId}/sprints/{sprintId}"
+---
+
+<Info>
+    Scope `sprints:write`. The key acts as the person who issued it and never goes beyond what that person may do in the space. The person needs the right to edit sprints, and to start sprints when `status` is `ACTIVE`; without it the call answers `403`. A project the person cannot open answers `404`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="projectId" type="string" required>
+    The project.
+</ParamField>
+
+<ParamField path="sprintId" type="string" required>
+    The sprint, a UUID. A sprint of another project answers `404`.
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="name" type="string">
+    1 to 100 characters.
+</ParamField>
+
+<ParamField body="goal" type="string | null">
+    Up to 500 characters.
+</ParamField>
+
+<ParamField body="startDate" type="string | null">
+    ISO 8601 with offset; `endDate` likewise.
+</ParamField>
+
+<ParamField body="status" type="string">
+    `PLANNED` or `ACTIVE`. `ACTIVE` starts the sprint. `COMPLETED` is refused with `422`: use [Complete a sprint](/api/projects/complete-sprint).
+</ParamField>
+
+All fields are optional; no other field is accepted.
+
+## Response {#response}
+
+Status `200` with the sprint. Starting answers `409 ACTIVE_SPRINT_EXISTS` while another sprint is running. The status of a completed sprint cannot change (`409 ALREADY_COMPLETED`).
+
+<RequestExample>
+
+```bash cURL
+curl -X PATCH "https://your-collabase.ch/api/v1/projects/clx0proj01/sprints/7f1c2d1e-0000-4000-8000-000000000001" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{ "status": "ACTIVE" }'
+```
+
+</RequestExample>

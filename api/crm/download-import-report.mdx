@@ -1,0 +1,43 @@
+---
+title: "Download the report of an import"
+description: "Read the CSV of the rows an import skipped, with the reason of each."
+api: "GET /api/v1/crm/imports/{id}/report"
+---
+
+<Info>
+  Scope `crm:read`. Only the person who started the import reads it; anyone else gets `404`. Not available to apps: an app token answers `403` with the code `NOT_AVAILABLE_TO_APPS`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="id" type="string" required>
+  The import.
+</ParamField>
+
+
+
+## Response {#response}
+
+Status `200` with the CSV (`text/csv`, as a download named `crm-import-<date>-report.csv`), not wrapped in the response envelope. It lists up to 10,000 skipped rows; the rest is only counted. An import without a report answers `404`.
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/crm/imports/cm3imp0001/report" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 404
+{
+  "error": {
+    "code": "CRM_NOT_FOUND",
+    "message": "CRM record not found"
+  }
+}
+```
+
+</ResponseExample>

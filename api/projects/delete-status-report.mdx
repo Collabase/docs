@@ -1,0 +1,32 @@
+---
+title: "Discard a status report draft"
+description: "Discard a draft of a status report."
+api: "DELETE /api/v1/projects/{projectId}/status-reports/{reportId}"
+---
+
+<Info>
+    Scope `projects:write`. The key acts as the person who issued it. While the status report feature is off, the call answers `404`. The person needs the right to write reports in the project, which comes from their project role and never from the key; without it the call answers `403`. A project the person cannot open answers `404`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="projectId" type="string" required>
+    The project.
+</ParamField>
+
+<ParamField path="reportId" type="string" required>
+    The report. An unknown report answers `404`.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with `{ "data": { "id": "clx0rept01" } }`. Anything but a draft answers `409 REPORT_LOCKED`.
+
+<RequestExample>
+
+```bash cURL
+curl -X DELETE "https://your-collabase.ch/api/v1/projects/clx0proj01/status-reports/clx0rept01" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>

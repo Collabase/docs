@@ -1,0 +1,73 @@
+---
+title: "List the sub-items of a work item"
+description: "Read the sub-items of a work item with status, assignee and dates."
+api: "GET /api/v1/tasks/{taskId}/children"
+---
+
+<Info>
+    Scope `tasks:read`. The key acts as the person who issued it, with that person's rights. A work item the person may not open answers `404`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="taskId" type="string" required>
+    The `id` of the work item.
+</ParamField>
+
+## Query parameters {#query}
+
+<ParamField query="sort" type="string">
+    One of `key`, `title`, `status`, `assignee`, `dueDate`, `startDate`, `priority`.
+</ParamField>
+
+<ParamField query="order" type="string" default="asc">
+    `asc` or `desc`.
+</ParamField>
+
+## Response {#response}
+
+At most 200 sub-items. The assignee is an id only, no e-mail address.
+
+<ResponseField name="data.items" type="object[]" required>
+    Each sub-item with `id`, `key`, `title`, `priority`, `statusId`, `status` (`id`, `name`, `category`), `assigneeId`, `parentId`, `startDate`, `dueDate`, `updatedAt` and `childCount`.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/tasks/clx0task001/children?sort=dueDate&order=asc" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "items": [
+            {
+                "id": "clx0task002",
+                "key": "WEB-42",
+                "title": "Review password reset",
+                "priority": "MEDIUM",
+                "statusId": "clx0stat01",
+                "status": {
+                    "id": "clx0stat01",
+                    "name": "To do",
+                    "category": "TODO"
+                },
+                "assigneeId": null,
+                "parentId": "clx0task001",
+                "startDate": null,
+                "dueDate": "2026-12-20T00:00:00.000Z",
+                "updatedAt": "2026-12-01T09:00:00.000Z",
+                "childCount": 0
+            }
+        ]
+    }
+}
+```
+
+</ResponseExample>

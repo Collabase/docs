@@ -1,0 +1,62 @@
+---
+title: "Change a checklist item"
+description: "Change the title or the done state of a checklist item."
+api: "PATCH /api/v1/tasks/{taskId}/checklists/{checklistId}"
+---
+
+<Info>
+    Scope `tasks:write`. The key acts as the person who issued it, with that person's rights. A work item the person may not open answers `404`. Changing the checklist needs the right to edit any work item of the Space.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="taskId" type="string" required>
+    The `id` of the work item.
+</ParamField>
+
+<ParamField path="checklistId" type="string" required>
+    The `id` of the checklist item. An id that does not belong to the work item answers `404`.
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="title" type="string">
+    1 to 500 characters.
+</ParamField>
+
+<ParamField body="isDone" type="boolean">
+    Whether the item is done.
+</ParamField>
+
+## Response {#response}
+
+Send at least one of `title` and `isDone`, otherwise the answer is `422`. Unknown fields in the body answer `422`.
+
+<ResponseField name="data" type="object" required>
+    The checklist item after the change.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X PATCH "https://your-collabase.ch/api/v1/tasks/clx0task001/checklists/clx0check01" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"isDone": true}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "id": "clx0check01",
+        "title": "Write tests",
+        "isDone": true
+    }
+}
+```
+
+</ResponseExample>

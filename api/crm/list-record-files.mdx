@@ -1,0 +1,79 @@
+---
+title: "List the files of a record"
+description: "Read a page of the files attached to a CRM record, newest first."
+api: "GET /api/v1/crm/records/{id}/files"
+---
+
+<Info>
+  Scope `crm:read`. The token owner needs the right to read the record, otherwise the answer is `404`. Query parameters that are not listed answer `422`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="id" type="string" required>
+  The record.
+</ParamField>
+
+## Query parameters {#query}
+
+<ParamField query="cursor" type="string">
+  The `nextCursor` of the previous page. Leave it out for the first page.
+</ParamField>
+
+<ParamField query="limit" type="integer" default="25">
+  Rows per page, from `1` to `100`. A larger value is cut down to `100`.
+</ParamField>
+
+
+## Response {#response}
+
+Status `200` with one page.
+
+<ResponseField name="data.items" type="object[]" required>
+  The files, in the shape of [Attach a file to a record](/api/crm/attach-record-file).
+</ResponseField>
+
+<ResponseField name="data.nextCursor" type="string | null" required>
+  Pass it as `cursor` to read the next page. `null` on the last page.
+</ResponseField>
+
+<ResponseField name="data.canWrite" type="boolean" required>
+  Whether the token owner may attach and delete files on this record.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/crm/records/cm3rec0001/files?limit=25" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "data": {
+    "items": [
+      {
+        "id": "cm3file001",
+        "recordId": "cm3rec0001",
+        "filename": "contract.pdf",
+        "mimeType": "application/pdf",
+        "size": 84213,
+        "url": "/api/crm/files/cm3file001",
+        "createdAt": "2026-12-09T08:15:00.000Z",
+        "author": {
+          "id": "cm1user001",
+          "name": "Anna Muster"
+        }
+      }
+    ],
+    "nextCursor": null,
+    "canWrite": true
+  }
+}
+```
+
+</ResponseExample>

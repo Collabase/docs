@@ -1,0 +1,85 @@
+---
+title: "List your assigned work"
+description: "The open work assigned to the person, one page at a time."
+api: "GET /api/v1/dashboard/assigned-tasks"
+---
+
+<Info>
+  Scopes `dashboards:read` and `activity:read`; a token without the second one answers `403 INSUFFICIENT_SCOPE` and names it. The call runs as the person who issued the token and counts only projects the person reaches, so a total never gives away a project they cannot see.
+</Info>
+
+## Query parameters {#query}
+
+<ParamField query="page" type="integer">
+  The page, starting at 1.
+</ParamField>
+
+<ParamField query="pageSize" type="integer">
+  Entries per page. Defaults to the size of the home table and is cut down to 100.
+</ParamField>
+
+## Response {#response}
+
+Status `200`. Unknown parameters answer `422 VALIDATION_ERROR`.
+
+<ResponseField name="data.items" type="object[]" required>
+  `id`, `key`, `title`, `priority`, `dueDate`, `taskType` (`id`, `name`, `icon` or `null`), `status` (`id`, `name`, `color`, `category`), `project` (`id`, `name`, `slug`, `key`) and `space` (`id`, `name`, `slug`, `icon`).
+</ResponseField>
+
+<ResponseField name="data.pagination" type="object" required>
+  `page`, `pageSize`, `total` and `totalPages`.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/dashboard/assigned-tasks?page=1&pageSize=10" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "items": [
+            {
+                "id": "clx0task01",
+                "key": "WEB-12",
+                "title": "Fix footer",
+                "priority": "MEDIUM",
+                "dueDate": "2026-11-10",
+                "taskType": null,
+                "status": {
+                    "id": "clx0stat01",
+                    "name": "In progress",
+                    "color": null,
+                    "category": "IN_PROGRESS"
+                },
+                "project": {
+                    "id": "clx0proj01",
+                    "name": "Website relaunch",
+                    "slug": "website-relaunch",
+                    "key": "WEB"
+                },
+                "space": {
+                    "id": "clx0space01",
+                    "name": "Marketing",
+                    "slug": "marketing",
+                    "icon": null
+                }
+            }
+        ],
+        "pagination": {
+            "page": 1,
+            "pageSize": 10,
+            "total": 1,
+            "totalPages": 1
+        }
+    }
+}
+```
+
+</ResponseExample>

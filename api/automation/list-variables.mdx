@@ -1,0 +1,51 @@
+---
+title: "List the variables of a workspace"
+description: "The variables of a workspace by name and dates."
+api: "GET /api/v1/automation/workspaces/{workspaceId}/variables"
+---
+
+<Info>
+    Scope `automation:read`. The key acts as the person who issued it, with their role in the workspace, and never does more than that person may. A workspace, flow or run the person cannot see answers `404 NOT_FOUND`. A parameter or body the route does not know answers `422`. Any member of the workspace may read the list. A variable's value is never part of an answer and can neither be set nor read through the API.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="workspaceId" type="string" required>
+    The ID of the workspace (Space).
+</ParamField>
+
+## Response {#response}
+
+Status `200`.
+
+<ResponseField name="data.items" type="object[]" required>
+    `id`, `name`, `createdAt` and `updatedAt` of each variable.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/automation/workspaces/clx0work01/variables" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "items": [
+            {
+                "id": "clx0vari01",
+                "name": "region",
+                "createdAt": "2026-11-01T09:00:00.000Z",
+                "updatedAt": "2026-11-01T09:00:00.000Z"
+            }
+        ]
+    }
+}
+```
+
+</ResponseExample>

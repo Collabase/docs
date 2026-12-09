@@ -1,0 +1,62 @@
+---
+title: "Review a submitted topic"
+description: "Accept, park or reject a topic that was submitted for a meeting."
+api: "POST /api/v1/meetings/{meetingId}/topics/{itemId}/review"
+---
+
+<Info>
+  Scope `meetings:write`. Organizers and co-organizers decide, and the token owner needs the right to edit the meeting. A body with unknown fields answers `422`. The meeting must not be closed or cancelled (`409 MEETING_NOT_WRITABLE`).
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="meetingId" type="string" required>
+  The meeting.
+</ParamField>
+
+<ParamField path="itemId" type="string" required>
+  The submitted topic.
+</ParamField>
+
+
+
+## Body parameters {#body}
+
+<ParamField body="decision" type="string" required>
+  `accept` puts it on the agenda, `park` moves it to the backlog for later (`400 VALIDATION_ERROR` when the meeting has none), `reject` turns it down.
+</ParamField>
+
+<ParamField body="reason" type="string">
+  Required for `reject`, not allowed otherwise: a reason of up to 500 characters that the submitter can read.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with the id of the item.
+
+<ResponseField name="data.id" type="string" required>
+  The reviewed item.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/meetings/cm2meet0001abcd/topics/cm3item0001/review" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"decision":"accept"}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "data": {
+    "id": "cm3item0001"
+  }
+}
+```
+
+</ResponseExample>

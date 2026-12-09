@@ -1,0 +1,44 @@
+---
+title: "Track a page view"
+description: "Put a page on the recent list of the person."
+api: "POST /api/v1/activity/track"
+---
+
+<Info>
+  Scope `activity:read`. The call runs as the person who issued the token. A page the person may not open answers `404 NOT_FOUND`.
+</Info>
+
+## Body parameters {#body}
+
+Unknown fields answer `422 VALIDATION_ERROR`.
+
+<ParamField body="pageId" type="string" required>
+  The `id` of the page, 1 to 64 characters.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with `{ "data": { "success": true } }`.
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/activity/track" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"pageId": "clx0page01"}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "success": true
+    }
+}
+```
+
+</ResponseExample>

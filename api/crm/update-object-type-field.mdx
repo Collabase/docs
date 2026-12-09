@@ -1,0 +1,140 @@
+---
+title: "Update a field of a record type"
+description: "Change the label, place, required flag or type of a CRM field."
+api: "PATCH /api/v1/crm/object-types/{id}/fields/{fieldId}"
+---
+
+<Info>
+  Scope `crm:write`. The token owner needs the right to administer the CRM, otherwise the answer is `403`. Not available to apps: an app token answers `403` with the code `NOT_AVAILABLE_TO_APPS`. A body with an unknown property answers `422`. Roles and settings of the CRM are not part of this API. A shipped field can only be moved (`409` for any other change).
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="id" type="string" required>
+  The record type.
+</ParamField>
+
+<ParamField path="fieldId" type="string" required>
+  The field.
+</ParamField>
+
+
+
+## Body parameters {#body}
+
+<ParamField body="label" type="string">
+  1 to 100 characters.
+</ParamField>
+
+<ParamField body="nameTranslations" type="object">
+  The name by language code.
+</ParamField>
+
+<ParamField body="section" type="string">
+  The section it sits in.
+</ParamField>
+
+<ParamField body="order" type="integer">
+  The position, `0` or more.
+</ParamField>
+
+<ParamField body="isRequired" type="boolean">
+  Whether a value is required.
+</ParamField>
+
+<ParamField body="type" type="object">
+  A type change: `from` is the type you saw, `to` the new one. A change that would not keep the stored values meaningful answers `409`, and so does a field whose type was changed meanwhile. Allowed: `TEXT` to `TEXTAREA`, `URL`, `EMAIL` or `PHONE`; `TEXTAREA` to `TEXT`; `NUMBER` and `CURRENCY` to each other; `SELECT` and `MULTI_SELECT` to each other.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with the field as it is now. Send at least one property.
+
+<ResponseField name="data.id" type="string" required>
+  The field.
+</ResponseField>
+
+<ResponseField name="data.fieldKey" type="string" required>
+  Its short key.
+</ResponseField>
+
+<ResponseField name="data.label" type="string" required>
+  Its name.
+</ResponseField>
+
+<ResponseField name="data.nameTranslations" type="object" required>
+  The name by language.
+</ResponseField>
+
+<ResponseField name="data.type" type="string" required>
+  Its type.
+</ResponseField>
+
+<ResponseField name="data.section" type="string" required>
+  The section it sits in.
+</ResponseField>
+
+<ResponseField name="data.order" type="integer" required>
+  Its position.
+</ResponseField>
+
+<ResponseField name="data.isRequired" type="boolean" required>
+  Whether a value is required.
+</ResponseField>
+
+<ResponseField name="data.isSystem" type="boolean" required>
+  Whether it ships with Collabase.
+</ResponseField>
+
+<ResponseField name="data.isActive" type="boolean" required>
+  Whether it is in use.
+</ResponseField>
+
+<ResponseField name="data.stages" type="object[]" required>
+  The stages of a choice field.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X PATCH "https://your-collabase.ch/api/v1/crm/object-types/cm3type001/fields/cm3field001" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"label":"Pipeline stage"}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "data": {
+    "id": "cm3field001",
+    "fieldKey": "stage",
+    "label": "Pipeline stage",
+    "nameTranslations": {},
+    "type": "SELECT",
+    "section": "details",
+    "order": 3,
+    "isRequired": false,
+    "isSystem": false,
+    "isActive": true,
+    "stages": [
+      {
+        "key": "lead",
+        "label": "Lead",
+        "order": 0
+      },
+      {
+        "key": "won",
+        "label": "Won",
+        "order": 1,
+        "terminal": "WON"
+      }
+    ]
+  }
+}
+```
+
+</ResponseExample>

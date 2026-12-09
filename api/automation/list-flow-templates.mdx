@@ -1,0 +1,45 @@
+---
+title: "List the flow templates"
+description: "The bundled flow templates and the instance's own."
+api: "GET /api/v1/automation/templates"
+---
+
+<Info>
+    Scope `automation:read`. The person must be allowed to use Automation, otherwise the answer is `403`. The route takes no parameters.
+</Info>
+
+## Response {#response}
+
+Status `200`. Use an `id` as `templateId` in [Create a flow](/api/automation/create-flow).
+
+<ResponseField name="data.items" type="object[]" required>
+    `id`, `kind` (`BUNDLED` or `INSTANCE`), `name` and `description` of each template. The instance's own templates are at most 200.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/automation/templates" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "items": [
+            {
+                "id": "bundled:welcome-mail",
+                "kind": "BUNDLED",
+                "name": "Welcome mail",
+                "description": null
+            }
+        ]
+    }
+}
+```
+
+</ResponseExample>

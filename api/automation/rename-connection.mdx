@@ -1,0 +1,62 @@
+---
+title: "Rename a connection"
+description: "Change the display name of a connection of a workspace."
+api: "PATCH /api/v1/automation/connections/{connectionId}"
+---
+
+<Info>
+    Scope `automation:write`. The key acts as the person who issued it, with their role in the workspace, and never does more than that person may. A workspace, flow or run the person cannot see answers `404 NOT_FOUND`. A body the route does not know answers `422`. Editors of the workspace may rename. An instance-wide connection belongs to system administration and answers `404 NOT_FOUND` here. No answer carries a stored value and no call sets one.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="connectionId" type="string" required>
+    The ID of the connection.
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="displayName" type="string" required>
+    The new name. No other field is accepted.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with the connection. Its value, type and the flows that use it stay as they are.
+
+<ResponseField name="data" type="object" required>
+    The connection: `id`, `externalId`, `plugName`, `displayName`, `type` (`SECRET_TEXT`, `BASIC_AUTH`, `CUSTOM_AUTH`, `OAUTH2` or `NO_AUTH`), `status` (`ACTIVE` or `INVALID`), `scope`, `hasValue`, `expiresAt`, `identifier` (the account the plug names for the credential) and `createdAt`. The value itself is never part of an answer.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X PATCH "https://your-collabase.ch/api/v1/automation/connections/clx0conn01" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{ "displayName": "CRM (production)" }'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "id": "clx0conn01",
+        "externalId": "my-crm",
+        "plugName": "@collabase/piece-http",
+        "displayName": "CRM (production)",
+        "type": "SECRET_TEXT",
+        "status": "ACTIVE",
+        "scope": "WORKSPACE",
+        "hasValue": true,
+        "expiresAt": null,
+        "identifier": null,
+        "createdAt": "2026-11-01T09:00:00.000Z"
+    }
+}
+```
+
+</ResponseExample>

@@ -1,0 +1,61 @@
+---
+title: "Delete records in bulk"
+description: "Move up to 500 CRM records to the trash in one call."
+api: "POST /api/v1/crm/records/bulk-delete"
+---
+
+<Info>
+  Scope `crm:write`. The token owner needs the right to administer the CRM, otherwise the answer is `403`. Not available to apps: an app token answers `403` with the code `NOT_AVAILABLE_TO_APPS`.
+</Info>
+
+
+
+
+## Body parameters {#body}
+
+<ParamField body="ids" type="string[]" required>
+  The records, from 1 to 500. No other field is accepted.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with the counts. Records the token owner may not delete, and records that are gone, count as not found. A company with open opportunities is not deleted and comes back in `blocked`. All deletions are written as one audit entry.
+
+<ResponseField name="data.deleted" type="integer" required>
+  The records moved to the trash.
+</ResponseField>
+
+<ResponseField name="data.blocked" type="string[]" required>
+  The ids of the companies that stayed because they have open opportunities.
+</ResponseField>
+
+<ResponseField name="data.notFound" type="integer" required>
+  How many ids were not found or not deletable for the token owner.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/crm/records/bulk-delete" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"ids":["cm3rec0001","cm3rec0009"]}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "data": {
+    "deleted": 1,
+    "blocked": [
+      "cm3rec0009"
+    ],
+    "notFound": 0
+  }
+}
+```
+
+</ResponseExample>

@@ -1,0 +1,65 @@
+---
+title: "Get a flow version"
+description: "One published version of a flow."
+api: "GET /api/v1/automation/flows/{flowId}/versions/{versionId}"
+---
+
+<Info>
+    Scope `automation:read`. The key acts as the person who issued it, with their role in the workspace, and never does more than that person may. A workspace, flow or run the person cannot see answers `404 NOT_FOUND`. A parameter or body the route does not know answers `422`. Every role may read a version; a viewer sees secret inputs as a placeholder.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="flowId" type="string" required>
+    The ID of the flow.
+</ParamField>
+
+<ParamField path="versionId" type="string" required>
+    The ID of the published version.
+</ParamField>
+
+## Response {#response}
+
+Status `200`. A version that is not published answers `404`.
+
+<ResponseField name="data.id" type="string" required>
+    The ID of the version.
+</ResponseField>
+
+<ResponseField name="data.createdAt" type="string" required>
+    ISO 8601.
+</ResponseField>
+
+<ResponseField name="data.trigger" type="object" required>
+    The trigger of the version and the steps that follow it.
+</ResponseField>
+
+| Status | Code | When |
+|---|---|---|
+| `422` | `VERSION_UNREADABLE` | The version cannot be read. |
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/automation/flows/clx0flow01/versions/clx0vers01" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "id": "clx0vers02",
+        "createdAt": "2026-12-01T09:00:00.000Z",
+        "trigger": {
+            "name": "trigger",
+            "displayName": "Webhook"
+        }
+    }
+}
+```
+
+</ResponseExample>

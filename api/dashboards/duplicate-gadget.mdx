@@ -1,0 +1,75 @@
+---
+title: "Copy a gadget"
+description: "Copy a gadget right below itself."
+api: "POST /api/v1/dashboards/{id}/gadgets/{gadgetId}/duplicate"
+---
+
+<Info>
+    Scope `dashboards:write`. The key acts as the person who issued it, on free dashboards only. A dashboard or gadget that person may not read, and the gadgets of a home, answer `404 NOT_FOUND`. Changing a dashboard also needs the right to edit it. Unknown fields answer `422 VALIDATION_ERROR`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="id" type="string" required>
+    The ID of the dashboard.
+</ParamField>
+
+<ParamField path="gadgetId" type="string" required>
+    The ID of the gadget. It must belong to the dashboard.
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="baseUpdatedAt" type="string" required>
+    ISO timestamp of the version you read: the `updatedAt` of the gadget. A newer version answers `409 CONFLICT`.
+</ParamField>
+
+## Response {#response}
+
+Status `201` with the copy. The copy keeps the type, configuration, title, emoji and preset of the original. A dashboard holds at most 30 gadgets. Copying is not idempotent.
+
+<ResponseField name="data.gadget" type="object" required>
+    The gadget: `id`, `type`, `presetKey`, `title`, `emoji`, `config`, `collapsedByDefault`, `color`, `controllerLink` and `updatedAt`.
+</ResponseField>
+
+<ResponseField name="data.layoutUpdatedAt" type="string" required>
+    The new version of the dashboard layout, ISO 8601. Use it as `baseUpdatedAt` for the next change to the dashboard.
+</ResponseField>
+
+| Status | Code | When |
+|---|---|---|
+| `409` | `CONFLICT` | The gadget changed since the `updatedAt` you sent. |
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/dashboards/clx0xxxx01/gadgets/clx0gadg01/duplicate" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{ "baseUpdatedAt": "2026-12-01T09:00:00.000Z" }'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 201
+{
+    "data": {
+        "gadget": {
+            "id": "clx0gadg02",
+            "type": "counter",
+            "presetKey": null,
+            "title": "Open work items",
+            "emoji": "📋",
+            "config": {},
+            "collapsedByDefault": false,
+            "color": null,
+            "updatedAt": "2026-12-01T09:00:00.000Z"
+        },
+        "layoutUpdatedAt": "2026-12-01T09:05:00.000Z"
+    }
+}
+```
+
+</ResponseExample>

@@ -1,0 +1,48 @@
+---
+title: "Anonymize a person"
+description: "Anonymize a CRM person on a privacy request."
+api: "POST /api/v1/crm/records/{id}/anonymize"
+---
+
+The title becomes a placeholder, the values and contact points are deleted, mail and calendar handles keep only a hash, files on the record are deleted with their stored objects, and every audit entry of the record loses its details. Links stay and notes stay with their authors. This cannot be undone.
+
+<Info>
+  Scope `crm:write`. Only the privacy officer may call it, otherwise the answer is `403`. Not available to apps: an app token answers `403` with the code `NOT_AVAILABLE_TO_APPS`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="id" type="string" required>
+  The person. A record of another type answers `404 CRM_NOT_FOUND`.
+</ParamField>
+
+
+
+## Response {#response}
+
+Status `200` with the id of the record.
+
+<ResponseField name="data.id" type="string" required>
+  The anonymized person.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/crm/records/cm3rec0001/anonymize" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "data": {
+    "id": "cm3rec0001"
+  }
+}
+```
+
+</ResponseExample>

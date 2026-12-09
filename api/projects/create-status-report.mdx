@@ -1,0 +1,42 @@
+---
+title: "Open a status report"
+description: "Open the first revision of the status report of a month."
+api: "POST /api/v1/projects/{projectId}/status-reports"
+---
+
+<Info>
+    Scope `projects:write`. The key acts as the person who issued it. While the status report feature is off, the call answers `404`. The person needs the right to write reports in the project, which comes from their project role and never from the key; without it the call answers `403`. A project the person cannot open answers `404`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="projectId" type="string" required>
+    The project.
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="year" type="integer" required>
+    The year, from 2000 to 2100.
+</ParamField>
+
+<ParamField body="month" type="integer" required>
+    1 to 12.
+</ParamField>
+
+No other field is accepted.
+
+## Response {#response}
+
+Status `201` with the report in the shape of [Get a status report](/api/projects/get-status-report), as a draft. A period that already has a report answers `409`.
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/projects/clx0proj01/status-reports" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{ "year": 2026, "month": 11 }'
+```
+
+</RequestExample>

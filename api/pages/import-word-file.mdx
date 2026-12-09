@@ -1,0 +1,29 @@
+---
+title: "Import a Word file"
+description: "Convert a Word file to editor content without storing anything."
+api: "POST /api/v1/import/docx"
+---
+
+<Info>
+    Scope `docs:write`. The key acts as the person who issued it. Nothing is stored: create or update a page with the result.
+</Info>
+
+## Body parameters {#body}
+
+<ParamField body="file" type="file" required>
+    The Word file as multipart field `file`. The name ends in `.docx` and the content is a Word container, otherwise the call answers `422`. At most 10 MB, a larger file answers `413`.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with the converted document as editor content in `data`. If the conversion service is down the call answers `503`.
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/import/docx" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -F file=@report.docx
+```
+
+</RequestExample>

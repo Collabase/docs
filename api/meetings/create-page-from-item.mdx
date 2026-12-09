@@ -1,0 +1,55 @@
+---
+title: "Create a page from an agenda item"
+description: "Start a page in the space of the meeting from an agenda item and link it."
+api: "POST /api/v1/meetings/{meetingId}/agenda/items/{itemId}/page"
+---
+
+<Info>
+  Scope `meetings:write`. The rights are those of the app: organizers and co-organizers manage a meeting, participants only what the meeting lets them. A meeting the token owner may not see answers `404`. A body with unknown fields answers `422`. The token owner needs the right to create pages in the space of the meeting, and Docs must be enabled there.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="meetingId" type="string" required>
+  The meeting.
+</ParamField>
+
+<ParamField path="itemId" type="string" required>
+  The agenda item.
+</ParamField>
+
+
+
+## Response {#response}
+
+Status `201`. A meeting that belongs to no space answers `400 VALIDATION_ERROR`.
+
+<ResponseField name="data.id" type="string" required>
+  The new page.
+</ResponseField>
+
+<ResponseField name="data.href" type="string" required>
+  The in-app address of the page.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/meetings/cm2meet0001abcd/agenda/items/cm3item0001/page" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 201
+{
+  "data": {
+    "id": "cm3page0002",
+    "href": "/engineering/cm3page0002"
+  }
+}
+```
+
+</ResponseExample>

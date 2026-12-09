@@ -1,0 +1,62 @@
+---
+title: "Vote in a poll"
+description: "Cast the vote of the token owner in an open poll, or replace it."
+api: "PUT /api/v1/meetings/{meetingId}/polls/{pollId}/vote"
+---
+
+<Info>
+  Scope `meetings:write`. The token owner needs the right to vote in the meeting, which invited people have. In a poll for people present, only they may vote (`403`). The meeting must not be closed or cancelled (`409 MEETING_NOT_WRITABLE`).
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="meetingId" type="string" required>
+  The meeting.
+</ParamField>
+
+<ParamField path="pollId" type="string" required>
+  The poll.
+</ParamField>
+
+
+
+## Body parameters {#body}
+
+<ParamField body="choiceIds" type="string[]">
+  For a choice poll: the ids of the chosen choices, from 1 up to the number of choices. Send either `choiceIds` or `value`.
+</ParamField>
+
+<ParamField body="value" type="integer">
+  For a scale poll: the value.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with the id of the poll. A vote replaces the earlier one while the poll is open. An unknown or draft poll answers `404`, a closed poll `409`, an answer that does not fit the poll `400 VALIDATION_ERROR`. See [List polls](/api/meetings/polls/list-polls) for the poll types.
+
+<ResponseField name="data.id" type="string" required>
+  The poll.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X PUT "https://your-collabase.ch/api/v1/meetings/cm2meet0001abcd/polls/cm8poll0001/vote" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"choiceIds":["cm8choice01"]}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "data": {
+    "id": "cm8poll0001"
+  }
+}
+```
+
+</ResponseExample>

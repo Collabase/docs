@@ -1,0 +1,54 @@
+---
+title: "List quick filters of a portfolio"
+description: "List the quick filters of a portfolio, each as the person would run it."
+api: "GET /api/v1/portfolios/{portfolioId}/quick-filters"
+---
+
+<Info>
+    Scope `portfolios:read`. The key acts as the person who issued it. A guest or a service account sees no portfolio and gets `404`; rows come only from projects the person may open, and money only where they may see costs. While the portfolios module is off every call answers `404`. Reading is for whoever sees portfolios.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="portfolioId" type="string" required>
+    The `id` of the portfolio, as returned by [List portfolios](/api/portfolios/list-portfolios).
+</ParamField>
+
+## Response {#response}
+
+The list takes no parameters.
+
+<ResponseField name="data.items" type="object[]" required>
+    The quick filters with `id`, `name`, `order`, `cqlText`, `searchFilterId`, `query` and `unavailable`.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/portfolios/clx0port001/quick-filters" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "items": [
+            {
+                "id": "clx0qf00001",
+                "name": "Overdue",
+                "order": 1,
+                "cqlText": "dueDate < now()",
+                "searchFilterId": null,
+                "query": "dueDate < now()",
+                "unavailable": null
+            }
+        ]
+    }
+}
+```
+
+</ResponseExample>

@@ -1,0 +1,67 @@
+---
+title: "Update a registry relation"
+description: "Change the labels or the cardinality of a relation."
+api: "PATCH /api/v1/registry/schemas/{schemaId}/relations/{relationId}"
+---
+
+<Info>
+    Scope `registry:write`. The key acts as the person who issued it. The scope only narrows what that person may do. A schema the person may not open answers `404`; a missing role answers `403`. Unknown fields answer `422`. Changing the structure needs the editor role in the schema.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="schemaId" type="string" required>
+    The `id` of the schema, as returned by [List registry schemas](/api/registry/list-schemas).
+</ParamField>
+
+<ParamField path="relationId" type="string" required>
+    The `id` of the relation, as returned by [List registry relations](/api/registry/list-registry-relations).
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="labelFrom" type="string">
+    The label of the link field on the first type, 1 to 500 characters.
+</ParamField>
+
+<ParamField body="labelTo" type="string">
+    The label of the link field on the second type, 1 to 500 characters.
+</ParamField>
+
+<ParamField body="cardinality" type="string">
+    `ONE_TO_ONE`, `ONE_TO_MANY` or `MANY_TO_MANY`.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with the changed relation: `id`, `fromTypeId`, `toTypeId`, `name`, `labelFrom`, `labelTo`, `cardinality` and `createdAt`. Send at least one field; an empty body answers `422`.
+
+<RequestExample>
+
+```bash cURL
+curl -X PATCH "https://your-collabase.ch/api/v1/registry/schemas/clx0schema1/relations/clx0rel001" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"cardinality": "ONE_TO_MANY"}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "id": "clx0rel001",
+        "fromTypeId": "clx0type01",
+        "toTypeId": "clx0type02",
+        "name": "assigned to",
+        "labelFrom": "Assigned to",
+        "labelTo": "Holds",
+        "cardinality": "ONE_TO_MANY",
+        "createdAt": "2026-11-05T09:00:00.000Z"
+    }
+}
+```
+
+</ResponseExample>

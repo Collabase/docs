@@ -1,0 +1,50 @@
+---
+title: "Update a project scenario"
+description: "Rename a scenario, change its description or discard it."
+api: "PATCH /api/v1/projects/{projectId}/scenarios/{scenarioId}"
+---
+
+<Info>
+    Scope `projects:write`. The key acts as the person who issued it and never goes beyond what that person may do in the project. A project the person cannot open answers `404`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="projectId" type="string" required>
+    The project.
+</ParamField>
+
+<ParamField path="scenarioId" type="string" required>
+    The scenario.
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="name" type="string">
+    The name, 1 to 120 characters.
+</ParamField>
+
+<ParamField body="description" type="string | null">
+    The description, up to 2000 characters; `null` clears it.
+</ParamField>
+
+<ParamField body="status" type="string">
+    `DISCARDED` discards the scenario. No other value is accepted.
+</ParamField>
+
+Send at least one field. No other field is accepted.
+
+## Response {#response}
+
+Status `200` with the scenario in the shape of an entry of [List scenarios](/api/projects/list-scenarios). A closed scenario answers `409`.
+
+<RequestExample>
+
+```bash cURL
+curl -X PATCH "https://your-collabase.ch/api/v1/projects/clx0proj01/scenarios/clx0scen01" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{ "status": "DISCARDED" }'
+```
+
+</RequestExample>

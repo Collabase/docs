@@ -1,0 +1,49 @@
+---
+title: "Publish a page draft"
+description: "Publish the draft of a page as a new version."
+api: "POST /api/v1/pages/{id}/publish"
+---
+
+<Info>
+    Reading needs `docs:read`; everything that changes a page needs `docs:write`. The key acts as the person who issued it. A page the owner may not open answers `404`. It also needs the right to edit the page (`403` without it).
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="id" type="string" required>
+    The `id` of the page, as returned by [List pages](/api/pages/list-pages).
+</ParamField>
+
+## Response {#response}
+
+Status `200` with the page. The page in the shape of [List pages](/api/pages/list-pages): `id`, `title`, `type`, `status`, `url`, `spaceSlug`, `parentId`, `icon`, `createdAt` and `updatedAt`. A page without content answers `422`.
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/pages/clx0page01/publish" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "id": "clx0page01",
+        "title": "Release plan",
+        "type": "STANDARD",
+        "status": "PUBLISHED",
+        "url": "https://your-collabase.ch/clx0space01/clx0page01",
+        "spaceSlug": "engineering",
+        "parentId": null,
+        "icon": null,
+        "createdAt": "2026-11-05T09:00:00.000Z",
+        "updatedAt": "2026-11-06T10:30:00.000Z"
+    }
+}
+```
+
+</ResponseExample>

@@ -1,0 +1,44 @@
+---
+title: "Edit a comment on an initiative"
+description: "Change the text of a comment on a roadmap initiative. Only its author may."
+api: "PATCH /api/v1/roadmaps/{roadmapId}/initiatives/{initiativeId}/comments/{commentId}"
+---
+
+<Info>
+    Scope `roadmaps:write`. Only the author of the comment may edit it. A roadmap the person cannot open answers `404 NOT_FOUND`. A body with a field the route does not know answers `422`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="roadmapId" type="string" required>
+    The ID of the roadmap.
+</ParamField>
+
+<ParamField path="initiativeId" type="string" required>
+    The ID of the initiative. It must belong to the roadmap.
+</ParamField>
+
+<ParamField path="commentId" type="string" required>
+    The ID of the comment. It must belong to the initiative.
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="body" type="object" required>
+    The new text as rich text; it must contain at least one character.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with the comment thread entry.
+
+<RequestExample>
+
+```bash cURL
+curl -X PATCH "https://your-collabase.ch/api/v1/roadmaps/clx0road01/initiatives/clx0init01/comments/clx0comm01" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{ "body": [{ "type": "p", "children": [{ "text": "Looks good, ship it." }] }] }'
+```
+
+</RequestExample>

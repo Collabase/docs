@@ -1,0 +1,86 @@
+---
+title: "Change a draft portfolio report"
+description: "Change the texts and flags of a report that is still a draft."
+api: "PATCH /api/v1/portfolios/{portfolioId}/reports/{reportId}"
+---
+
+<Info>
+    Scope `portfolios:write`. The key acts as the person who issued it. A guest or a service account sees no portfolio and gets `404`; rows come only from projects the person may open, and money only where they may see costs. While the portfolios module is off every call answers `404`. Needs the right to manage the portfolio.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="portfolioId" type="string" required>
+    The `id` of the portfolio, as returned by [List portfolios](/api/portfolios/list-portfolios).
+</ParamField>
+
+<ParamField path="reportId" type="string" required>
+    The `id` of the report.
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="sections" type="object">
+    The report texts, each a plain string or a rich-text document: `overview`, `objectiveAssessment`, `results`, `effort`, `costs`, `schedule`, `problemsMeasures`, `risks`, `outlook` and `managementAttentionReason`. An unknown key answers `422`.
+</ParamField>
+
+<ParamField body="managementAttention" type="boolean">
+    Whether the programme needs management attention.
+</ParamField>
+
+<ParamField body="healthOverridden" type="boolean">
+    Whether the light of the report is overridden.
+</ParamField>
+
+## Response {#response}
+
+A submitted or approved report answers `409`. Unknown fields in the body answer `422`.
+
+<ResponseField name="data" type="object" required>
+    The report: `id`, `portfolioId`, `year`, `month`, `revision`, `status` (`DRAFT`, `SUBMITTED`, `APPROVED` or `REJECTED`), `health`, `healthOverridden`, `managementAttention`, `sections`, `authorId`, `reviewerId`, `reviewedAt`, `reviewComment`, `submittedAt`, `approvedAt`, `figures` and `figuresFrozen`. The figures are narrowed to the projects and money the reader may see.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X PATCH "https://your-collabase.ch/api/v1/portfolios/clx0port001/reports/clx0prep001" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"sections": {"overview": "On track."}}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "id": "clx0prep001",
+        "year": 2026,
+        "month": 11,
+        "revision": 1,
+        "status": "DRAFT",
+        "health": "ON_TRACK",
+        "healthOverridden": false,
+        "managementAttention": false,
+        "supersedesId": null,
+        "supersededById": null,
+        "submittedAt": null,
+        "approvedAt": null,
+        "updatedAt": "2026-12-01T09:00:00.000Z",
+        "portfolioId": "clx0port001",
+        "sections": {},
+        "authorId": "clx0user01",
+        "reviewerId": null,
+        "reviewedAt": null,
+        "reviewComment": null,
+        "createdAt": "2026-12-01T09:00:00.000Z",
+        "figures": null,
+        "figuresFrozen": false,
+        "canViewCosts": true
+    }
+}
+```
+
+</ResponseExample>

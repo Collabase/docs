@@ -1,0 +1,61 @@
+---
+title: "List team members by free hours"
+description: "List the members of a team by free hours in a window, to pick whom to give a pool item."
+api: "GET /api/v1/capacity/team/{teamId}/candidates"
+---
+
+<Info>
+    Scope `capacity:read`. The planner right of the person applies: without it the call answers `403`. While the portfolios module is off every call answers `404`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="teamId" type="string" required>
+    The `id` of the team.
+</ParamField>
+
+## Query parameters {#query}
+
+<ParamField query="start" type="string" required>
+    The first day of the window, `YYYY-MM-DD`.
+</ParamField>
+
+<ParamField query="end" type="string" required>
+    The last day of the window, `YYYY-MM-DD`, not before `start`.
+</ParamField>
+
+## Response {#response}
+
+Most free first. Only members of the team are offered.
+
+<ResponseField name="data.items" type="object[]" required>
+    The members with `id`, `name`, `avatar` and `freeHours`.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/capacity/team/clx0team001/candidates?start=2026-12-14&end=2026-12-18" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "items": [
+            {
+                "id": "clx0user01",
+                "name": "Anna Muster",
+                "avatar": null,
+                "freeHours": 22
+            }
+        ]
+    }
+}
+```
+
+</ResponseExample>

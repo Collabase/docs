@@ -1,0 +1,57 @@
+---
+title: "Copy a flow"
+description: "Copy the draft of a flow into a new flow of the same workspace."
+api: "POST /api/v1/automation/flows/{flowId}/duplicate"
+---
+
+<Info>
+    Scope `automation:write`. The key acts as the person who issued it, with their role in the workspace, and never does more than that person may. A workspace, flow or run the person cannot see answers `404 NOT_FOUND`. A body the route does not know answers `422`. Editors may copy.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="flowId" type="string" required>
+    The ID of the flow.
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="name" type="string" required>
+    The name of the copy. No other field is accepted.
+</ParamField>
+
+## Response {#response}
+
+Status `201` with the new flow, in the shape of [Create a flow](/api/automation/create-flow). Copying is not idempotent: two calls create two flows.
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/automation/flows/clx0flow01/duplicate" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{ "name": "Invoice approval (copy)" }'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 201
+{
+    "data": {
+        "id": "clx0flow02",
+        "workspaceId": "clx0work01",
+        "name": "Invoice approval (copy)",
+        "status": "DISABLED",
+        "publishedVersionId": null,
+        "draftVersionId": "clx0vers03",
+        "disabledReason": null,
+        "triggerError": null,
+        "mcpEnabled": false,
+        "updatedAt": "2026-12-01T09:00:00.000Z"
+    }
+}
+```
+
+</ResponseExample>

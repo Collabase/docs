@@ -1,0 +1,44 @@
+---
+title: "Delete a reply template"
+description: "Remove a reply template."
+api: "DELETE /api/v1/projects/{projectId}/service/reply-templates/{templateId}"
+---
+
+<Info>
+  Scope `service:write`. The call follows the rights of the person who issued the key and needs the right to change the project settings. Without the Service Management app, for an unknown project, for a project that is no service project and for one the person cannot reach, the call answers `404`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="projectId" type="string" required>
+  The `id` of the service project.
+</ParamField>
+
+<ParamField path="templateId" type="string" required>
+  The `id` of the template.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with `{ "data": { "success": true } }`.
+
+<RequestExample>
+
+```bash cURL
+curl -X DELETE "https://your-collabase.ch/api/v1/projects/clx0proj01/service/reply-templates/clx0tpl001" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "success": true
+    }
+}
+```
+
+</ResponseExample>

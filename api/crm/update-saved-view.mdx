@@ -1,0 +1,136 @@
+---
+title: "Update a saved view"
+description: "Change a saved CRM view; the last write wins."
+api: "PATCH /api/v1/crm/saved-views/{id}"
+---
+
+<Info>
+  Scope `crm:write`. Only the creator of a view changes it. The token owner follows the CRM roles. A body with an unknown property answers `422`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="id" type="string" required>
+  The view.
+</ParamField>
+
+
+
+## Body parameters {#body}
+
+<ParamField body="name" type="string">
+  1 to 120 characters.
+</ParamField>
+
+<ParamField body="cql" type="string">
+  The query. A query that does not parse answers `422`.
+</ParamField>
+
+<ParamField body="sort" type="object[]">
+  `field` and `direction`.
+</ParamField>
+
+<ParamField body="columns" type="string[]">
+  Up to 50 field names.
+</ParamField>
+
+<ParamField body="groupBy" type="string | null">
+  The field a board groups by.
+</ParamField>
+
+<ParamField body="layout" type="string">
+  `TABLE` or `BOARD`.
+</ParamField>
+
+<ParamField body="visibility" type="string">
+  `PRIVATE` or `SHARED`.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with the view as it is now. Send at least one property. The type of a view cannot change.
+
+<ResponseField name="data.id" type="string" required>
+  The view.
+</ResponseField>
+
+<ResponseField name="data.name" type="string" required>
+  Its name.
+</ResponseField>
+
+<ResponseField name="data.typeKey" type="string" required>
+  Its record type.
+</ResponseField>
+
+<ResponseField name="data.cql" type="string" required>
+  The query without the type it is confined to.
+</ResponseField>
+
+<ResponseField name="data.sort" type="object[]" required>
+  `field` and `direction` (`ASC` or `DESC`).
+</ResponseField>
+
+<ResponseField name="data.columns" type="string[]" required>
+  The columns.
+</ResponseField>
+
+<ResponseField name="data.groupBy" type="string | null" required>
+  The field a board groups by.
+</ResponseField>
+
+<ResponseField name="data.layout" type="string" required>
+  `TABLE` or `BOARD`.
+</ResponseField>
+
+<ResponseField name="data.visibility" type="string" required>
+  `PRIVATE` or `SHARED`.
+</ResponseField>
+
+<ResponseField name="data.isOwner" type="boolean" required>
+  Whether the token owner created it.
+</ResponseField>
+
+<ResponseField name="data.updatedAt" type="string" required>
+  ISO 8601 in UTC.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X PATCH "https://your-collabase.ch/api/v1/crm/saved-views/cm3view001" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"visibility":"SHARED"}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "data": {
+    "id": "cm3view001",
+    "name": "Open customers",
+    "typeKey": "company",
+    "cql": "status = \"Open\"",
+    "sort": [
+      {
+        "field": "title",
+        "direction": "ASC"
+      }
+    ],
+    "columns": [
+      "title",
+      "owner"
+    ],
+    "groupBy": null,
+    "layout": "TABLE",
+    "visibility": "SHARED",
+    "isOwner": true,
+    "updatedAt": "2026-12-09T08:00:00.000Z"
+  }
+}
+```
+
+</ResponseExample>

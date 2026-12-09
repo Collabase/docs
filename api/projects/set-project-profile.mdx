@@ -1,0 +1,46 @@
+---
+title: "Save the project profile"
+description: "Save the profile of a project as a whole."
+api: "PUT /api/v1/projects/{projectId}/profile"
+---
+
+<Info>
+    Scope `projects:write`. The person who issued the key needs the right to manage the project settings. A project that follows a template answers `409 PROJECT_LOCKED_BY_TEMPLATE` on a change to a part the template owns: detach it first. A project the person cannot open answers `404`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="projectId" type="string" required>
+    The project.
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="customFields" type="object">
+    One value per field, sponsor and lead under the keys of their system fields. Defaults to an empty object.
+</ParamField>
+
+<ParamField body="startDate" type="string | null" required>
+    `YYYY-MM-DD` or `null`.
+</ParamField>
+
+<ParamField body="dueDate" type="string | null" required>
+    `YYYY-MM-DD` or `null`, not before the start.
+</ParamField>
+
+No other field is accepted.
+
+## Response {#response}
+
+Status `200` with the profile in the shape of [Get the project profile](/api/projects/get-project-profile). A missing required field answers `422 PROFILE_INCOMPLETE`, a person who is not an active user `422 PROFILE_UNKNOWN_PERSON`.
+
+<RequestExample>
+
+```bash cURL
+curl -X PUT "https://your-collabase.ch/api/v1/projects/clx0proj01/profile" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{ "customFields": {}, "startDate": "2026-11-02", "dueDate": "2027-03-31" }'
+```
+
+</RequestExample>

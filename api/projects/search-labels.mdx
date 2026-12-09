@@ -1,0 +1,42 @@
+---
+title: "Search labels"
+description: "Find labels of the spaces the owner of the key may open by name."
+api: "GET /api/v1/labels/search"
+---
+
+<Info>
+    Scope `projects:read`. The search covers the spaces the person who issued the key may open. Any parameter other than `q` answers `422`.
+</Info>
+
+## Query parameters {#query}
+
+<ParamField query="q" type="string">
+    Part of the label name, at most 100 characters. Without it the first labels come back.
+</ParamField>
+
+## Response {#response}
+
+<ResponseField name="data.items" type="object[]" required>
+    Up to 20 labels whose name contains `q`: `id`, `name` and `color`.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/labels/search?q=bug" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "items": [{ "id": "clx0label01", "name": "bug", "color": "red" }]
+    }
+}
+```
+
+</ResponseExample>

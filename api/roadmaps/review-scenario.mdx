@@ -1,0 +1,64 @@
+---
+title: "Review a scenario before adopting it"
+description: "Check every override of a scenario against the live plan without changing anything."
+api: "GET /api/v1/roadmaps/{roadmapId}/scenarios/{scenarioId}/review"
+---
+
+<Info>
+    Scope `roadmaps:read`. The key acts as the person who issued it: a roadmap they cannot open answers `404 NOT_FOUND`, whatever the id, and an id that belongs to another roadmap never opens anything. A parameter the route does not know answers `422`.
+</Info>
+
+Use the result to decide which overrides to pass to [Adopt a scenario](/api/roadmaps/adopt-scenario).
+
+## Path parameters {#path}
+
+<ParamField path="roadmapId" type="string" required>
+    The ID of the roadmap.
+</ParamField>
+
+<ParamField path="scenarioId" type="string" required>
+    The ID of the scenario. It must belong to the roadmap.
+</ParamField>
+
+## Response {#response}
+
+The route takes no query parameters and changes nothing.
+
+<ResponseField name="data.items" type="object[]" required>
+    One entry per override: `id`, `target` (`id`, `label`), `field`, `base`, `current`, `value`, `state` (`APPLICABLE`, `BASE_CHANGED` or `GONE`) and `periodConflict`.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/roadmaps/clx0road01/scenarios/clx0scen01/review" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "items": [
+            {
+                "id": "clx0chan01",
+                "target": {
+                    "id": "clx0init01",
+                    "label": "Launch"
+                },
+                "field": "END",
+                "base": "2027-03-31",
+                "current": "2027-03-31",
+                "value": "2027-04-30",
+                "state": "APPLICABLE",
+                "periodConflict": false
+            }
+        ]
+    }
+}
+```
+
+</ResponseExample>

@@ -1,0 +1,50 @@
+---
+title: "Star or unstar a page"
+description: "Star a page or take the star off for the owner of the key."
+api: "POST /api/v1/pages/starred"
+---
+
+<Info>
+    Scope `docs:write`. The key acts as the person who issued it. A page the owner may not open answers `404`. Unknown fields answer `422`.
+</Info>
+
+## Body parameters {#body}
+
+<ParamField body="pageId" type="string" required>
+    The `id` of the page.
+</ParamField>
+
+<ParamField body="starred" type="boolean">
+    `true` stars the page, `false` takes the star off. Send it to make the call repeatable; without it the star toggles.
+</ParamField>
+
+## Response {#response}
+
+Status `200`.
+
+<ResponseField name="data.starred" type="boolean" required>
+    `true` when the page is starred after the call.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/pages/starred" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"pageId": "clx0page01", "starred": true}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "starred": true
+    }
+}
+```
+
+</ResponseExample>

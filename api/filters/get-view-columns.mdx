@@ -1,0 +1,51 @@
+---
+title: "Get the columns of a list"
+description: "The columns the person chose for a list, or `null`."
+api: "GET /api/v1/search/views/{viewKey}"
+---
+
+<Info>
+    Scope `me:read`, which apps never hold. The columns are the person's own setting.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="viewKey" type="string" required>
+    The key of the list, lower-case letters, digits, `:`, `_` and `-`, starting with a letter, up to 100 characters.
+</ParamField>
+
+## Response {#response}
+
+Status `200`. A key that does not fit the pattern answers `422`.
+
+<ResponseField name="data.columns" type="object[] | null" required>
+    The chosen columns as `{ "key" }`, or `null` when the person has not chosen any and the default applies.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/search/views/tasks-list" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "columns": [
+            {
+                "key": "key"
+            },
+            {
+                "key": "title"
+            }
+        ]
+    }
+}
+```
+
+</ResponseExample>

@@ -1,0 +1,59 @@
+---
+title: "List the comments of an initiative"
+description: "One page of the comment threads of an initiative, newest first."
+api: "GET /api/v1/roadmaps/{roadmapId}/initiatives/{initiativeId}/comments"
+---
+
+<Info>
+    Scope `roadmaps:read`. The key acts as the person who issued it: a roadmap they cannot open answers `404 NOT_FOUND`, whatever the id, and an id that belongs to another roadmap never opens anything. A parameter the route does not know answers `422`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="roadmapId" type="string" required>
+    The ID of the roadmap.
+</ParamField>
+
+<ParamField path="initiativeId" type="string" required>
+    The ID of the initiative. It must belong to the roadmap.
+</ParamField>
+
+## Query parameters {#query}
+
+<ParamField query="cursor" type="string">
+    The `nextCursor` of the previous page. Leave it out for the first page. A value the API did not hand out answers `422 INVALID_CURSOR`.
+</ParamField>
+
+## Response {#response}
+
+Threads come newest first, each with a bounded number of replies. A guest key sees no internal-only comments and no email addresses.
+
+<ResponseField name="data.items" type="object[]" required>
+    The comment threads, each with its author, replies, likes and reactions.
+</ResponseField>
+
+<ResponseField name="data.nextCursor" type="string | null" required>
+    Pass it as `cursor` to read the next page. `null` on the last page.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/roadmaps/clx0road01/initiatives/clx0init01/comments" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "items": [],
+        "nextCursor": null
+    }
+}
+```
+
+</ResponseExample>

@@ -1,0 +1,50 @@
+---
+title: "Delete a poll"
+description: "Delete a poll of a meeting together with its votes."
+api: "DELETE /api/v1/meetings/{meetingId}/polls/{pollId}"
+---
+
+<Info>
+  Scope `meetings:write`. The rights are those of the app: organizers and co-organizers manage a meeting, participants only what the meeting lets them. A meeting the token owner may not see answers `404`. A body with unknown fields answers `422`. Organizers and co-organizers, and participants too when the meeting lets them record outcomes.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="meetingId" type="string" required>
+  The meeting.
+</ParamField>
+
+<ParamField path="pollId" type="string" required>
+  The poll.
+</ParamField>
+
+
+
+## Response {#response}
+
+Status `200` with the id of the poll. The votes are deleted with it.
+
+<ResponseField name="data.id" type="string" required>
+  The deleted poll.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X DELETE "https://your-collabase.ch/api/v1/meetings/cm2meet0001abcd/polls/cm8poll0001" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "data": {
+    "id": "cm8poll0001"
+  }
+}
+```
+
+</ResponseExample>

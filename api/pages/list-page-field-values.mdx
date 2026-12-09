@@ -1,0 +1,55 @@
+---
+title: "List page field values"
+description: "The custom fields of the space with the value each one has on a page."
+api: "GET /api/v1/pages/{id}/field-values"
+---
+
+<Info>
+    Scope `docs:read`. The key acts as the person who issued it. A page the owner may not open answers `404`. A space switches custom field collections on for its pages.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="id" type="string" required>
+    The `id` of the page, as returned by [List pages](/api/pages/list-pages).
+</ParamField>
+
+## Response {#response}
+
+The list is bounded by the space, so it has no cursor.
+
+<ResponseField name="data.items" type="object[]" required>
+    One entry per field: `fieldId`, `name`, `description`, `type`, `options`, `isRequired`, `collectionName` and `value`.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/pages/clx0page01/field-values" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "items": [
+            {
+                "fieldId": "clx0field01",
+                "name": "Review date",
+                "description": null,
+                "type": "DATE",
+                "options": null,
+                "isRequired": false,
+                "collectionName": "Governance",
+                "value": "2026-12-31"
+            }
+        ]
+    }
+}
+```
+
+</ResponseExample>

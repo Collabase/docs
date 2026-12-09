@@ -1,0 +1,57 @@
+---
+title: "Delete a registry schema"
+description: "Delete a schema with all its object types, objects and relations."
+api: "DELETE /api/v1/registry/schemas/{schemaId}"
+---
+
+<Info>
+    Scope `registry:admin`, which an app never receives. The key acts as the person who issued it. The scope only narrows what that person may do. A schema the person may not open answers `404`; a missing role answers `403`. Unknown fields answer `422`. It also needs the admin role in the schema. This cannot be undone.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="schemaId" type="string" required>
+    The `id` of the schema, as returned by [List registry schemas](/api/registry/list-schemas).
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="confirmName" type="string" required>
+    The name of the schema, repeated. A different value answers `422` and nothing is deleted.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with `{ "data": { "success": true } }`. The schema is deleted with all its object types, objects and relations.
+
+<RequestExample>
+
+```bash cURL
+curl -X DELETE "https://your-collabase.ch/api/v1/registry/schemas/clx0schema1" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"confirmName": "IT assets"}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "success": true
+    }
+}
+```
+
+```json 422
+{
+    "error": {
+        "code": "UNPROCESSABLE",
+        "message": "confirmName must equal the name of the schema."
+    }
+}
+```
+
+</ResponseExample>

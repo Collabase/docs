@@ -1,0 +1,62 @@
+---
+title: "Change many designed cases at once"
+description: "One change for many designed cases of an analysis."
+api: "POST /api/v1/test-management/analyses/{number}/test-cases/bulk"
+---
+
+<Info>
+  Scope `tests:write`. The call acts as the person who issued the token and needs the same right as the app. The person needs the right to edit the analysis. A row that was already transferred cannot be edited and answers `422 ALREADY_TRANSFERRED`. An app is refused with `403 NOT_AVAILABLE_TO_APPS`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="number" type="integer" required>
+  The number of the analysis, a positive integer. Anything else answers `404`.
+</ParamField>
+
+## Body parameters {#body}
+
+Bodies are strict: an unknown field answers `422`.
+
+<ParamField body="action" type="string" required>
+  `review` (sets the review state), `priority` or `delete`.
+</ParamField>
+
+<ParamField body="ids" type="string[]" required>
+  The cases, 1 to the transfer limit of the app.
+</ParamField>
+
+<ParamField body="review" type="string">
+  With `review`: `PROPOSED`, `ACCEPTED` or `REJECTED`.
+</ParamField>
+
+<ParamField body="priority" type="string">
+  With `priority`: `HIGH`, `MEDIUM` or `LOW`.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with the `count` of the changed cases.
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/test-management/analyses/12/test-cases/bulk" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"action": "review", "ids": ["tc_1", "tc_2"], "review": "ACCEPTED"}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "count": 2
+    }
+}
+```
+
+</ResponseExample>

@@ -1,0 +1,55 @@
+---
+title: "List work items to book time on"
+description: "List the work items the person may book time on."
+api: "GET /api/v1/time-entries/work-items"
+---
+
+<Info>
+    Scope `time:read`. The key acts as the person who issued it. Only work items of projects where the person may book their own time are listed, and projects with time tracking switched off are left out.
+</Info>
+
+## Query parameters {#query}
+
+<ParamField query="q" type="string">
+    Matches the key or the title, up to 100 characters.
+</ParamField>
+
+## Response {#response}
+
+The most recently updated work items first.
+
+<ResponseField name="data.items" type="object[]" required>
+    The work items: `id`, `key`, `title` and the `project` (`id`, `name`, `icon`).
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/time-entries/work-items?q=login" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "items": [
+            {
+                "id": "clx0task001",
+                "key": "WEB-41",
+                "title": "Check login flow",
+                "project": {
+                    "id": "clx0proj01",
+                    "name": "Website relaunch",
+                    "icon": "🌐"
+                }
+            }
+        ]
+    }
+}
+```
+
+</ResponseExample>

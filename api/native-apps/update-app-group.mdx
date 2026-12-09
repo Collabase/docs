@@ -1,0 +1,61 @@
+---
+title: "Change an app group"
+description: "Change the name or description of an app group."
+api: "PATCH /api/v1/app-groups/{groupId}"
+---
+
+<Info>
+  Scope `appgroups:write` and a token issued to an app: a personal API key is refused with `403`. Your app changes only the groups it created; other groups answer `403`. An administrator can rename, fill and delete app groups in **Admin → Groups**, where they show an **App** label. They cannot be given access to a space, a module or a permission: a group that an app fills never grants rights in Collabase.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="groupId" type="string" required>
+  The `id` of a group your app created.
+</ParamField>
+
+## Body parameters {#body}
+
+Send at least one field.
+
+<ParamField body="name" type="string">
+  1 to 100 characters.
+</ParamField>
+
+<ParamField body="description" type="string | null">
+  At most 500 characters.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with the group.
+
+<ResponseField name="data" type="object" required>
+  `id`, `key`, `name` and `description`.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X PATCH "https://your-collabase.ch/api/v1/app-groups/g_1" \
+  -H "Authorization: Bearer <access token>" \
+  -H "Content-Type: application/json" \
+  -d '{"name": "QA"}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "id": "g_1",
+        "key": "testers",
+        "name": "Desktop: QA",
+        "description": null
+    }
+}
+```
+
+</ResponseExample>

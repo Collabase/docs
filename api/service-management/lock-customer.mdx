@@ -1,0 +1,50 @@
+---
+title: "Lock or release a customer"
+description: "Lock a customer and end their sessions, or release them again."
+api: "POST /api/v1/service-management/customers/{id}/lock"
+---
+
+<Info>
+  Scope `service:admin`, which an app never holds: an app is refused with `403` whatever it was granted. The call needs a system administrator. Without the Service Management app the call answers `404`, so the app does not reveal itself.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="id" type="string" required>
+  The `id` of the customer.
+</ParamField>
+
+## Body parameters {#body}
+
+A body or query parameter the call does not know answers `422`.
+
+<ParamField body="locked" type="boolean" required>
+  `true` locks the customer and ends their sessions, `false` releases them.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with `{ "data": { "success": true } }`.
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/service-management/customers/clx0cust01/lock" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"locked": true}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "success": true
+    }
+}
+```
+
+</ResponseExample>

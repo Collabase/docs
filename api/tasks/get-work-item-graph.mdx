@@ -1,0 +1,67 @@
+---
+title: "Get the relation graph of a work item"
+description: "Read the work items, pages and registry objects connected to a work item."
+api: "GET /api/v1/tasks/{taskId}/graph"
+---
+
+<Info>
+    Scope `tasks:read`. The key acts as the person who issued it, with that person's rights. A work item the person may not open answers `404`. A node the person may not see is left out and not expanded through.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="taskId" type="string" required>
+    The `id` of the work item.
+</ParamField>
+
+## Query parameters {#query}
+
+<ParamField query="depth" type="integer" default="1">
+    How far the graph reaches from the work item, `1` to `4`.
+</ParamField>
+
+## Response {#response}
+
+<ResponseField name="data.nodes" type="object[]" required>
+    The nodes. `kind` tells a work item (`task`), a page or a registry object (`registryObject`) apart; the work item you asked for has `isCenter: true`.
+</ResponseField>
+
+<ResponseField name="data.edges" type="object[]" required>
+    The connections with `id`, `sourceId`, `targetId`, `relationKind` (`taskLink`, `subtask`, `taskPage`, `objectRelation` or `taskRegistryObject`) and `label`.
+</ResponseField>
+
+<ResponseField name="data.truncated" type="boolean" required>
+    `true` when the graph was cut at its size limit.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/tasks/clx0task001/graph?depth=2" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "nodes": [
+            {
+                "kind": "task",
+                "id": "task:clx0task001",
+                "taskId": "clx0task001",
+                "key": "WEB-41",
+                "title": "Check login flow",
+                "isCenter": true
+            }
+        ],
+        "edges": [],
+        "truncated": false
+    }
+}
+```
+
+</ResponseExample>

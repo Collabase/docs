@@ -1,0 +1,77 @@
+---
+title: "Transfer requirements as work items"
+description: "Create work items from the requirements of an analysis."
+api: "POST /api/v1/test-management/analyses/{number}/transfer/requirements"
+---
+
+<Info>
+  Scopes `tests:write` for the transfer and `tests:read` for the targets. The call acts as the person who issued the token and needs the same right as the app.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="number" type="integer" required>
+  The number of the analysis, a positive integer. Anything else answers `404`.
+</ParamField>
+
+## Body parameters {#body}
+
+Bodies are strict: an unknown field answers `422`.
+
+<ParamField body="requirementIds" type="string[]" required>
+  The requirements to transfer, 1 to the transfer limit of the app.
+</ParamField>
+
+<ParamField body="projectId" type="string" required>
+  The project the work items are created in.
+</ParamField>
+
+<ParamField body="taskTypeId" type="string" required>
+  The work item type.
+</ParamField>
+
+## Response {#response}
+
+Status `201`. Rows that were transferred before are skipped.
+
+<ResponseField name="data.created" type="integer" required>
+  How many work items were created.
+</ResponseField>
+
+<ResponseField name="data.skipped" type="integer" required>
+  How many rows were skipped.
+</ResponseField>
+
+<ResponseField name="data.href" type="string" required>
+  The link to the result.
+</ResponseField>
+
+| Code | Status | Meaning |
+|---|---|---|
+| `NOTHING_TO_TRANSFER` | 422 | Every selected row was transferred before. |
+| `INVALID_TARGET` | 422 | The project or work item type cannot take these items. |
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/test-management/analyses/12/transfer/requirements" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"requirementIds": ["rq_1"], "projectId": "clx0proj01", "taskTypeId": "clx0type01"}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 201
+{
+    "data": {
+        "created": 1,
+        "skipped": 0,
+        "href": "/spaces/shop/projects/web"
+    }
+}
+```
+
+</ResponseExample>

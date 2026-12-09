@@ -1,0 +1,56 @@
+---
+title: "Write the meeting note"
+description: "Have the note of a closed meeting written now, optionally into a chosen space."
+api: "POST /api/v1/meetings/{meetingId}/note"
+---
+
+Use it when the note came out empty, failed, was deleted, or needed a place. A note that already exists or is being written answers `409`.
+
+<Info>
+  Scope `meetings:write`. The rights are those of the app: organizers and co-organizers manage a meeting, participants only what the meeting lets them. A meeting the token owner may not see answers `404`. A body with unknown fields answers `422`. Needs the right to publish the note. Only a closed meeting has a note (`409`).
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="meetingId" type="string" required>
+  The meeting.
+</ParamField>
+
+
+
+## Body parameters {#body}
+
+<ParamField body="spaceId" type="string | null" default="null">
+  The space to write the note into. The token owner needs the right to create pages there (`403` otherwise), and Docs must be enabled. Without it the space of the meeting is used. The body is optional.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with the id of the meeting. The note is written in the background.
+
+<ResponseField name="data.id" type="string" required>
+  The meeting.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/meetings/cm2meet0001abcd/note" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"spaceId":"clx0space01"}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "data": {
+    "id": "cm2meet0001abcd"
+  }
+}
+```
+
+</ResponseExample>

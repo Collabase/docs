@@ -1,0 +1,62 @@
+---
+title: "Book a proposed time"
+description: "Book the time proposed for the token owner after a meeting as a time entry."
+api: "POST /api/v1/meetings/{meetingId}/time-proposals/{proposalId}/book"
+---
+
+<Info>
+  Scope `meetings:write`. Only the person a proposal was made for books it, and only while it is open. A proposal exists after the meeting closed. A month that is locked for time tracking answers an error and the proposal stays open.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="meetingId" type="string" required>
+  The meeting.
+</ParamField>
+
+<ParamField path="proposalId" type="string" required>
+  The proposal.
+</ParamField>
+
+
+
+## Body parameters {#body}
+
+<ParamField body="minutes" type="integer" required>
+  The minutes to book, from `1` to `720`. A shorter booking than proposed does not make the next close propose the rest.
+</ParamField>
+
+<ParamField body="taskId" type="string | null" required>
+  The work item to book on, from the options of the meeting, or `null` for the project of the proposal. An unknown work item answers `404`.
+</ParamField>
+
+## Response {#response}
+
+Status `201` with the id of the time entry. A proposal that is no longer open answers `409`.
+
+<ResponseField name="data.id" type="string" required>
+  The new time entry.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/meetings/cm2meet0001abcd/time-proposals/cm3prop0001/book" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"minutes":45,"taskId":null}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 201
+{
+  "data": {
+    "id": "cm3time0001"
+  }
+}
+```
+
+</ResponseExample>

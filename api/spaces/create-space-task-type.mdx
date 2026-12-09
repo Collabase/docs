@@ -1,0 +1,52 @@
+---
+title: "Create a space work item type"
+description: "Add a work item type to a space."
+api: "POST /api/v1/spaces/{spaceId}/task-types"
+---
+
+<Info>
+    Scope `spaces:admin`, which an app never receives, so the call is for personal keys. The key acts as the person who issued it. A space the person cannot view answers `404`. A body with an unknown field answers `422`. People are named by `id` only; no call looks a person up by mail address. It needs the right to manage custom fields in the space. The change is audited.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="spaceId" type="string" required>
+    The `id` of the space, as returned by [List spaces](/api/spaces/list-spaces).
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="name" type="string" required>
+    The name of the type.
+</ParamField>
+
+<ParamField body="description" type="string | null">
+    Up to 2,000 characters.
+</ParamField>
+
+<ParamField body="icon" type="string">
+    An icon, at most 50 characters.
+</ParamField>
+
+<ParamField body="color" type="string">
+    A colour, at most 50 characters.
+</ParamField>
+
+<ParamField body="isDefault" type="boolean">
+    Whether the type is the default of the space.
+</ParamField>
+
+## Response {#response}
+
+Status `201` with the type and its `collections`.
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/spaces/clx0space01/task-types" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"name": "Epic", "isDefault": false}'
+```
+
+</RequestExample>

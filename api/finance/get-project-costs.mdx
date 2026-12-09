@@ -1,0 +1,66 @@
+---
+title: "Get the budget and forecast of a project"
+description: "Read the plan, the actual figure, the remaining budget and the forecast at completion of a project."
+api: "GET /api/v1/projects/{projectId}/costs"
+---
+
+<Info>
+    Scope `finance:read`. Costs are money, so they follow their own rights. Seeing the work of a project is not enough to see what it costs: the person who issued the key needs the finance view right of the space to read, and the budget right to book or change. A project the person cannot open answers `404` whatever their finance role. While the costs module is off every call answers `404`. Amounts are never written to the server log.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="projectId" type="string" required>
+    The `id` of the project, as returned by [List projects](/api/projects/list-projects).
+</ParamField>
+
+## Response {#response}
+
+A figure is `null` when it cannot be priced, which is not the same as zero.
+
+<ResponseField name="data" type="object" required>
+    The summary: `currency`, `budgetAmount`, `budgetHours`, `actualAmount`, `actualMinutes`, `billableMinutes`, `remainingAmount` (budget minus actual), `estimateAtCompletion` (the forecast at completion), `openEstimateHours`, `budgetConsumedPercent`, `budgetWarning`, `unpricedEntryCount` (entries no billing rule priced, so the totals are incomplete when it is above zero), `oneOffByCurrency`, `oneOffAmount`, `truncated` and `oneOffTruncated`, plus `breakdown` with the split by work item and cost type.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/projects/clx0proj01/costs" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "projectId": "clx0proj01",
+        "currency": "CHF",
+        "budgetAmount": 50000,
+        "budgetHours": 400,
+        "actualAmount": 12000,
+        "actualMinutes": 6000,
+        "billableMinutes": 4800,
+        "remainingAmount": 38000,
+        "estimateAtCompletion": 48000,
+        "openEstimateHours": 280,
+        "budgetConsumedPercent": 24,
+        "budgetWarning": false,
+        "unpricedEntryCount": 0,
+        "oneOffByCurrency": [
+            {
+                "currency": "CHF",
+                "total": 480
+            }
+        ],
+        "oneOffAmount": 480,
+        "truncated": false,
+        "oneOffTruncated": false,
+        "breakdown": {}
+    }
+}
+```
+
+</ResponseExample>

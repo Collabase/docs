@@ -1,0 +1,58 @@
+---
+title: "Change a guest"
+description: "Change the switches or the last day of access of one guest of a project."
+api: "PATCH /api/v1/guests/{projectId}/{userId}"
+---
+
+<Info>
+  Scope `guests:write`. The person who issued the key must manage the project. A project they cannot open or a guest who is not in it answers `404`, a project they cannot manage `403`. The area `guests` is never open to apps.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="projectId" type="string" required>
+  The `id` of the project.
+</ParamField>
+
+<ParamField path="userId" type="string" required>
+  The `userId` of the guest, as returned by [List guests of a project](/api/directory/list-guests).
+</ParamField>
+
+## Body parameters {#body}
+
+What you leave out stays as it was. At least one of the two fields is required.
+
+<ParamField body="grants" type="object">
+  Any of `canComment`, `canEditTasks` and `canReadDocs`, each a boolean.
+</ParamField>
+
+<ParamField body="expiresOn" type="string | null">
+  The last day of access, `YYYY-MM-DD`, not in the past. `null` removes the end.
+</ParamField>
+
+Unknown fields answer `422`.
+
+## Response {#response}
+
+Status `200` with the guest's switches after the change: `canComment`, `canEditTasks`, `canReadDocs` and `expiresOn`.
+
+<RequestExample>
+
+```bash cURL
+curl -X PATCH "https://your-collabase.ch/api/v1/guests/clx0proj01/clx0guest01" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{ "grants": { "canEditTasks": true } }'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": { "canComment": true, "canEditTasks": true, "canReadDocs": true, "expiresOn": "2026-12-31" }
+}
+```
+
+</ResponseExample>

@@ -1,0 +1,78 @@
+---
+title: "List quick filters"
+description: "The quick filter tabs of a project, in tab order."
+api: "GET /api/v1/projects/{projectId}/quick-filters"
+---
+
+<Info>
+    Scope `projects:read`. The person who issued the key needs the right to view tasks in the space; guests may read. A project the person cannot open answers `404`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="projectId" type="string" required>
+    The project.
+</ParamField>
+
+## Response {#response}
+
+A quick filter is a saved query that shows as a tab above the lists of a project. At most ten fit on one project. Each entry is checked as the person would run it.
+
+<ResponseField name="data.items" type="object[]" required>
+    The quick filters in tab order.
+</ResponseField>
+
+<ResponseField name="data.items[].id" type="string" required>
+    The quick filter.
+</ResponseField>
+
+<ResponseField name="data.items[].name" type="string" required>
+    The tab label.
+</ResponseField>
+
+<ResponseField name="data.items[].order" type="number" required>
+    The tab position.
+</ResponseField>
+
+<ResponseField name="data.items[].cqlText" type="string | null" required>
+    The query as saved.
+</ResponseField>
+
+<ResponseField name="data.items[].query" type="string | null" required>
+    The query the tab applies for this person, or `null` when it is unavailable to them.
+</ResponseField>
+
+<ResponseField name="data.items[].unavailable" type="string | null" required>
+    `no_access` or `invalid` when `query` is `null`, otherwise `null`.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/projects/clx0proj01/quick-filters" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "items": [
+            {
+                "id": "clx0qf0001",
+                "name": "Mine",
+                "order": 0,
+                "cqlText": "assignee = currentUser()",
+                "searchFilterId": null,
+                "query": "assignee = currentUser()",
+                "unavailable": null
+            }
+        ]
+    }
+}
+```
+
+</ResponseExample>

@@ -1,0 +1,43 @@
+---
+title: "Download a CRM export"
+description: "Read the file of your own CRM export for 24 hours."
+api: "GET /api/v1/crm/exports/{id}/download"
+---
+
+<Info>
+  Scope `crm:read`. Only the person who asked for the export reads it; anyone else gets `404`. The data export of a person is only available to the privacy officer. Not available to apps: an app token answers `403` with the code `NOT_AVAILABLE_TO_APPS`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="id" type="string" required>
+  The export.
+</ParamField>
+
+
+
+## Response {#response}
+
+Status `200` with the file, not wrapped in the response envelope. An export that is not done yet answers `404`. After 24 hours the answer is `410` with the code `CRM_EXPORT_EXPIRED`; start a new export.
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/crm/exports/cm3exp0001/download" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 410
+{
+  "error": {
+    "code": "CRM_EXPORT_EXPIRED",
+    "message": "This export has expired"
+  }
+}
+```
+
+</ResponseExample>

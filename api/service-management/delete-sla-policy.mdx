@@ -1,0 +1,44 @@
+---
+title: "Delete an SLA policy"
+description: "Remove an SLA policy from the list and the evaluation."
+api: "DELETE /api/v1/projects/{projectId}/service/sla-policies/{policyId}"
+---
+
+<Info>
+  Scope `service:admin`, which an app never holds: an app is refused with `403` whatever it was granted, because a policy change recalculates the clocks of every ticket of the project. Without the Service Management app, for an unknown project, for a project that is no service project and for one the person cannot reach, the call answers `404`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="projectId" type="string" required>
+  The `id` of the service project.
+</ParamField>
+
+<ParamField path="policyId" type="string" required>
+  The `id` of the policy.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with `{ "data": { "success": true } }`. A deleted policy leaves the list and the evaluation; clocks and history stay.
+
+<RequestExample>
+
+```bash cURL
+curl -X DELETE "https://your-collabase.ch/api/v1/projects/clx0proj01/service/sla-policies/clx0sla001" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "success": true
+    }
+}
+```
+
+</ResponseExample>

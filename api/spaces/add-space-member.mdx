@@ -1,0 +1,59 @@
+---
+title: "Add a space member"
+description: "Add a person to a space with a role."
+api: "POST /api/v1/spaces/{spaceId}/members"
+---
+
+<Info>
+    Scope `spaces:admin`, which an app never receives, so the call is for personal keys. The key acts as the person who issued it. A space the person cannot view answers `404`. A body with an unknown field answers `422`. People are named by `id` only; no call looks a person up by mail address. It needs the right to manage members in the space. The change is written to the audit log.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="spaceId" type="string" required>
+    The `id` of the space, as returned by [List spaces](/api/spaces/list-spaces).
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="userId" type="string" required>
+    The `id` of the person.
+</ParamField>
+
+<ParamField body="role" type="string" default="User">
+    The role, 1 to 100 characters.
+</ParamField>
+
+## Response {#response}
+
+Status `201`. A person who is already a member answers `409`.
+
+<ResponseField name="data.userId" type="string" required>
+    The `id` of the person.
+</ResponseField>
+
+<ResponseField name="data.role" type="string" required>
+    The role of the person.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/spaces/clx0space01/members" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"userId": "cm3user0002", "role": "User"}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 201
+{
+    "userId": "cm3user0002",
+    "role": "User"
+}
+```
+
+</ResponseExample>

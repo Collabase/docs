@@ -1,0 +1,76 @@
+---
+title: "Get an export"
+description: "Read the status of your own CRM export."
+api: "GET /api/v1/crm/exports/{id}"
+---
+
+<Info>
+  Scope `crm:read`. Only the person who asked for the export reads it; anyone else gets `404`. Not available to apps: an app token answers `403` with the code `NOT_AVAILABLE_TO_APPS`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="id" type="string" required>
+  The export.
+</ParamField>
+
+
+
+## Response {#response}
+
+Status `200` with the export.
+
+<ResponseField name="data.id" type="string" required>
+  The export.
+</ResponseField>
+
+<ResponseField name="data.kind" type="string" required>
+  `records` or `privacy`.
+</ResponseField>
+
+<ResponseField name="data.status" type="string" required>
+  `PENDING`, `RUNNING`, `DONE`, `FAILED` or `CANCELLED`.
+</ResponseField>
+
+<ResponseField name="data.rowCount" type="integer | null" required>
+  The rows written; `null` until the export is done.
+</ResponseField>
+
+<ResponseField name="data.errorCode" type="string | null" required>
+  Why a failed export failed.
+</ResponseField>
+
+<ResponseField name="data.createdAt" type="string" required>
+  ISO 8601 in UTC.
+</ResponseField>
+
+<ResponseField name="data.expiresAt" type="string" required>
+  When the file is removed. Until then it can be downloaded.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/crm/exports/cm3exp0001" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "data": {
+    "id": "cm3exp0001",
+    "kind": "records",
+    "status": "DONE",
+    "rowCount": 214,
+    "errorCode": null,
+    "createdAt": "2026-12-09T08:00:00.000Z",
+    "expiresAt": "2026-12-10T08:00:00.000Z"
+  }
+}
+```
+
+</ResponseExample>

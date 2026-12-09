@@ -1,0 +1,112 @@
+---
+title: "Get the cost roll-up over all projects"
+description: "Add up the costs of every project whose costs the person may see."
+api: "GET /api/v1/costs"
+---
+
+<Info>
+    Scope `finance:read`. The key acts as the person who issued it: only projects where that person holds the finance view right of the space are added up. While the costs module is off the call answers `404`. Amounts are never written to the server log.
+</Info>
+
+## Query parameters {#query}
+
+<ParamField query="from" type="string">
+    Start of the range. Give `from` and `to` together or neither, otherwise the answer is `422`.
+</ParamField>
+
+<ParamField query="to" type="string">
+    End of the range.
+</ParamField>
+
+<ParamField query="spaceId" type="string">
+    Only this space.
+</ParamField>
+
+<ParamField query="projectId" type="string">
+    Only this project.
+</ParamField>
+
+<ParamField query="portfolioId" type="string">
+    Only this portfolio.
+</ParamField>
+
+<ParamField query="costTypeId" type="string">
+    Only this cost type.
+</ParamField>
+
+## Response {#response}
+
+Totals are kept per currency, never added across currencies.
+
+<ResponseField name="data.projects" type="object[]" required>
+    One row per project.
+</ResponseField>
+
+<ResponseField name="data.bySpace" type="object[]" required>
+    The same figures grouped by space.
+</ResponseField>
+
+<ResponseField name="data.byPortfolio" type="object[]" required>
+    The same figures grouped by portfolio.
+</ResponseField>
+
+<ResponseField name="data.byCostType" type="object[]" required>
+    The spend grouped by cost type.
+</ResponseField>
+
+<ResponseField name="data.totals" type="object[]" required>
+    Per currency: `budget`, `actual` and `forecast`.
+</ResponseField>
+
+<ResponseField name="data.monthlySpend" type="object[]" required>
+    The spend per calendar month and currency, oldest first, for a burn chart.
+</ResponseField>
+
+<ResponseField name="data.options" type="object" required>
+    The values a filter UI can offer for the projects the person may see.
+</ResponseField>
+
+<ResponseField name="data.truncated" type="boolean" required>
+    `true` when the number of projects scanned hit its cap, so the figures cover only part of them.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/costs?spaceId=clx0space01" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "projects": [],
+        "bySpace": [],
+        "byPortfolio": [],
+        "byCostType": [],
+        "totals": [
+            {
+                "currency": "CHF",
+                "budget": 50000,
+                "actual": 12000,
+                "forecast": 48000
+            }
+        ],
+        "monthlySpend": [
+            {
+                "month": "2026-12",
+                "currency": "CHF",
+                "amount": 4000
+            }
+        ],
+        "options": {},
+        "truncated": false
+    }
+}
+```
+
+</ResponseExample>

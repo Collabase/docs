@@ -1,0 +1,51 @@
+---
+title: "Replace the pinned apps"
+description: "Replace the whole list of pinned apps of the signed-in person."
+api: "PUT /api/v1/me/pinned-apps"
+---
+
+<Info>
+  Scope `me:write`. Send the `ETag` of your last [List the apps of the signed-in person](/api/native-apps/list-my-apps) read as `If-Match`: when the apps or pins changed since, the call answers `409` with `STALE_PINNED_APPS` and changes nothing, so reload the list.
+</Info>
+
+## Body parameters {#body}
+
+Anything else answers `422` with `VALIDATION_ERROR`.
+
+<ParamField body="pinned" type="string[]" required>
+  The ids of the apps to pin, in order: at most 20, no duplicates, and only `drawer` or `store` apps from the list of the person's apps.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with the new list. The answer carries the new `ETag`.
+
+<ResponseField name="data.pinned" type="string[]" required>
+  The pinned app ids after the change.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X PUT "https://your-collabase.ch/api/v1/me/pinned-apps" \
+  -H "Authorization: Bearer <access token>" \
+  -H "If-Match: <ETag>" \
+  -H "Content-Type: application/json" \
+  -d '{"pinned": ["meetings"]}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "pinned": [
+            "meetings"
+        ]
+    }
+}
+```
+
+</ResponseExample>

@@ -1,0 +1,68 @@
+---
+title: "List guests of a project"
+description: "The guests of one project, newest first, or one guest found by e-mail address."
+api: "GET /api/v1/guests"
+---
+
+<Info>
+  Scope `guests:read`. The person who issued the key must manage the project: a project manager, a space administrator or a system administrator. A project they cannot open answers `404`, one they cannot manage `403`. The area `guests` is never open to apps. The same list under the project is [List the guests of a project](/api/projects/list-guests).
+</Info>
+
+## Query parameters {#query}
+
+<ParamField query="projectId" type="string" required>
+  The `id` of the project.
+</ParamField>
+
+<ParamField query="email" type="string">
+  Finds a single guest by e-mail address (at most 320 characters), so an integration can then change or remove exactly that one.
+</ParamField>
+
+<ParamField query="limit" type="integer">
+  Entries per page. Defaults to 20 and is cut down to 100.
+</ParamField>
+
+<ParamField query="cursor" type="string">
+  The `nextCursor` of the previous page. A cursor the API did not return answers `422`.
+</ParamField>
+
+## Response {#response}
+
+<ResponseField name="data.items" type="object[]" required>
+  The guests, newest first: `userId`, `projectId`, `email`, `name`, `grants` (`canComment`, `canEditTasks`, `canReadDocs`) and `expiresOn`, the last day of access as `YYYY-MM-DD` or `null` for no end.
+</ResponseField>
+
+<ResponseField name="data.nextCursor" type="string | null" required>
+  Pass it as `cursor` for the next page. `null` on the last page.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/guests?projectId=clx0proj01" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "items": [
+            {
+                "userId": "clx0guest01",
+                "projectId": "clx0proj01",
+                "email": "guest@example.org",
+                "name": "Gast Example",
+                "grants": { "canComment": true, "canEditTasks": false, "canReadDocs": true },
+                "expiresOn": "2026-12-31"
+            }
+        ],
+        "nextCursor": null
+    }
+}
+```
+
+</ResponseExample>

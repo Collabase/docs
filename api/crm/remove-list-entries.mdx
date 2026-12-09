@@ -1,0 +1,54 @@
+---
+title: "Remove entries from a list"
+description: "Remove entries from a CRM list; the records stay."
+api: "DELETE /api/v1/crm/lists/{id}/entries"
+---
+
+<Info>
+  Scope `crm:write`. The owner of the list, and people it is shared with for editing, remove entries. The token owner follows the CRM roles. A list another person keeps private answers `404`. A body with an unknown property answers `422`. The ids go in the request body, not in the address.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="id" type="string" required>
+  The list.
+</ParamField>
+
+
+
+## Body parameters {#body}
+
+<ParamField body="entryIds" type="string[]" required>
+  The entries, from 1 to 500.
+</ParamField>
+
+## Response {#response}
+
+Status `200`.
+
+<ResponseField name="data.removed" type="integer" required>
+  The entries removed. The records themselves stay.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X DELETE "https://your-collabase.ch/api/v1/crm/lists/cm3list001/entries" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"entryIds":["cm3entry01"]}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "data": {
+    "removed": 1
+  }
+}
+```
+
+</ResponseExample>

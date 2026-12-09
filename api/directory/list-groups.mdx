@@ -1,0 +1,63 @@
+---
+title: "List groups"
+description: "The groups of the instance with their member count, newest first, for system administrators."
+api: "GET /api/v1/groups"
+---
+
+<Info>
+  Scope `groups:read`. The call answers `403` to anyone who is not a system administrator, whatever the scope says, and the check runs on every call. The area `groups` is never open to apps.
+</Info>
+
+## Query parameters {#query}
+
+<ParamField query="q" type="string">
+  Narrows the list by a search text of at most 200 characters.
+</ParamField>
+
+<ParamField query="limit" type="integer">
+  Entries per page. Defaults to 20 and is cut down to 100.
+</ParamField>
+
+<ParamField query="cursor" type="string">
+  The `nextCursor` of the previous page. A cursor the API did not return answers `422`.
+</ParamField>
+
+## Response {#response}
+
+<ResponseField name="data.items" type="object[]" required>
+  The groups, newest first: `id`, `name`, `description`, `memberCount` and `createdAt` (ISO 8601). The member list is not part of the answer.
+</ResponseField>
+
+<ResponseField name="data.nextCursor" type="string | null" required>
+  Pass it as `cursor` for the next page. `null` on the last page.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/groups?limit=20" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "items": [
+            {
+                "id": "clx0group01",
+                "name": "Engineering",
+                "description": null,
+                "memberCount": 14,
+                "createdAt": "2026-11-05T09:00:00.000Z"
+            }
+        ],
+        "nextCursor": null
+    }
+}
+```
+
+</ResponseExample>

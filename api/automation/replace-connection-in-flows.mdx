@@ -1,0 +1,71 @@
+---
+title: "Replace a connection in flow drafts"
+description: "Preview or apply pointing flow drafts from one connection to another of the same plug."
+api: "POST /api/v1/automation/connections/{connectionId}/replace-in-flows"
+---
+
+<Info>
+    Scope `automation:write`. The key acts as the person who issued it, with their role in the workspace, and never does more than that person may. A workspace, flow or run the person cannot see answers `404 NOT_FOUND`. A body the route does not know answers `422`. Workspace administrators only. It is a mass path, so it is never available to an app: an app token answers `403 NOT_AVAILABLE_TO_APPS`. No answer carries a stored value and no call sets one.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="connectionId" type="string" required>
+    The ID of the connection the drafts use now.
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="mode" type="string" required>
+    `preview` lists the drafts that would change and changes nothing; `apply` changes them.
+</ParamField>
+
+<ParamField body="toConnectionId" type="string" required>
+    The connection to point the drafts to. It must be of the same plug.
+</ParamField>
+
+## Response {#response}
+
+Status `200`. The answer depends on `mode`.
+
+<ResponseField name="data.flows" type="object[]" required>
+    Only for `preview`: `flowId`, `flowName`, `workspaceName` and `references` (how many references would change) of each draft.
+</ResponseField>
+
+<ResponseField name="data.replaced" type="integer" required>
+    Only for `apply`: how many drafts were changed.
+</ResponseField>
+
+<ResponseField name="data.skipped" type="object[]" required>
+    Only for `apply`: `flowId` and `reason` (`LOCKED` or `CHANGED`) of each draft that was left alone.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/automation/connections/clx0conn01/replace-in-flows" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{ "mode": "preview", "toConnectionId": "clx0conn02" }'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "flows": [
+            {
+                "flowId": "clx0flow01",
+                "flowName": "Invoice approval",
+                "workspaceName": "Finance",
+                "references": 2
+            }
+        ]
+    }
+}
+```
+
+</ResponseExample>

@@ -1,0 +1,91 @@
+---
+title: "Add an initiative"
+description: "Add an initiative at the end of its lane."
+api: "POST /api/v1/roadmaps/{roadmapId}/initiatives"
+---
+
+<Info>
+    Scope `roadmaps:write`. The person needs the edit level on the roadmap: a roadmap they cannot open answers `404 NOT_FOUND`, one they may only view answers `403` on every change, and an id that belongs to another roadmap never opens anything. A body with a field the route does not know, or a value that does not fit, answers `422`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="roadmapId" type="string" required>
+    The ID of the roadmap.
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="name" type="string" required>
+    1 to 200 characters.
+</ParamField>
+
+<ParamField body="startDate" type="string" required>
+    A calendar day as `YYYY-MM-DD`.
+</ParamField>
+
+<ParamField body="endDate" type="string" required>
+    A calendar day as `YYYY-MM-DD`. It must not be before `startDate`.
+</ParamField>
+
+<ParamField body="laneId" type="string">
+    The lane. Without it the initiative goes to the first lane.
+</ParamField>
+
+<ParamField body="statusId" type="string">
+    The status. Without it the initiative takes the first status of the category `OPEN`.
+</ParamField>
+
+<ParamField body="ownerId" type="string">
+    The person who owns the initiative. The person must be eligible for the roadmap.
+</ParamField>
+
+<ParamField body="color" type="string">
+    A colour name, up to 32 characters.
+</ParamField>
+
+<ParamField body="description" type="string">
+    Up to 5000 characters.
+</ParamField>
+
+## Response {#response}
+
+Status `201` with the initiative. A roadmap in the deleted section takes no initiative. The owner is notified as in the app.
+
+<ResponseField name="data" type="object" required>
+    The initiative: `id`, `roadmapId`, `laneId`, `statusId`, `ownerId`, `name`, `description`, `startDate`, `endDate`, `color`, `order` and `updatedAt`.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/roadmaps/clx0road01/initiatives" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{ "name": "Launch", "startDate": "2027-01-11", "endDate": "2027-03-31" }'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 201
+{
+    "data": {
+        "id": "clx0init01",
+        "roadmapId": "clx0road01",
+        "laneId": "clx0lane01",
+        "statusId": "clx0stat01",
+        "ownerId": null,
+        "name": "Launch",
+        "description": null,
+        "startDate": "2027-01-11",
+        "endDate": "2027-03-31",
+        "color": null,
+        "order": 1,
+        "updatedAt": "2026-12-01T09:00:00.000Z"
+    }
+}
+```
+
+</ResponseExample>

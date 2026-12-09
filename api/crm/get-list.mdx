@@ -1,0 +1,86 @@
+---
+title: "Get a list"
+description: "Read one CRM list with its columns and sharing."
+api: "GET /api/v1/crm/lists/{id}"
+---
+
+<Info>
+  Scope `crm:read`. What the token owner may not read answers `404`, whatever the reason: another person's private list looks like a list that does not exist.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="id" type="string" required>
+  The list.
+</ParamField>
+
+
+
+## Response {#response}
+
+Status `200` with the list.
+
+<ResponseField name="data" type="object" required>
+  `id`, `name`, `typeKey`, `kind` (`STATIC` or `DYNAMIC`), `cql`, `visibility` (`PRIVATE` or `SHARED`), `groupId`, `ownerId`, `isOwner`, `canEdit` and `entryCount` (`null` for a dynamic list).
+</ResponseField>
+
+<ResponseField name="data.columns" type="object[]" required>
+  The columns in order: `id`, `name`, `type` (`TEXT`, `NUMBER`, `DATE`, `SELECT` or `CHECKBOX`), `options` and `order`.
+</ResponseField>
+
+<ResponseField name="data.shares" type="object[]" required>
+  Who the list is shared with: `id`, `userId`, `groupId`, `canEdit` and `name`. Only the owner sees the shares; for anyone else the array is empty.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/crm/lists/cm3list001" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "data": {
+    "id": "cm3list001",
+    "name": "Customers with AG",
+    "typeKey": "company",
+    "kind": "DYNAMIC",
+    "cql": "title ~ \"AG\"",
+    "visibility": "PRIVATE",
+    "groupId": null,
+    "ownerId": "cm1user001",
+    "isOwner": true,
+    "canEdit": true,
+    "entryCount": null,
+    "columns": [
+      {
+        "id": "cm3col001",
+        "name": "Status",
+        "type": "SELECT",
+        "options": [
+          "Open",
+          "Won"
+        ],
+        "order": 0
+      }
+    ],
+    "shares": []
+  }
+}
+```
+
+```json 404
+{
+  "error": {
+    "code": "NOT_FOUND",
+    "message": "List not found"
+  }
+}
+```
+
+</ResponseExample>

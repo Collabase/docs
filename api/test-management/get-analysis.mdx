@@ -1,0 +1,28 @@
+---
+title: "Get a requirements analysis"
+description: "The analysis with its modules, requirements, designed cases and findings."
+api: "GET /api/v1/test-management/analyses/{number}"
+---
+
+<Info>
+  Scope `tests:read`. The call acts as the person who issued the token and needs the same right as the app. Reading needs the right to see test results. A person who may not read the analysis gets `404`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="number" type="integer" required>
+  The number of the analysis, a positive integer. Anything else answers `404`.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with the analysis: its modules, requirements, designed cases and review findings.
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/test-management/analyses/12" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>

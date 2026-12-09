@@ -1,0 +1,58 @@
+---
+title: "List places for a meeting"
+description: "Find the spaces or projects a meeting, work item or note can be placed in."
+api: "GET /api/v1/meetings/targets"
+---
+
+<Info>
+  Scope `meetings:read`. The answer holds only what the token owner may see. Query parameters that are not listed answer `422`.
+</Info>
+
+
+## Query parameters {#query}
+
+<ParamField query="purpose" type="string" default="meeting">
+  `meeting`, `task` or `note`. The purpose decides which right the person needs in the place.
+</ParamField>
+
+<ParamField query="spaceId" type="string">
+  Return the projects of this space instead of the spaces.
+</ParamField>
+
+<ParamField query="search" type="string">
+  Filter by name, up to 100 characters.
+</ParamField>
+
+
+## Response {#response}
+
+Status `200` with at most 500 places.
+
+<ResponseField name="data" type="object[]" required>
+  One entry per space, or per project with `spaceId`: `id`, `name` and `icon`.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/meetings/targets?purpose=task" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "data": [
+    {
+      "id": "clx0space01",
+      "name": "Engineering",
+      "icon": "🛠️"
+    }
+  ]
+}
+```
+
+</ResponseExample>

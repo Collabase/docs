@@ -1,0 +1,95 @@
+---
+title: "Turn an initiative into a project"
+description: "Create a project from an initiative and link it."
+api: "POST /api/v1/roadmaps/{roadmapId}/initiatives/{initiativeId}/convert"
+---
+
+<Info>
+    Scope `roadmaps:write`. The person needs the edit level on the roadmap: a roadmap they cannot open answers `404 NOT_FOUND`, one they may only view answers `403` on every change, and an id that belongs to another roadmap never opens anything. A body with a field the route does not know, or a value that does not fit, answers `422`. The key also needs `projects:write`, and the person must be allowed to create projects in the chosen space.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="roadmapId" type="string" required>
+    The ID of the roadmap.
+</ParamField>
+
+<ParamField path="initiativeId" type="string" required>
+    The ID of the initiative. It must belong to the roadmap.
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="spaceId" type="string" required>
+    The space of the new project. List the choices with [List the spaces for a new project](/api/roadmaps/list-convert-targets).
+</ParamField>
+
+<ParamField body="name" type="string" required>
+    The project name, 1 to 120 characters.
+</ParamField>
+
+<ParamField body="key" type="string" required>
+    The project key: 1 to 8 capital letters and digits.
+</ParamField>
+
+<ParamField body="slug" type="string" required>
+    The project slug: lower-case letters and digits, words joined by single hyphens, up to 60 characters.
+</ParamField>
+
+<ParamField body="templateId" type="string">
+    A project template to start from.
+</ParamField>
+
+## Response {#response}
+
+Status `201`. The project takes the period of the initiative and its owner as lead, and the initiative links to it. Pages the initiative links to are carried over to the project as web links only when the key also holds `docs:read`; without it they are left out and `pageLinksSkipped` says so. Converting is not idempotent.
+
+<ResponseField name="data.projectId" type="string" required>
+    The ID of the new project.
+</ResponseField>
+
+<ResponseField name="data.projectHref" type="string" required>
+    The address of the project in the app.
+</ResponseField>
+
+<ResponseField name="data.linkAdded" type="boolean" required>
+    `false` when the project was created but the link to the initiative failed; link it with [Link an object to an initiative](/api/roadmaps/add-initiative-link).
+</ResponseField>
+
+<ResponseField name="data.leadAssigned" type="boolean" required>
+    Whether the owner of the initiative became the project lead.
+</ResponseField>
+
+<ResponseField name="data.pageLinksSkipped" type="object" required>
+    Only when pages were left out: `scope` (the missing scope) and `count`.
+</ResponseField>
+
+| Status | Code | When |
+|---|---|---|
+| `409` | `ALREADY_CONVERTED` | The initiative already links a project. |
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/roadmaps/clx0road01/initiatives/clx0init01/convert" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{ "spaceId": "clx0space01", "name": "Launch", "key": "LAUNCH", "slug": "launch" }'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 201
+{
+    "data": {
+        "projectHref": "/projects/launch",
+        "projectId": "clx0proj02",
+        "linkAdded": true,
+        "leadAssigned": false
+    }
+}
+```
+
+</ResponseExample>

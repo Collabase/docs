@@ -1,0 +1,48 @@
+---
+title: "Like or unlike a comment"
+description: "Toggle the like of the person on a comment."
+api: "POST /api/v1/tasks/{taskId}/comments/{commentId}/like"
+---
+
+<Info>
+    Scope `comments:write`. The key acts as the person who issued it. A work item the person may not open answers `404`, and so does a comment that does not belong to it.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="taskId" type="string" required>
+    The `id` of the work item.
+</ParamField>
+
+<ParamField path="commentId" type="string" required>
+    The `id` of the comment. A comment that does not belong to the work item answers `404`.
+</ParamField>
+
+## Response {#response}
+
+The call toggles: a comment the person has not liked yet gets the like, a liked one loses it. There is no body.
+
+<ResponseField name="data.liked" type="boolean" required>
+    `true` when the comment is liked after the call, `false` when the like was taken back.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/tasks/clx0task001/comments/clx0comment1/like" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "liked": true
+    }
+}
+```
+
+</ResponseExample>

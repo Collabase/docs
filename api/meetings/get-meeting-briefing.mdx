@@ -1,0 +1,83 @@
+---
+title: "Get the briefing of a meeting"
+description: "Read the AI briefing of a meeting still ahead, written for the token owner."
+api: "POST /api/v1/meetings/{meetingId}/briefing"
+---
+
+<Info>
+  Scope `meetings:write`. The token owner needs the right to edit the meeting, otherwise the answer is `404`. A closed or cancelled meeting answers `409`: a briefing is for a meeting still ahead. Not available to apps: an app token answers `403` with the code `NOT_AVAILABLE_TO_APPS`. The call spends the AI budget of the token owner.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="meetingId" type="string" required>
+  The meeting.
+</ParamField>
+
+
+
+## Body parameters {#body}
+
+<ParamField body="fresh" type="boolean">
+  `true` skips the stored briefing, so the briefing is written anew. The body is optional.
+</ParamField>
+
+## Response {#response}
+
+Status `200`. The briefing is written from what the token owner may see and is returned to them only.
+
+<ResponseField name="data.overview" type="string | null" required>
+  The written overview; `null` when there is none.
+</ResponseField>
+
+<ResponseField name="data.skipped" type="string | null" required>
+  Why there is no AI text; `null` when the AI ran.
+</ResponseField>
+
+<ResponseField name="data.items" type="object[]" required>
+  One entry per agenda item: `id`, `title`, `expectedStart`, `isOwn`, `summary` and `links`.
+</ResponseField>
+
+<ResponseField name="data.openTasks" type="object[]" required>
+  Open tasks from earlier meetings of the series that the token owner is responsible for: `text`, `dueDate` and `link`.
+</ResponseField>
+
+<ResponseField name="data.sources" type="object[]" required>
+  What other apps know about the meeting, in the rights of the token owner: `title` and `lines`.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/meetings/cm2meet0001abcd/briefing" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"fresh":true}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "data": {
+    "overview": null,
+    "skipped": "off",
+    "items": [
+      {
+        "id": "cm3item0001",
+        "title": "Budget 2027",
+        "expectedStart": "2026-12-15T09:05:00.000Z",
+        "isOwn": false,
+        "summary": null,
+        "links": []
+      }
+    ],
+    "openTasks": [],
+    "sources": []
+  }
+}
+```
+
+</ResponseExample>

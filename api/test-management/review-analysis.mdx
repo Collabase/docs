@@ -1,0 +1,48 @@
+---
+title: "Review an analysis with AI"
+description: "Queue an AI review of the whole analysis or of one requirement."
+api: "POST /api/v1/test-management/analyses/{number}/review"
+---
+
+<Info>
+  Scope `tests:write`. The call acts as the person who issued the token and needs the same right as the app.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="number" type="integer" required>
+  The number of the analysis, a positive integer. Anything else answers `404`.
+</ParamField>
+
+## Body parameters {#body}
+
+Bodies are strict: an unknown field answers `422`.
+
+<ParamField body="requirementId" type="string | null" required>
+  Limits the review to one requirement. `null` reviews the whole analysis.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with the `id` of the requirement (absent for the whole analysis) once the job is queued.
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/test-management/analyses/12/review" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"requirementId": null}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {}
+}
+```
+
+</ResponseExample>

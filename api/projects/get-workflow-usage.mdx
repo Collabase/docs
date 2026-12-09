@@ -1,0 +1,55 @@
+---
+title: "Check a workflow change"
+description: "Count the work items that carry a status the new workflow does not have."
+api: "GET /api/v1/projects/{projectId}/workflow-usage"
+---
+
+<Info>
+    Scope `projects:read`. A project the person who issued the key cannot open answers `404`. Nothing is changed.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="projectId" type="string" required>
+    The project.
+</ParamField>
+
+## Query parameters {#query}
+
+<ParamField query="newWorkflowId" type="string" required>
+    The workflow the project would move to. Any other parameter answers `422`.
+</ParamField>
+
+## Response {#response}
+
+<ResponseField name="data.usedStatuses" type="object[]" required>
+    `id`, `name`, `color` and `count` of each status that would be left behind.
+</ResponseField>
+
+<ResponseField name="data.totalTasks" type="number" required>
+    The sum of the counts.
+</ResponseField>
+
+Use the result to build the `statusMap` of [Migrate the project workflow](/api/projects/migrate-project-workflow).
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/projects/clx0proj01/workflow-usage?newWorkflowId=clx0flow02" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "usedStatuses": [{ "id": "clx0stat01", "name": "To do", "color": "gray", "count": 12 }],
+        "totalTasks": 12
+    }
+}
+```
+
+</ResponseExample>

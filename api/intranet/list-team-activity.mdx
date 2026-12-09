@@ -1,0 +1,26 @@
+---
+title: "List team activity"
+description: "The newest ten pages of teammates in the spaces of the person."
+api: "GET /api/v1/activity/team"
+---
+
+<Info>
+  Scope `activity:read`. The call runs as the person who issued the token. Pages the person may not open and the person's own pages are left out.
+</Info>
+
+## Response {#response}
+
+Status `200` with the newest ten pages. A parameter the call does not know answers `422 VALIDATION_ERROR`.
+
+<ResponseField name="data.items" type="object[]" required>
+  The pages of teammates, newest first.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/activity/team" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>

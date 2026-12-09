@@ -1,0 +1,83 @@
+---
+title: "List all roadmaps"
+description: "One page of the roadmaps the person may open, newest change first."
+api: "GET /api/v1/roadmaps"
+---
+
+<Info>
+    Scope `roadmaps:read`. The key acts as the person who issued it and lists only the roadmaps that person may open. A parameter the route does not know answers `422`.
+</Info>
+
+## Query parameters {#query}
+
+<ParamField query="page" type="integer">
+    The page, from `1`. Default `1`.
+</ParamField>
+
+<ParamField query="pageSize" type="integer">
+    Rows per page, from `1` to `100`. Default `20`.
+</ParamField>
+
+<ParamField query="deleted" type="string">
+    `true` lists the deleted roadmaps the person could restore instead.
+</ParamField>
+
+## Response {#response}
+
+Roadmaps come newest change first.
+
+<ResponseField name="data.items" type="object[]" required>
+    One entry per roadmap: `id`, `name`, `description`, `ownerName` (`null` once the owner's account is gone), `initiativeCount`, `level` (`EDIT` or `VIEW`, the level the person holds), `updatedAt` and `deletedAt` (ISO 8601 or `null`).
+</ResponseField>
+
+<ResponseField name="data.page" type="integer" required>
+    The page you asked for.
+</ResponseField>
+
+<ResponseField name="data.pageSize" type="integer" required>
+    Rows per page.
+</ResponseField>
+
+<ResponseField name="data.total" type="integer" required>
+    How many roadmaps match.
+</ResponseField>
+
+<ResponseField name="data.totalPages" type="integer" required>
+    How many pages there are.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/roadmaps?pageSize=2" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "items": [
+            {
+                "id": "clx0road01",
+                "name": "Product 2027",
+                "description": null,
+                "ownerName": "Ada Example",
+                "initiativeCount": 12,
+                "level": "VIEW",
+                "updatedAt": "2026-12-01T09:00:00.000Z",
+                "deletedAt": null
+            }
+        ],
+        "page": 1,
+        "pageSize": 2,
+        "total": 1,
+        "totalPages": 1
+    }
+}
+```
+
+</ResponseExample>

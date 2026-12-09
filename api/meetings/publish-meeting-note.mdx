@@ -1,0 +1,46 @@
+---
+title: "Publish the meeting note"
+description: "Publish the draft note of a meeting; participants get a mail."
+api: "POST /api/v1/meetings/{meetingId}/note/publish"
+---
+
+<Info>
+  Scope `meetings:write`. The rights are those of the app: organizers and co-organizers manage a meeting, participants only what the meeting lets them. A meeting the token owner may not see answers `404`. A body with unknown fields answers `422`. Needs the right to publish the note.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="meetingId" type="string" required>
+  The meeting.
+</ParamField>
+
+
+
+## Response {#response}
+
+Status `200` with the id of the meeting. The page opens to the space, or to every participant of a private meeting, and participants with an account get a mail. Only a draft note can be published (`409`).
+
+<ResponseField name="data.id" type="string" required>
+  The meeting.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/meetings/cm2meet0001abcd/note/publish" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "data": {
+    "id": "cm2meet0001abcd"
+  }
+}
+```
+
+</ResponseExample>

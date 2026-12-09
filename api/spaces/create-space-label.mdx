@@ -1,0 +1,56 @@
+---
+title: "Create a space label"
+description: "Add a label to a space."
+api: "POST /api/v1/spaces/{spaceId}/labels"
+---
+
+<Info>
+    Scope `spaces:admin`, which an app never receives, so the call is for personal keys. The key acts as the person who issued it. A space the person cannot view answers `404`. A body with an unknown field answers `422`. People are named by `id` only; no call looks a person up by mail address. It needs the right to create pages in the space.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="spaceId" type="string" required>
+    The `id` of the space, as returned by [List spaces](/api/spaces/list-spaces).
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="name" type="string" required>
+    The name of the label, 1 to 100 characters.
+</ParamField>
+
+<ParamField body="color" type="string">
+    A colour, at most 50 characters.
+</ParamField>
+
+## Response {#response}
+
+Status `201` with the label.
+
+<ResponseField name="data" type="object" required>
+    The label: `id`, `name` and `color`.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/spaces/clx0space01/labels" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"name": "release", "color": "blue"}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 201
+{
+    "id": "clx0label01",
+    "name": "release",
+    "color": "blue"
+}
+```
+
+</ResponseExample>

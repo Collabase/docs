@@ -1,0 +1,44 @@
+---
+title: "Delete a registry object"
+description: "Delete an object of a schema."
+api: "DELETE /api/v1/registry/schemas/{schemaId}/objects/{objectId}"
+---
+
+<Info>
+    Scope `registry:write`. The key acts as the person who issued it, who needs the contributor role in the schema. A person who may only view the schema gets `403`; a schema the person may not open answers `404`. Unknown fields answer `422`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="schemaId" type="string" required>
+    The `id` of the schema, as returned by [List registry schemas](/api/registry/list-schemas).
+</ParamField>
+
+<ParamField path="objectId" type="string" required>
+    The `id` of the object, as returned by [List registry objects](/api/registry/list-objects).
+</ParamField>
+
+## Response {#response}
+
+Status `200` with `{ "data": { "success": true } }`.
+
+<RequestExample>
+
+```bash cURL
+curl -X DELETE "https://your-collabase.ch/api/v1/registry/schemas/clx0schema1/objects/clx0object2" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "success": true
+    }
+}
+```
+
+</ResponseExample>

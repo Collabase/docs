@@ -1,0 +1,46 @@
+---
+title: "Delete a saved view"
+description: "Delete a saved CRM view of the token owner."
+api: "DELETE /api/v1/crm/saved-views/{id}"
+---
+
+<Info>
+  Scope `crm:write`. Only the creator of a view deletes it. The token owner follows the CRM roles.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="id" type="string" required>
+  The view.
+</ParamField>
+
+
+
+## Response {#response}
+
+Status `200`.
+
+<ResponseField name="data.success" type="boolean" required>
+  `true`.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X DELETE "https://your-collabase.ch/api/v1/crm/saved-views/cm3view001" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "data": {
+    "success": true
+  }
+}
+```
+
+</ResponseExample>

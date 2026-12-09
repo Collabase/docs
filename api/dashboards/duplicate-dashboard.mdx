@@ -1,0 +1,52 @@
+---
+title: "Copy a dashboard"
+description: "Copy a dashboard with its gadgets into a private one."
+api: "POST /api/v1/dashboards/{id}/duplicate"
+---
+
+<Info>
+    Scope `dashboards:write`. The key acts as the person who issued it, on free dashboards only. A dashboard or gadget that person may not read, and the gadgets of a home, answer `404 NOT_FOUND`. Changing a dashboard also needs the right to edit it. Unknown fields answer `422 VALIDATION_ERROR`. The person only needs the right to read the dashboard they copy.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="id" type="string" required>
+    The ID of the dashboard.
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="name" type="string">
+    The name of the copy, 1 to 120 characters. The body is optional.
+</ParamField>
+
+## Response {#response}
+
+Status `201` with `{ "data": { "id" } }`, the ID of the copy. The copy is private to the person. Shares, comments and links are not copied. Copying is not idempotent.
+
+<ResponseField name="data.id" type="string" required>
+    The ID of the new dashboard.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/dashboards/clx0xxxx01/duplicate" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{ "name": "Steering committee (draft)" }'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 201
+{
+    "data": {
+        "id": "clx0dash02"
+    }
+}
+```
+
+</ResponseExample>

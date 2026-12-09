@@ -1,0 +1,58 @@
+---
+title: "List timesheet periods to review"
+description: "List the periods the person has to review, as administrator or as team lead."
+api: "GET /api/v1/timesheet-periods/reviews"
+---
+
+<Info>
+    Scope `time:read`. This route serves the person who reviews: a system administrator, or the lead of a team the employee belongs to. An administrator who signs in with a password and has no second factor yet answers `403` with the code `MFA_REQUIRED`, and anyone else without the right to review answers `403`.
+
+    <Warning>
+        An app token never reaches this route, whatever scope it holds: it answers `403` with the code `NOT_AVAILABLE_TO_APPS`. Use an API key or an OAuth grant of the reviewing person.
+    </Warning>
+</Info>
+
+## Response {#response}
+
+<ResponseField name="data.items" type="object[]" required>
+    The periods the person has to review.
+</ResponseField>
+
+<ResponseField name="data.isReviewer" type="boolean" required>
+    Whether the person reviews timesheets at all.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/timesheet-periods/reviews" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "items": [
+            {
+                "id": "clx0per0001",
+                "userId": "clx0user01",
+                "year": 2026,
+                "month": 12,
+                "status": "SUBMITTED",
+                "submittedAt": null,
+                "reviewedAt": null,
+                "reviewerId": null,
+                "comment": null,
+                "totalMinutes": 1260
+            }
+        ],
+        "isReviewer": true
+    }
+}
+```
+
+</ResponseExample>

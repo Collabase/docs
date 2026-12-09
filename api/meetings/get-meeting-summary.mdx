@@ -1,0 +1,103 @@
+---
+title: "Get the summary of a meeting"
+description: "Read what a meeting produced: attendance, topics not discussed, tasks and the note."
+api: "GET /api/v1/meetings/{meetingId}/summary"
+---
+
+<Info>
+  Scope `meetings:read`. A meeting the token owner may not see answers `404`, exactly like one that does not exist. Anyone who may view the meeting may read its summary.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="meetingId" type="string" required>
+  The meeting.
+</ParamField>
+
+
+
+## Response {#response}
+
+Status `200` with the summary.
+
+<ResponseField name="data.meetingTitle" type="string" required>
+  The title of the meeting.
+</ResponseField>
+
+<ResponseField name="data.attendance" type="object" required>
+  `attended`, `absent` and `notRecorded`, each a list of people: `id`, `name`, `image`, `email` and `attendance`. `notRecorded` holds everyone left on `UNKNOWN`. An external guest without an account has an address and no name.
+</ResponseField>
+
+<ResponseField name="data.notDiscussed" type="object[]" required>
+  The agenda topics that were not discussed: `id` and `title`.
+</ResponseField>
+
+<ResponseField name="data.tasks" type="object[]" required>
+  The recorded tasks: `id`, `text` and `task`. `task` is `null` while no work item was created from it, otherwise `{ visible: true, key, title, href }`, or `{ visible: false }` when the token owner has no access to the project of the work item.
+</ResponseField>
+
+<ResponseField name="data.docsEnabled" type="boolean" required>
+  Whether Docs is enabled, which decides whether a note can exist.
+</ResponseField>
+
+<ResponseField name="data.note" type="object" required>
+  The meeting note: `state`, `href` (the in-app path while the note exists and the token owner may open it) and `recap` (the AI summary the note was written with, or `null`).
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/meetings/cm2meet0001abcd/summary" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "data": {
+    "meetingTitle": "Weekly sync",
+    "attendance": {
+      "attended": [
+        {
+          "id": "cm3part0001",
+          "name": "Anna Muster",
+          "image": null,
+          "email": null,
+          "attendance": "PRESENT"
+        }
+      ],
+      "absent": [],
+      "notRecorded": []
+    },
+    "notDiscussed": [
+      {
+        "id": "cm3item0001",
+        "title": "Budget 2027"
+      }
+    ],
+    "tasks": [
+      {
+        "id": "cm3out00001",
+        "text": "Send the offer",
+        "task": {
+          "visible": true,
+          "key": "WEB-12",
+          "title": "Send the offer",
+          "href": "/projects/website-relaunch/WEB-12"
+        }
+      }
+    ],
+    "docsEnabled": true,
+    "note": {
+      "state": "DRAFT",
+      "href": "/engineering/cm3page0001",
+      "recap": null
+    }
+  }
+}
+```
+
+</ResponseExample>

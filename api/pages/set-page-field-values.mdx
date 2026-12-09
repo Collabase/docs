@@ -1,0 +1,63 @@
+---
+title: "Set page field values"
+description: "Set the values of named custom fields on a page."
+api: "PUT /api/v1/pages/{id}/field-values"
+---
+
+<Info>
+    Reading needs `docs:read`; changes need `docs:write` and the right to edit the page (`403` without it). The key acts as the person who issued it. A page the owner may not open answers `404`. Unknown fields answer `422`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="id" type="string" required>
+    The `id` of the page, as returned by [List pages](/api/pages/list-pages).
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="values" type="object[]" required>
+    1 to 200 entries of `fieldId` and `value`. Each field may appear once. A `value` is any JSON value; `null` clears it.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with the stored values, in the shape of [List page field values](/api/pages/list-page-field-values). A field the space does not use for pages answers `422` and nothing is written.
+
+<ResponseField name="data.items" type="object[]" required>
+    One entry per field: `fieldId`, `name`, `description`, `type`, `options`, `isRequired`, `collectionName` and `value`.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X PUT "https://your-collabase.ch/api/v1/pages/clx0page01/field-values" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"values": [{"fieldId": "clx0field01", "value": "2026-12-31"}]}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "items": [
+            {
+                "fieldId": "clx0field01",
+                "name": "Review date",
+                "description": null,
+                "type": "DATE",
+                "options": null,
+                "isRequired": false,
+                "collectionName": "Governance",
+                "value": "2026-12-31"
+            }
+        ]
+    }
+}
+```
+
+</ResponseExample>

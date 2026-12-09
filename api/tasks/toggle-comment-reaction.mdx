@@ -1,0 +1,56 @@
+---
+title: "React to a comment with an emoji"
+description: "Toggle an emoji reaction of the person on a comment."
+api: "POST /api/v1/tasks/{taskId}/comments/{commentId}/reactions"
+---
+
+<Info>
+    Scope `comments:write`. The key acts as the person who issued it. A work item the person may not open answers `404`, and so does a comment that does not belong to it.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="taskId" type="string" required>
+    The `id` of the work item.
+</ParamField>
+
+<ParamField path="commentId" type="string" required>
+    The `id` of the comment. A comment that does not belong to the work item answers `404`.
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="emoji" type="string" required>
+    The emoji, 1 to 16 characters.
+</ParamField>
+
+## Response {#response}
+
+The call toggles: the first call with an emoji adds the reaction, the second takes it back. Unknown fields in the body answer `422`.
+
+<ResponseField name="data.reacted" type="boolean" required>
+    `true` when the reaction exists after the call, `false` when it was taken back.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/tasks/clx0task001/comments/clx0comment1/reactions" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"emoji": "👍"}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "reacted": true
+    }
+}
+```
+
+</ResponseExample>

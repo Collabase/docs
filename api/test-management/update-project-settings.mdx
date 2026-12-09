@@ -1,0 +1,96 @@
+---
+title: "Change the settings of a test project"
+description: "Change the rules of a test project: approval, four eyes, status rule and coverage level."
+api: "PATCH /api/v1/test-management/projects/{projectId}/settings"
+---
+
+<Info>
+  Scope `tests:write`. Only space administrators may change the rules. An app is refused with `403 NOT_AVAILABLE_TO_APPS`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="projectId" type="string" required>
+  The `id` of the test project, as returned by [List test projects](/api/test-management/list-projects).
+</ParamField>
+
+## Body parameters {#body}
+
+Send at least one field. Bodies are strict: an unknown field answers `422`.
+
+<ParamField body="name" type="string">
+  The name.
+</ParamField>
+
+<ParamField body="description" type="string | null">
+  The description.
+</ParamField>
+
+<ParamField body="icon" type="string">
+  1 to 16 characters.
+</ParamField>
+
+<ParamField body="keyPrefix" type="string">
+  2 to 10 characters, `A-Z` and `0-9`.
+</ParamField>
+
+<ParamField body="requireApproval" type="boolean">
+  Whether a version needs approval.
+</ParamField>
+
+<ParamField body="fourEyes" type="boolean">
+  Whether the last editor may not approve.
+</ParamField>
+
+<ParamField body="statusRule" type="string">
+  `LATEST` or `WORST`.
+</ParamField>
+
+<ParamField body="coverageLevel" type="string">
+  `LINKED`, `EXECUTED` or `PASSED`.
+</ParamField>
+
+<ParamField body="createUnknownTests" type="boolean">
+  Whether unknown tests of an import create cases.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with the settings after the change.
+
+<ResponseField name="data" type="object" required>
+  The project settings: `name`, `description`, `icon`, `keyPrefix`, `prefixLocked`, `status` (`ACTIVE` or `ARCHIVED`), `requireApproval`, `fourEyes`, `statusRule` (`LATEST` or `WORST`), `coverageLevel` (`LINKED`, `EXECUTED` or `PASSED`) and `createUnknownTests`.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X PATCH "https://your-collabase.ch/api/v1/test-management/projects/tp_1/settings" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"requireApproval": true, "fourEyes": true}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "name": "Checkout tests",
+        "description": null,
+        "icon": "flask",
+        "keyPrefix": "CHK",
+        "prefixLocked": false,
+        "status": "ACTIVE",
+        "requireApproval": true,
+        "fourEyes": true,
+        "statusRule": "LATEST",
+        "coverageLevel": "LINKED",
+        "createUnknownTests": false
+    }
+}
+```
+
+</ResponseExample>

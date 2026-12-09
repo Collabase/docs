@@ -1,0 +1,74 @@
+---
+title: "Update a scenario"
+description: "Rename a scenario or discard it."
+api: "PATCH /api/v1/roadmaps/{roadmapId}/scenarios/{scenarioId}"
+---
+
+<Info>
+    Scope `roadmaps:write`. The person needs the edit level on the roadmap: a roadmap they cannot open answers `404 NOT_FOUND`, one they may only view answers `403` on every change, and an id that belongs to another roadmap never opens anything. A body with a field the route does not know, or a value that does not fit, answers `422`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="roadmapId" type="string" required>
+    The ID of the roadmap.
+</ParamField>
+
+<ParamField path="scenarioId" type="string" required>
+    The ID of the scenario. It must belong to the roadmap.
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="name" type="string">
+    1 to 120 characters.
+</ParamField>
+
+<ParamField body="description" type="string | null">
+    Up to 2000 characters; `null` clears it.
+</ParamField>
+
+<ParamField body="status" type="string">
+    Only `DISCARDED`, which closes the scenario without adopting it.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with the scenario. Send at least one field.
+
+<ResponseField name="data" type="object" required>
+    The scenario: `id`, `name`, `description`, `status`, `createdAt`, `closedAt`, `createdBy` and `changeCount`.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X PATCH "https://your-collabase.ch/api/v1/roadmaps/clx0road01/scenarios/clx0scen01" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{ "status": "DISCARDED" }'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "id": "clx0scen01",
+        "name": "Delay launch",
+        "description": null,
+        "status": "DISCARDED",
+        "createdAt": "2026-12-01T09:00:00.000Z",
+        "closedAt": "2026-12-02T09:00:00.000Z",
+        "createdBy": {
+            "id": "clx0user01",
+            "name": "Ada Example"
+        },
+        "changeCount": 0
+    }
+}
+```
+
+</ResponseExample>

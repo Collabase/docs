@@ -1,0 +1,75 @@
+---
+title: "Create a work item from an outcome"
+description: "Create a work item from an outcome of a meeting, or link an existing one."
+api: "POST /api/v1/meetings/{meetingId}/outcomes/{outcomeId}/task"
+---
+
+<Info>
+  Scope `meetings:write`. The rights are those of the app: organizers and co-organizers manage a meeting, participants only what the meeting lets them. A meeting the token owner may not see answers `404`. A body with unknown fields answers `422`. Needs the right to record outcomes.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="meetingId" type="string" required>
+  The meeting.
+</ParamField>
+
+<ParamField path="outcomeId" type="string" required>
+  The outcome.
+</ParamField>
+
+
+
+## Body parameters {#body}
+
+<ParamField body="taskId" type="string">
+  Link this existing work item to the outcome. Send it alone.
+</ParamField>
+
+<ParamField body="projectId" type="string">
+  Create a work item from the outcome in this project. Send it, with the optional fields below, instead of `taskId`.
+</ParamField>
+
+<ParamField body="assigneeId" type="string | null" default="null">
+  The assignee of the new work item.
+</ParamField>
+
+<ParamField body="dueDate" type="string | null" default="null">
+  The due date as `YYYY-MM-DD`.
+</ParamField>
+
+## Response {#response}
+
+Status `201`. Send either `taskId`, or `projectId` with the optional fields; any other combination answers `422`. An outcome that already has a work item answers `409`. A work item or project the token owner may not reach answers `403`, an unknown one `404`. The assignee must be able to open the project, otherwise the answer is an error and nothing is created. The new work item carries a back reference to the meeting.
+
+<ResponseField name="data.id" type="string" required>
+  With `taskId`: the outcome. With `projectId`: the new work item.
+</ResponseField>
+
+<ResponseField name="data.key" type="string | null">
+  Only when a work item was created: its key.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/meetings/cm2meet0001abcd/outcomes/cm3out00001/task" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"projectId":"clx0proj01","assigneeId":"cm1user001","dueDate":"2026-12-20"}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 201
+{
+  "data": {
+    "id": "clx0task002",
+    "key": "WEB-13"
+  }
+}
+```
+
+</ResponseExample>

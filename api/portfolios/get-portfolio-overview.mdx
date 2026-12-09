@@ -1,0 +1,79 @@
+---
+title: "Get the portfolio overview"
+description: "Read one row per project the person may open."
+api: "GET /api/v1/portfolios/overview"
+---
+
+<Info>
+    Scope `portfolios:read`. The key acts as the person who issued it. A guest or a service account sees no portfolio and gets `404`; rows come only from projects the person may open, and money only where they may see costs. While the portfolios module is off every call answers `404`.
+</Info>
+
+## Query parameters {#query}
+
+<ParamField query="portfolioId" type="string">
+    Narrows the overview to a portfolio and everything below it.
+</ParamField>
+
+<ParamField query="attention" type="string">
+    `true` keeps only the projects that need management attention.
+</ParamField>
+
+## Response {#response}
+
+Money is left out where the person may not see costs.
+
+<ResponseField name="data.items" type="object[]" required>
+    One row per project: `projectId`, `name`, `slug`, `spaceSlug`, `portfolioId`, `portfolioName`, `status`, `phase`, `health` (of the latest approved status report, `null` before the first), `reportPeriod`, `managementAttention`, `managementAttentionReason`, `nextMilestone`, `budgetConsumedPercent` (`null` without the right to see costs or without a budget), `risks` and `programHealth`.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/portfolios/overview?attention=true" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "items": [
+            {
+                "projectId": "clx0proj01",
+                "name": "Website relaunch",
+                "slug": "website-relaunch",
+                "spaceSlug": "company",
+                "portfolioId": "clx0port001",
+                "portfolioName": "Digital",
+                "status": "ACTIVE",
+                "phase": "Execution",
+                "health": "AT_RISK",
+                "reportPeriod": {
+                    "year": 2026,
+                    "month": 11
+                },
+                "managementAttention": true,
+                "managementAttentionReason": "Budget decision needed",
+                "nextMilestone": {
+                    "name": "Go-live",
+                    "dueDate": "2027-01-15"
+                },
+                "budgetConsumedPercent": 62,
+                "risks": {
+                    "open": 5,
+                    "critical": 1
+                },
+                "programHealth": {
+                    "effective": "AT_RISK",
+                    "overridden": false
+                }
+            }
+        ]
+    }
+}
+```
+
+</ResponseExample>

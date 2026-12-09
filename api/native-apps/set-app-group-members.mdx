@@ -1,0 +1,57 @@
+---
+title: "Set the members of an app group"
+description: "Make exactly the listed people the members of an app group."
+api: "PUT /api/v1/app-groups/{groupId}/members"
+---
+
+<Info>
+  Scope `appgroups:write` and a token issued to an app: a personal API key is refused with `403`. Your app changes only the groups it created; other groups answer `403`. An administrator can rename, fill and delete app groups in **Admin → Groups**, where they show an **App** label. They cannot be given access to a space, a module or a permission: a group that an app fills never grants rights in Collabase. A person can be a member only after they connected your app. One person who did not connect refuses the whole call with `422` and changes nothing.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="groupId" type="string" required>
+  The `id` of a group your app created.
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="userIds" type="string[]" required>
+  The people who are the members afterwards, at most 500.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with how many were added and removed.
+
+<ResponseField name="data.added" type="integer" required>
+  People who became members.
+</ResponseField>
+
+<ResponseField name="data.removed" type="integer" required>
+  People who stopped being members.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X PUT "https://your-collabase.ch/api/v1/app-groups/g_1/members" \
+  -H "Authorization: Bearer <access token>" \
+  -H "Content-Type: application/json" \
+  -d '{"userIds": ["u_1", "u_2"]}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "added": 2,
+        "removed": 0
+    }
+}
+```
+
+</ResponseExample>

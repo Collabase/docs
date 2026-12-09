@@ -1,0 +1,53 @@
+---
+title: "Save a meeting as a template"
+description: "Save the agenda and invitees of a meeting as a personal template."
+api: "POST /api/v1/meetings/templates"
+---
+
+<Info>
+  Scope `meetings:write`. The token owner needs the right to edit the meeting. A meeting the token owner may not see answers `404`. A body with unknown fields answers `422`.
+</Info>
+
+
+
+
+## Body parameters {#body}
+
+<ParamField body="meetingId" type="string" required>
+  The meeting to take the agenda and invitees from.
+</ParamField>
+
+<ParamField body="name" type="string" required>
+  The name of the template, 1 to 120 characters.
+</ParamField>
+
+## Response {#response}
+
+Status `201` with the id of the template. The organizer is not saved as an invitee, and neither are guests without an account.
+
+<ResponseField name="data.id" type="string" required>
+  The new template.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/meetings/templates" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"meetingId":"cm2meet0001abcd","name":"Weekly sync"}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 201
+{
+  "data": {
+    "id": "cm3tpl00001"
+  }
+}
+```
+
+</ResponseExample>

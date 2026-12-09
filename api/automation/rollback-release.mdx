@@ -1,0 +1,68 @@
+---
+title: "Roll back to a release"
+description: "Put the state of an earlier release back and record that as a release of its own."
+api: "POST /api/v1/automation/workspaces/{workspaceId}/releases/{releaseId}/rollback"
+---
+
+<Info>
+    Scope `automation:admin`, which an app never holds: an app answers `403` whatever it was granted. The key acts as the person who issued it, who needs the admin role in the workspace. A workspace the person cannot see answers `404 NOT_FOUND`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="workspaceId" type="string" required>
+    The ID of the workspace (Space).
+</ParamField>
+
+<ParamField path="releaseId" type="string" required>
+    The ID of the release to put back. It must belong to the workspace.
+</ParamField>
+
+## Response {#response}
+
+Status `200`. A release can be rolled back while its stored state exists.
+
+<ResponseField name="data.releaseId" type="string" required>
+    The new release that records the rollback.
+</ResponseField>
+
+<ResponseField name="data.requested" type="integer" required>
+    How many flows the release asked for.
+</ResponseField>
+
+<ResponseField name="data.changed" type="integer" required>
+    How many flows were added or changed.
+</ResponseField>
+
+<ResponseField name="data.failed" type="integer" required>
+    How many flows could not be put back.
+</ResponseField>
+
+| Status | Code | When |
+|---|---|---|
+| `404` | `NOT_FOUND` | The release does not belong to the workspace. |
+| `410` | `RELEASE_GONE` | The state of this release is gone. |
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/automation/workspaces/clx0work01/releases/clx0rele01/rollback" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "releaseId": "clx0rele02",
+        "changed": 3,
+        "requested": 3,
+        "failed": 0
+    }
+}
+```
+
+</ResponseExample>

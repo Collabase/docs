@@ -1,0 +1,78 @@
+---
+title: "Create a registry object"
+description: "Create an object of one object type."
+api: "POST /api/v1/registry/schemas/{schemaId}/{typeId}/objects"
+---
+
+<Info>
+    Scope `registry:write`. The key acts as the person who issued it, who needs the contributor role in the schema. A person who may only view the schema gets `403`; a schema the person may not open answers `404`. Unknown fields answer `422`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="schemaId" type="string" required>
+    The `id` of the schema, as returned by [List registry schemas](/api/registry/list-schemas).
+</ParamField>
+
+<ParamField path="typeId" type="string" required>
+    The `id` of the object type, as returned by [Get registry schema](/api/registry/get-schema).
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="label" type="string">
+    Label of the object, 1 to 500 characters. Without it the object takes the value of its label field, or "Untitled".
+</ParamField>
+
+<ParamField body="fieldValues" type="object">
+    Values by `customFieldId`, as strings of up to 10,000 characters, at most 200 entries. A field the object type does not carry answers `422`.
+</ParamField>
+
+## Response {#response}
+
+Status `201` with the object: `id`, `objectTypeId`, `objectKey`, `label`, `createdAt`, `updatedAt` and `fieldValues` (`customFieldId`, `name`, `type`, `value`).
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/registry/schemas/clx0schema1/clx0type01/objects" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"label": "Laptop 13", "fieldValues": {"clx0field01": "SN-5678"}}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 201
+{
+    "data": {
+        "id": "clx0object2",
+        "objectTypeId": "clx0type01",
+        "objectKey": "LAP-13",
+        "label": "Laptop 13",
+        "createdAt": "2026-12-08T08:00:00.000Z",
+        "updatedAt": "2026-12-08T08:00:00.000Z",
+        "fieldValues": [
+            {
+                "customFieldId": "clx0field01",
+                "name": "Serial number",
+                "type": "TEXT",
+                "value": "SN-5678"
+            }
+        ]
+    }
+}
+```
+
+```json 403
+{
+    "error": {
+        "code": "FORBIDDEN",
+        "message": "You may not change objects of this schema."
+    }
+}
+```
+
+</ResponseExample>

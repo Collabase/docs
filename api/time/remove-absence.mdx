@@ -1,0 +1,42 @@
+---
+title: "Remove an absence"
+description: "Remove an absence and give the capacity of its days back."
+api: "DELETE /api/v1/absences/{id}"
+---
+
+<Info>
+    Scope `time:write`. An absence takes effect when it is entered: a day inside it carries no capacity, and removing it gives the capacity back. There is no approval. Everyone keeps their own absences, those of someone else need the planner right. Without the planner right, an absence of another person answers `403`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="id" type="string" required>
+    The `id` of the absence, as returned by [List absences](/api/time/list-absences). An unknown absence answers `404`.
+</ParamField>
+
+## Response {#response}
+
+<ResponseField name="data.id" type="string" required>
+    The id of the removed absence.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X DELETE "https://your-collabase.ch/api/v1/absences/clx0abs0001" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "id": "clx0abs0001"
+    }
+}
+```
+
+</ResponseExample>

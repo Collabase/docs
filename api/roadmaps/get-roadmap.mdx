@@ -1,0 +1,89 @@
+---
+title: "Get a roadmap"
+description: "A roadmap with its lanes, initiatives, relations, phases, milestones and links, or the plan of one scenario."
+api: "GET /api/v1/roadmaps/{roadmapId}"
+---
+
+<Info>
+    Scope `roadmaps:read`. The key acts as the person who issued it: a roadmap they cannot open answers `404 NOT_FOUND`, whatever the id, and an id that belongs to another roadmap never opens anything. A parameter the route does not know answers `422`.
+</Info>
+
+The progress and budget figures of the linked objects are not part of this read.
+
+## Path parameters {#path}
+
+<ParamField path="roadmapId" type="string" required>
+    The ID of the roadmap.
+</ParamField>
+
+## Query parameters {#query}
+
+<ParamField query="scenarioId" type="string">
+    Shows the initiatives with the overrides of this scenario, and `changedIds` and `ghosts` for what it changes. A scenario of another roadmap answers `404`.
+</ParamField>
+
+## Response {#response}
+
+The roadmap is returned whole, at most 500 initiatives.
+
+<ResponseField name="data.roadmap" type="object" required>
+    `id`, `name`, `description`, `ownerId`, `deletedAt` and `updatedAt`.
+</ResponseField>
+
+<ResponseField name="data.level" type="string" required>
+    `EDIT` or `VIEW`, the level of the person.
+</ResponseField>
+
+<ResponseField name="data.lanes, data.statuses, data.types, data.initiatives, data.relations, data.phases, data.milestones" type="object[]" required>
+    The parts of the roadmap. `types` are the relation types.
+</ResponseField>
+
+<ResponseField name="data.links" type="object[]" required>
+    The links of the initiatives. A link names its target only when the person may open it; otherwise it carries `status: "hidden"` or `"deleted"` and nothing else. A link the person may open but whose kind the key cannot read (`projects:read`, `tasks:read`, `portfolios:read` or `docs:read`) carries `status: "restricted"`, its `targetKind` and its `targetId`, and no title or place.
+</ResponseField>
+
+<ResponseField name="data.truncated" type="boolean" required>
+    `true` when initiatives, links or relations beyond the caps are left out (500 initiatives).
+</ResponseField>
+
+<ResponseField name="data.changedIds, data.ghosts" type="object" required>
+    Only with `scenarioId`: the initiatives the scenario changes and their places in the live plan.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/roadmaps/clx0road01" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "roadmap": {
+            "id": "clx0road01",
+            "name": "Product 2027",
+            "description": null,
+            "ownerId": "clx0user01",
+            "deletedAt": null,
+            "updatedAt": "2026-12-01T09:00:00.000Z"
+        },
+        "level": "EDIT",
+        "lanes": [],
+        "statuses": [],
+        "types": [],
+        "initiatives": [],
+        "relations": [],
+        "phases": [],
+        "milestones": [],
+        "links": [],
+        "truncated": false
+    }
+}
+```
+
+</ResponseExample>

@@ -1,0 +1,44 @@
+---
+title: "Delete a page comment"
+description: "Delete a comment under a page together with its replies. Only its author may."
+api: "DELETE /api/v1/pages/{id}/comments/{commentId}"
+---
+
+<Info>
+    Scope `docs:write`. The key acts as the person who issued it. The owner must be able to open the page (`404` otherwise) and needs the comment right in the space (`403` without it). Only the author of the comment may delete it.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="id" type="string" required>
+    The `id` of the page, as returned by [List pages](/api/pages/list-pages).
+</ParamField>
+
+<ParamField path="commentId" type="string" required>
+    The `id` of the comment, as returned by [List page comments](/api/pages/list-comments).
+</ParamField>
+
+## Response {#response}
+
+Status `200` with `{ "data": { "success": true } }`. The replies of the comment are deleted with it.
+
+<RequestExample>
+
+```bash cURL
+curl -X DELETE "https://your-collabase.ch/api/v1/pages/clx0page01/comments/c91f0d2a" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "success": true
+    }
+}
+```
+
+</ResponseExample>

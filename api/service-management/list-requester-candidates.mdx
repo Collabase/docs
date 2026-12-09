@@ -1,0 +1,57 @@
+---
+title: "List possible requesters of a ticket"
+description: "The customers with portal access to the project that may be named as requester."
+api: "GET /api/v1/tasks/{taskId}/requester"
+---
+
+<Info>
+  Scope `service:read`. The call follows the rights of the person who issued the key. Without the Service Management app, for an unknown ticket, for one that is no service ticket and for one the person cannot reach, the call answers `404`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="taskId" type="string" required>
+  The `id` of the service ticket.
+</ParamField>
+
+## Query parameters {#query}
+
+<ParamField query="q" type="string">
+  Narrows the list by name or address, at most 200 characters.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with at most 20 customers. A body or query parameter the call does not know answers `422`.
+
+<ResponseField name="data.items" type="object[]" required>
+  `id`, `name`, `email` and `image`.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/tasks/clx0task01/requester?q=alex" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "items": [
+            {
+                "id": "clx0cust01",
+                "name": "Alex Example",
+                "email": "alex@example.org",
+                "image": null
+            }
+        ]
+    }
+}
+```
+
+</ResponseExample>

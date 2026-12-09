@@ -1,0 +1,96 @@
+---
+title: "Add a gadget"
+description: "Add a gadget from a preset or of its own to a dashboard."
+api: "POST /api/v1/dashboards/{id}/gadgets"
+---
+
+<Info>
+    Scope `dashboards:write`. The key acts as the person who issued it, on free dashboards only. A dashboard or gadget that person may not read, and the gadgets of a home, answer `404 NOT_FOUND`. Changing a dashboard also needs the right to edit it. Unknown fields answer `422 VALIDATION_ERROR`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="id" type="string" required>
+    The ID of the dashboard.
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="presetKey" type="string">
+    A gadget from the catalog. Use this, or `type` with `config`, `title` and `emoji`.
+</ParamField>
+
+<ParamField body="type" type="string">
+    The type of a gadget of your own.
+</ParamField>
+
+<ParamField body="config" type="object">
+    The configuration of a gadget of your own. It is checked as in the app; a configuration that does not fit its type answers `422`.
+</ParamField>
+
+<ParamField body="title" type="string | null">
+    A gadget of your own: 1 to 100 characters, or `null` for the title of the type.
+</ParamField>
+
+<ParamField body="emoji" type="string">
+    A gadget of your own: up to 32 characters.
+</ParamField>
+
+<ParamField body="placement" type="object">
+    Where the gadget goes: `{ "kind": "cell", "section", "column", "index" }` or `{ "kind": "full", "before" }`, all numbers from `0`. Without it the gadget is placed at the end.
+</ParamField>
+
+<ParamField body="baseUpdatedAt" type="string" required>
+    ISO timestamp of the version you read: the `updatedAt` of the dashboard. A newer version answers `409 CONFLICT`.
+</ParamField>
+
+## Response {#response}
+
+Status `201`. A dashboard holds at most 30 gadgets. Adding is not idempotent.
+
+<ResponseField name="data.gadget" type="object" required>
+    The gadget: `id`, `type`, `presetKey`, `title`, `emoji`, `config`, `collapsedByDefault`, `color`, `controllerLink` and `updatedAt`.
+</ResponseField>
+
+<ResponseField name="data.layoutUpdatedAt" type="string" required>
+    The new version of the dashboard layout, ISO 8601. Use it as `baseUpdatedAt` for the next change to the dashboard.
+</ResponseField>
+
+| Status | Code | When |
+|---|---|---|
+| `409` | `CONFLICT` | The dashboard changed since the `updatedAt` you sent. |
+| `422` |  | The configuration does not fit the type, or a field is unknown. |
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/dashboards/clx0xxxx01/gadgets" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{ "presetKey": "open-work-items", "baseUpdatedAt": "2026-12-01T09:00:00.000Z" }'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 201
+{
+    "data": {
+        "gadget": {
+            "id": "clx0gadg01",
+            "type": "counter",
+            "presetKey": null,
+            "title": "Open work items",
+            "emoji": "📋",
+            "config": {},
+            "collapsedByDefault": false,
+            "color": null,
+            "updatedAt": "2026-12-01T09:00:00.000Z"
+        },
+        "layoutUpdatedAt": "2026-12-01T09:05:00.000Z"
+    }
+}
+```
+
+</ResponseExample>

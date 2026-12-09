@@ -1,0 +1,48 @@
+---
+title: "List action items"
+description: "The page checklist entries that are assigned to the owner of the key."
+api: "GET /api/v1/action-items"
+---
+
+<Info>
+    Scope `docs:read`. The key acts as the person who issued it. Entries of a page checklist that name that person are available as action items.
+</Info>
+
+## Response {#response}
+
+At most 500 entries.
+
+<ResponseField name="data.items" type="object[]" required>
+    One entry per action item: `id`, `task`, `status` (`OPEN` or `DONE`), `pageId`, `pageTitle`, `createdAt` and `updatedAt`.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/action-items" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "items": [
+            {
+                "id": "clx0item001",
+                "task": "Send the invitation",
+                "status": "OPEN",
+                "pageId": "clx0page01",
+                "pageTitle": "Release plan",
+                "createdAt": "2026-12-01T08:00:00.000Z",
+                "updatedAt": "2026-12-01T08:00:00.000Z"
+            }
+        ]
+    }
+}
+```
+
+</ResponseExample>

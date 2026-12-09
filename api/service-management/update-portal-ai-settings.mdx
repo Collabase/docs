@@ -1,0 +1,55 @@
+---
+title: "Change the portal AI switches"
+description: "Switch the AI use of customer texts on or off."
+api: "PUT /api/v1/projects/{projectId}/service/portal/ai"
+---
+
+<Info>
+  Scope `service:admin`, which an app never holds: an app is refused with `403` whatever it was granted, because the switches decide what leaves the instance. The call needs the right to change the project settings. Without the Service Management app, for an unknown project, for a project that is no service project and for one the person cannot reach, the call answers `404`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="projectId" type="string" required>
+  The `id` of the service project.
+</ParamField>
+
+## Body parameters {#body}
+
+Only the switches you send change. A body or query parameter the call does not know answers `422`.
+
+<ParamField body="portalAgent" type="boolean">
+  Whether the portal agent may use the AI provider.
+</ParamField>
+
+<ParamField body="triage" type="boolean">
+  Whether new tickets are triaged by AI.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with both switches after the change.
+
+<RequestExample>
+
+```bash cURL
+curl -X PUT "https://your-collabase.ch/api/v1/projects/clx0proj01/service/portal/ai" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"triage": true}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "portalAgent": false,
+        "triage": true
+    }
+}
+```
+
+</ResponseExample>

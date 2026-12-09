@@ -1,0 +1,79 @@
+---
+title: "Get the state of an export"
+description: "The state of an export the person started."
+api: "GET /api/v1/search/exports/{id}"
+---
+
+<Info>
+    Scope `search:read`. A bulk path, so it is never available to an app: an app token answers `403 NOT_AVAILABLE_TO_APPS`. An export of another person answers `404 NOT_FOUND`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="id" type="string" required>
+    The ID of the export.
+</ParamField>
+
+## Response {#response}
+
+Status `200`.
+
+<ResponseField name="data.id" type="string" required>
+    The ID of the export.
+</ResponseField>
+
+<ResponseField name="data.status" type="string" required>
+    `PENDING`, `RUNNING`, `DONE`, `FAILED` or `CANCELLED`.
+</ResponseField>
+
+<ResponseField name="data.rowCount" type="integer | null" required>
+    How many rows the file holds, once known.
+</ResponseField>
+
+<ResponseField name="data.truncated" type="boolean" required>
+    `true` when the result was cut at the maximum.
+</ResponseField>
+
+<ResponseField name="data.errorCode" type="string | null" required>
+    Why a failed export failed.
+</ResponseField>
+
+<ResponseField name="data.createdAt" type="string" required>
+    ISO 8601.
+</ResponseField>
+
+<ResponseField name="data.finishedAt" type="string | null" required>
+    ISO 8601.
+</ResponseField>
+
+<ResponseField name="data.expiresAt" type="string" required>
+    When the file is removed, 24 hours after it was made.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/search/exports/clx0xxxx01" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "id": "clx0expo01",
+        "status": "DONE",
+        "rowCount": 4120,
+        "truncated": false,
+        "errorCode": null,
+        "createdAt": "2026-12-01T09:00:00.000Z",
+        "finishedAt": "2026-12-01T09:00:20.000Z",
+        "expiresAt": "2026-12-02T09:00:00.000Z"
+    }
+}
+```
+
+</ResponseExample>

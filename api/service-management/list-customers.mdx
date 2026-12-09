@@ -1,0 +1,78 @@
+---
+title: "List customers"
+description: "Customers by name, 50 at a time, optionally narrowed by search text or organization."
+api: "GET /api/v1/service-management/customers"
+---
+
+<Info>
+  Scope `service:read`. The call follows the rights of the person who issued the key. Without the Service Management app the call answers `404`, so the app does not reveal itself. Customers are personal data: a person sees and changes only the customers their service projects reach, a system administrator sees all of them.
+</Info>
+
+## Query parameters {#query}
+
+<ParamField query="q" type="string">
+  Searches name and address, at most 200 characters.
+</ParamField>
+
+<ParamField query="organizationId" type="string">
+  Only customers of this organization.
+</ParamField>
+
+<ParamField query="cursor" type="string">
+  The `nextCursor` of the previous page.
+</ParamField>
+
+## Response {#response}
+
+Status `200`. A body or query parameter the call does not know answers `422`.
+
+<ResponseField name="data.items" type="object[]" required>
+  The customers by name: `id`, `name`, `email`, `isDisabled`, `organization` and `role`.
+</ResponseField>
+
+<ResponseField name="data.nextCursor" type="string | null" required>
+  Pass it as `cursor` for the next page. `null` on the last page.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/service-management/customers?q=acme" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "items": [
+            {
+                "id": "clx0cust01",
+                "name": "Alex Example",
+                "email": "alex@example.org",
+                "isDisabled": false,
+                "organization": {
+                    "id": "clx0org001",
+                    "name": "Example AG"
+                },
+                "role": "MEMBER"
+            }
+        ],
+        "nextCursor": null
+    }
+}
+```
+
+```json 403
+{
+    "error": {
+        "code": "FORBIDDEN",
+        "message": "You cannot manage customers."
+    }
+}
+```
+
+</ResponseExample>

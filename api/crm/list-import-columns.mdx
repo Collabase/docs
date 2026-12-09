@@ -1,0 +1,55 @@
+---
+title: "List import targets"
+description: "Read the targets a CSV column of one record type can be mapped to."
+api: "GET /api/v1/crm/imports/columns"
+---
+
+<Info>
+  Scope `crm:read`. The token owner needs the right to create records of the type. Not available to apps: an app token answers `403` with the code `NOT_AVAILABLE_TO_APPS`. Query parameters that are not listed answer `422`.
+</Info>
+
+
+## Query parameters {#query}
+
+<ParamField query="typeKey" type="string" required>
+  The key of the record type, for example `company`.
+</ParamField>
+
+
+## Response {#response}
+
+Status `200` with a list of targets.
+
+<ResponseField name="data" type="object[]" required>
+  One entry per target: `key` (the value for `targetKey` in the mapping), `label` (`null` for the fixed targets such as the title, whose name the app translates) and `required`.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/crm/imports/columns?typeKey=company" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "data": [
+    {
+      "key": "title",
+      "label": null,
+      "required": true
+    },
+    {
+      "key": "annualRevenue",
+      "label": "Annual revenue",
+      "required": false
+    }
+  ]
+}
+```
+
+</ResponseExample>

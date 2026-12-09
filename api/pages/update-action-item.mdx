@@ -1,0 +1,54 @@
+---
+title: "Update an action item"
+description: "Set the status of an action item that is assigned to the owner of the key."
+api: "PATCH /api/v1/action-items/{itemId}"
+---
+
+<Info>
+    Scope `docs:write`. The key acts as the person who issued it. An entry assigned to someone else answers `404`. Unknown fields answer `422`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="itemId" type="string" required>
+    The `id` of the action item, as returned by [List action items](/api/pages/list-action-items).
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="status" type="string" required>
+    `OPEN` or `DONE`. The check mark in the page follows.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with the changed action item in the shape of [List action items](/api/pages/list-action-items).
+
+<RequestExample>
+
+```bash cURL
+curl -X PATCH "https://your-collabase.ch/api/v1/action-items/clx0item001" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"status": "DONE"}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "id": "clx0item001",
+        "task": "Send the invitation",
+        "status": "DONE",
+        "pageId": "clx0page01",
+        "pageTitle": "Release plan",
+        "createdAt": "2026-12-01T08:00:00.000Z",
+        "updatedAt": "2026-12-08T09:00:00.000Z"
+    }
+}
+```
+
+</ResponseExample>

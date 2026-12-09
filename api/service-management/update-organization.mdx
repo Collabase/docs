@@ -1,0 +1,63 @@
+---
+title: "Change a customer organization"
+description: "Rename an organization or replace its domains."
+api: "PATCH /api/v1/service-management/organizations/{id}"
+---
+
+<Info>
+  Scope `service:write`. The call follows the rights of the person who issued the key. Without the Service Management app the call answers `404`, so the app does not reveal itself.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="id" type="string" required>
+  The `id` of the organization.
+</ParamField>
+
+## Body parameters {#body}
+
+Send at least one field. A body or query parameter the call does not know answers `422`.
+
+<ParamField body="name" type="string">
+  1 to 200 characters.
+</ParamField>
+
+<ParamField body="domains" type="string[]">
+  Replaces the domains, at most 20.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with the organization after the change. A name or domain that is taken answers `409`.
+
+<ResponseField name="data" type="object" required>
+  `id`, `name`, `domains` and `memberCount`.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X PATCH "https://your-collabase.ch/api/v1/service-management/organizations/clx0org001" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"name": "Example Group"}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "id": "clx0org001",
+        "name": "Example Group",
+        "domains": [
+            "example.org"
+        ],
+        "memberCount": 3
+    }
+}
+```
+
+</ResponseExample>

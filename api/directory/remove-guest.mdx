@@ -1,0 +1,42 @@
+---
+title: "Remove a guest from a project"
+description: "End the access of a guest to a project at once."
+api: "DELETE /api/v1/guests/{projectId}/{userId}"
+---
+
+<Info>
+  Scope `guests:write`. The person who issued the key must manage the project. A project they cannot open or a guest who is not in it answers `404`, a project they cannot manage `403`. The area `guests` is never open to apps.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="projectId" type="string" required>
+  The `id` of the project.
+</ParamField>
+
+<ParamField path="userId" type="string" required>
+  The `userId` of the guest, as returned by [List guests of a project](/api/directory/list-guests).
+</ParamField>
+
+## Response {#response}
+
+Status `200` with `{ "data": { "removed": true } }`. The switches and the viewer membership go in one step, and the guest gets a notice by mail. A guest left without any project is locked, which starts the same anonymization deadline as any other lock.
+
+<RequestExample>
+
+```bash cURL
+curl -X DELETE "https://your-collabase.ch/api/v1/guests/clx0proj01/clx0guest01" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": { "removed": true }
+}
+```
+
+</ResponseExample>

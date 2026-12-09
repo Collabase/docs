@@ -1,0 +1,54 @@
+---
+title: "Restore a test project"
+description: "Restore an archived test project."
+api: "POST /api/v1/test-management/projects/{projectId}/restore"
+---
+
+<Info>
+  Scope `tests:write`. The person needs the same right as in the app: space administrators change rules and roles.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="projectId" type="string" required>
+  The `id` of the test project, as returned by [List test projects](/api/test-management/list-projects).
+</ParamField>
+
+## Response {#response}
+
+Status `200` with the settings of the project.
+
+<ResponseField name="data" type="object" required>
+  The project settings: `name`, `description`, `icon`, `keyPrefix`, `prefixLocked`, `status` (`ACTIVE` or `ARCHIVED`), `requireApproval`, `fourEyes`, `statusRule` (`LATEST` or `WORST`), `coverageLevel` (`LINKED`, `EXECUTED` or `PASSED`) and `createUnknownTests`.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/test-management/projects/tp_1/restore" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "name": "Checkout tests",
+        "description": null,
+        "icon": "flask",
+        "keyPrefix": "CHK",
+        "prefixLocked": false,
+        "status": "ACTIVE",
+        "requireApproval": false,
+        "fourEyes": false,
+        "statusRule": "LATEST",
+        "coverageLevel": "LINKED",
+        "createUnknownTests": false
+    }
+}
+```
+
+</ResponseExample>

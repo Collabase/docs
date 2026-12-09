@@ -1,0 +1,62 @@
+---
+title: "List customer organizations"
+description: "Customer organizations by name, 50 at a time."
+api: "GET /api/v1/service-management/organizations"
+---
+
+<Info>
+  Scope `service:read`. The call follows the rights of the person who issued the key. Without the Service Management app the call answers `404`, so the app does not reveal itself.
+</Info>
+
+## Query parameters {#query}
+
+<ParamField query="q" type="string">
+  Searches the name, at most 200 characters.
+</ParamField>
+
+<ParamField query="cursor" type="string">
+  The `nextCursor` of the previous page.
+</ParamField>
+
+## Response {#response}
+
+Status `200`. A body or query parameter the call does not know answers `422`.
+
+<ResponseField name="data.items" type="object[]" required>
+  The organizations by name: `id`, `name`, `domains` and `memberCount`.
+</ResponseField>
+
+<ResponseField name="data.nextCursor" type="string | null" required>
+  Pass it as `cursor` for the next page. `null` on the last page.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/service-management/organizations" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "items": [
+            {
+                "id": "clx0org001",
+                "name": "Example AG",
+                "domains": [
+                    "example.org"
+                ],
+                "memberCount": 3
+            }
+        ],
+        "nextCursor": null
+    }
+}
+```
+
+</ResponseExample>

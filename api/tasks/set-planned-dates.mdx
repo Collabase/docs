@@ -1,0 +1,56 @@
+---
+title: "Set the planned dates of work items"
+description: "Set the start and due dates of up to 100 work items of one project in one transaction."
+api: "PATCH /api/v1/tasks/dates"
+---
+
+<Info>
+    Scope `tasks:write`. The key acts as the person who issued it, who needs access to the project and the right to reschedule the work items.
+</Info>
+
+## Body parameters {#body}
+
+<ParamField body="projectId" type="string" required>
+    The project all items belong to. An id from another project answers `404` and nothing is written.
+</ParamField>
+
+<ParamField body="updates" type="object[]" required>
+    1 to 100 entries with an `id` and `startDate` and/or `dueDate` as `YYYY-MM-DD`, or `null` to clear. A date that is no real calendar day answers `422`.
+</ParamField>
+
+## Response {#response}
+
+All entries are written in one transaction, or none. Unknown fields in the body answer `422`.
+
+<ResponseField name="data.items" type="object[]" required>
+    The rescheduled work items.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X PATCH "https://your-collabase.ch/api/v1/tasks/dates" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"projectId": "clx0proj01", "updates": [{"id": "clx0task001", "startDate": "2026-12-14", "dueDate": "2026-12-18"}]}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "items": [
+            {
+                "id": "clx0task001",
+                "startDate": "2026-12-14T00:00:00.000Z",
+                "dueDate": "2026-12-18T00:00:00.000Z"
+            }
+        ]
+    }
+}
+```
+
+</ResponseExample>

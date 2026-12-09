@@ -1,0 +1,23 @@
+---
+title: "Load the profile picture"
+description: "The profile picture of the signed-in person."
+api: "GET /api/v1/me/avatar"
+---
+
+<Info>
+  Scope `me:read`. The call always returns the picture of the person who owns the token; there is no way to name another person.
+</Info>
+
+## Response {#response}
+
+Status `200` with an image (`webp`, `png` or `jpeg`), sent with `Cache-Control: private, no-cache`, so ask again to see a changed picture. The call answers `404` when the picture is not stored on your Collabase (an external `image` address is loaded directly from its provider) or the file is gone.
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/me/avatar" \
+  -H "Authorization: Bearer <access token>" \
+  --output avatar.webp
+```
+
+</RequestExample>

@@ -1,0 +1,63 @@
+---
+title: "Write a page comment"
+description: "Write a comment under a page, or a reply to another comment."
+api: "POST /api/v1/pages/{id}/comments"
+---
+
+<Info>
+    Scope `docs:write`. The key acts as the person who issued it. The owner must be able to open the page (`404` otherwise) and needs the comment right in the space (`403` without it). Unknown fields answer `422`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="id" type="string" required>
+    The `id` of the page, as returned by [List pages](/api/pages/list-pages).
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="content" type="string" required>
+    The text, 1 to 20,000 characters.
+</ParamField>
+
+<ParamField body="parentId" type="string">
+    The `id` of the comment to reply to. Leave it out for a new thread.
+</ParamField>
+
+## Response {#response}
+
+Status `201` with the stored comment: `id`, `pageId`, `parentId`, `authorId`, `authorName`, `content`, `isEdited`, `createdAt`, `updatedAt`, `likeCount`, `likedByMe` and `replies`. Mentioned people and the page author are notified as for a comment written in the app.
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/pages/clx0page01/comments" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"content": "Please add the acceptance criteria."}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 201
+{
+    "data": {
+        "id": "c91f0d2a",
+        "pageId": "clx0page01",
+        "parentId": null,
+        "authorId": "cm3user0001",
+        "authorName": "Ada Keller",
+        "content": "Please add the acceptance criteria.",
+        "isEdited": false,
+        "createdAt": "2026-12-08T09:30:00.000Z",
+        "updatedAt": "2026-12-08T09:30:00.000Z",
+        "likeCount": 0,
+        "likedByMe": false,
+        "replies": []
+    }
+}
+```
+
+</ResponseExample>

@@ -1,0 +1,94 @@
+---
+title: "List milestones"
+description: "The milestones of a project, ordered by due date."
+api: "GET /api/v1/projects/{projectId}/milestones"
+---
+
+<Info>
+    Scope `projects:read`. The module gate that switches the project phases also switches the milestones: while it is off, the call answers `404`. A project the person who issued the key cannot open answers `404`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="projectId" type="string" required>
+    The project.
+</ParamField>
+
+The call takes no query parameters; an unknown one answers `422`.
+
+## Response {#response}
+
+A milestone is a date the project is measured against.
+
+<ResponseField name="data.items" type="object[]" required>
+    Up to 500 milestones ordered by due date.
+</ResponseField>
+
+<ResponseField name="data.items[].id" type="string" required>
+    The milestone.
+</ResponseField>
+
+<ResponseField name="data.items[].name" type="string" required>
+    The name; `description` holds the description or `null`.
+</ResponseField>
+
+<ResponseField name="data.items[].dueDate" type="string" required>
+    The due date as ISO 8601.
+</ResponseField>
+
+<ResponseField name="data.items[].status" type="string" required>
+    `OPEN`, `AT_RISK`, `REACHED` or `MISSED`. `reachedAt` holds when it was reached, or `null`.
+</ResponseField>
+
+<ResponseField name="data.items[].isOverdue" type="boolean" required>
+    The due date has passed and the milestone is not reached. Computed, never stored.
+</ResponseField>
+
+<ResponseField name="data.items[].ledByWorkItem" type="boolean" required>
+    A work item leads the milestone, so its state follows that item.
+</ResponseField>
+
+<ResponseField name="data.items[].taskCount" type="number" required>
+    The work items pinned to the milestone; `completedTaskCount` holds how many are done.
+</ResponseField>
+
+<ResponseField name="data.items[].phaseId" type="string | null" required>
+    The phase the milestone reports into; `ownerId` and `order` complete the entry.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/projects/clx0proj01/milestones" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "items": [
+            {
+                "id": "clx0mile01",
+                "name": "Go live",
+                "description": null,
+                "dueDate": "2027-03-31T00:00:00.000Z",
+                "status": "OPEN",
+                "reachedAt": null,
+                "phaseId": null,
+                "ownerId": null,
+                "order": 0,
+                "isOverdue": false,
+                "taskCount": 4,
+                "completedTaskCount": 1,
+                "ledByWorkItem": false
+            }
+        ]
+    }
+}
+```
+
+</ResponseExample>

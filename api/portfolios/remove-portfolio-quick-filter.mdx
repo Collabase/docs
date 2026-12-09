@@ -1,0 +1,46 @@
+---
+title: "Remove a quick filter of a portfolio"
+description: "Remove a quick filter from a portfolio."
+api: "DELETE /api/v1/portfolios/{portfolioId}/quick-filters/{id}"
+---
+
+<Info>
+    Scope `portfolios:write`. The key acts as the person who issued it. A guest or a service account sees no portfolio and gets `404`; rows come only from projects the person may open, and money only where they may see costs. While the portfolios module is off every call answers `404`. Needs the right to manage the portfolio.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="portfolioId" type="string" required>
+    The `id` of the portfolio, as returned by [List portfolios](/api/portfolios/list-portfolios).
+</ParamField>
+
+<ParamField path="id" type="string" required>
+    The `id` of the quick filter.
+</ParamField>
+
+## Response {#response}
+
+<ResponseField name="data.success" type="boolean" required>
+    `true` once the quick filter is removed.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X DELETE "https://your-collabase.ch/api/v1/portfolios/clx0port001/quick-filters/clx0qf00001" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "success": true
+    }
+}
+```
+
+</ResponseExample>

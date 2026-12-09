@@ -1,0 +1,74 @@
+---
+title: "List the subscriptions to a filter"
+description: "The person's own subscription to a filter and those of the groups they manage."
+api: "GET /api/v1/filters/{id}/subscriptions"
+---
+
+<Info>
+    Scope `filters:read`. The key acts as the person who issued it. A filter that person may not read answers `404 NOT_FOUND`, the same as an ID that does not exist.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="id" type="string" required>
+    The ID of the filter.
+</ParamField>
+
+## Response {#response}
+
+Status `200`.
+
+<ResponseField name="data.items" type="object[]" required>
+    The subscriptions: `id`, `filterId`, `groupId`, `groupName`, `frequency` (`DAILY` or `WEEKLY`), `weekday`, `hour`, `timezone`, `nextRunAt`, `lastRunAt`, `lastStatus` and `isExcluded`.
+</ResponseField>
+
+<ResponseField name="data.isDeliveryActive" type="boolean" required>
+    `false` when no background service runs, so subscriptions are kept but nothing is sent.
+</ResponseField>
+
+<ResponseField name="data.canSubscribe" type="boolean" required>
+    `false` for a guest, who subscribes to nothing.
+</ResponseField>
+
+<ResponseField name="data.canSubscribeGroups" type="boolean" required>
+    Whether the person may subscribe a group to this filter.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/filters/clx0xxxx01/subscriptions" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "items": [
+            {
+                "id": "clx0subs01",
+                "filterId": "clx0filt01",
+                "groupId": null,
+                "groupName": null,
+                "frequency": "WEEKLY",
+                "weekday": 1,
+                "hour": 7,
+                "timezone": "Europe/Zurich",
+                "nextRunAt": "2026-12-14T06:00:00.000Z",
+                "lastRunAt": null,
+                "lastStatus": null,
+                "isExcluded": false
+            }
+        ],
+        "isDeliveryActive": true,
+        "canSubscribe": true,
+        "canSubscribeGroups": false
+    }
+}
+```
+
+</ResponseExample>

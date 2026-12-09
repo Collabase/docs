@@ -1,0 +1,77 @@
+---
+title: "Transfer designed cases as test cases"
+description: "Create test cases in a test project from the designed cases of an analysis."
+api: "POST /api/v1/test-management/analyses/{number}/transfer/test-cases"
+---
+
+<Info>
+  Scopes `tests:write` for the transfer and `tests:read` for the targets. The call acts as the person who issued the token and needs the same right as the app.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="number" type="integer" required>
+  The number of the analysis, a positive integer. Anything else answers `404`.
+</ParamField>
+
+## Body parameters {#body}
+
+Bodies are strict: an unknown field answers `422`.
+
+<ParamField body="testCaseIds" type="string[]" required>
+  The designed cases to transfer, 1 to the transfer limit of the app.
+</ParamField>
+
+<ParamField body="spaceId" type="string" required>
+  The Space of the test project.
+</ParamField>
+
+<ParamField body="target" type="object" required>
+  Either `{ "kind": "existing", "testProjectId": "..." }` or `{ "kind": "new", "name": "..." }` to create a test project.
+</ParamField>
+
+## Response {#response}
+
+Status `201`. Rows that were transferred before are skipped.
+
+<ResponseField name="data.created" type="integer" required>
+  How many test cases were created.
+</ResponseField>
+
+<ResponseField name="data.skipped" type="integer" required>
+  How many rows were skipped.
+</ResponseField>
+
+<ResponseField name="data.href" type="string" required>
+  The link to the result.
+</ResponseField>
+
+| Code | Status | Meaning |
+|---|---|---|
+| `NOTHING_TO_TRANSFER` | 422 | Every selected row was transferred before. |
+| `INVALID_TARGET` | 422 | The project or work item type cannot take these items. |
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/test-management/analyses/12/transfer/test-cases" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"testCaseIds": ["tc_1"], "spaceId": "spc_123", "target": {"kind": "existing", "testProjectId": "tp_1"}}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 201
+{
+    "data": {
+        "created": 1,
+        "skipped": 0,
+        "href": "/spaces/shop/tests/tp_1"
+    }
+}
+```
+
+</ResponseExample>

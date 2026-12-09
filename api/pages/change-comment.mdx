@@ -1,0 +1,63 @@
+---
+title: "Change a page comment"
+description: "Change the text of a comment under a page. Only its author may."
+api: "PUT /api/v1/pages/{id}/comments/{commentId}"
+---
+
+<Info>
+    Scope `docs:write`. The key acts as the person who issued it. The owner must be able to open the page (`404` otherwise) and needs the comment right in the space (`403` without it). Only the author of the comment may change it. Unknown fields answer `422`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="id" type="string" required>
+    The `id` of the page, as returned by [List pages](/api/pages/list-pages).
+</ParamField>
+
+<ParamField path="commentId" type="string" required>
+    The `id` of the comment, as returned by [List page comments](/api/pages/list-comments).
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="content" type="string" required>
+    The new text, 1 to 20,000 characters.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with the changed comment in the shape of [Write a page comment](/api/pages/write-comment).
+
+<RequestExample>
+
+```bash cURL
+curl -X PUT "https://your-collabase.ch/api/v1/pages/clx0page01/comments/c91f0d2a" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"content": "Please add the acceptance criteria and a test plan."}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "id": "c91f0d2a",
+        "pageId": "clx0page01",
+        "parentId": null,
+        "authorId": "cm3user0001",
+        "authorName": "Ada Keller",
+        "content": "Please add the acceptance criteria and a test plan.",
+        "isEdited": true,
+        "createdAt": "2026-12-08T09:30:00.000Z",
+        "updatedAt": "2026-12-08T09:30:00.000Z",
+        "likeCount": 0,
+        "likedByMe": false,
+        "replies": []
+    }
+}
+```
+
+</ResponseExample>

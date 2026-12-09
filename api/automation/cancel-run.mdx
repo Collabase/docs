@@ -1,0 +1,48 @@
+---
+title: "Cancel a run"
+description: "Stop a run that has not finished."
+api: "POST /api/v1/automation/runs/{runId}/cancel"
+---
+
+<Info>
+    Scope `automation:write`. The key acts as the person who issued it, with their role in the workspace, and never does more than that person may. A workspace, flow or run the person cannot see answers `404 NOT_FOUND`. A body the route does not know answers `422`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="runId" type="string" required>
+    The ID of the run.
+</ParamField>
+
+## Response {#response}
+
+Status `200`. A worker that still holds the run stops at its next write.
+
+<ResponseField name="data.status" type="string" required>
+    `CANCELLED`.
+</ResponseField>
+
+| Status | Code | When |
+|---|---|---|
+| `409` |  | The run has finished already. |
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/automation/runs/clx0runn01/cancel" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "status": "CANCELLED"
+    }
+}
+```
+
+</ResponseExample>

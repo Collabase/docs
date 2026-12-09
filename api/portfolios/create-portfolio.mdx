@@ -1,0 +1,89 @@
+---
+title: "Add a portfolio"
+description: "Add a portfolio to the structure."
+api: "POST /api/v1/portfolios"
+---
+
+<Info>
+    Scope `portfolios:write`. The key acts as the person who issued it. A guest or a service account sees no portfolio and gets `404`; rows come only from projects the person may open, and money only where they may see costs. While the portfolios module is off every call answers `404`. An app token answers `403` with the code `NOT_AVAILABLE_TO_APPS`. As in the app, the top level is for system administrators, and below it the owner of the parent portfolio or of one above it adds; a person without that right gets `403`.
+</Info>
+
+## Body parameters {#body}
+
+<ParamField body="name" type="string" required>
+    1 to 160 characters.
+</ParamField>
+
+<ParamField body="description" type="string | null">
+    Up to 2,000 characters.
+</ParamField>
+
+<ParamField body="icon" type="string">
+    A short icon, up to 8 characters.
+</ParamField>
+
+<ParamField body="parentId" type="string | null">
+    The parent portfolio. The portfolio must exist, otherwise the answer is `404`.
+</ParamField>
+
+<ParamField body="ownerId" type="string | null">
+    The owner. A user that does not exist answers `422`.
+</ParamField>
+
+<ParamField body="startDate" type="string | null">
+    ISO 8601 date.
+</ParamField>
+
+<ParamField body="endDate" type="string | null">
+    ISO 8601 date.
+</ParamField>
+
+<ParamField body="budgetAmount" type="number | null">
+    The budget in `currency`.
+</ParamField>
+
+<ParamField body="currency" type="string">
+    Three letters, for example `CHF`.
+</ParamField>
+
+## Response {#response}
+
+Status `201` with the portfolio. Unknown fields in the body answer `422`.
+
+<ResponseField name="data" type="object" required>
+    The portfolio: `id`, `name`, `description`, `icon`, `parentId`, `ownerId`, `ownerName`, `startDate`, `endDate`, `budgetAmount`, `currency` and `directProjectCount`. `budgetAmount` is left out unless the person holds the finance view right in a space.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/portfolios" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"name": "Digital", "ownerId": "clx0user01", "currency": "CHF"}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 201
+{
+    "data": {
+        "id": "clx0port001",
+        "name": "Digital",
+        "description": null,
+        "icon": "📁",
+        "parentId": null,
+        "ownerId": "clx0user01",
+        "ownerName": "Anna Muster",
+        "startDate": null,
+        "endDate": null,
+        "budgetAmount": 500000,
+        "currency": "CHF",
+        "directProjectCount": 4
+    }
+}
+```
+
+</ResponseExample>

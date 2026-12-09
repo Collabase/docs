@@ -1,0 +1,82 @@
+---
+title: "List SLA policies"
+description: "The SLA policies of a service project with their goals and the statuses to pick from."
+api: "GET /api/v1/projects/{projectId}/service/sla-policies"
+---
+
+<Info>
+  Scope `service:read`. Reading needs the right to change the project settings. Without the Service Management app, for an unknown project, for a project that is no service project and for one the person cannot reach, the call answers `404`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="projectId" type="string" required>
+  The `id` of the service project.
+</ParamField>
+
+## Response {#response}
+
+Status `200`. A body or query parameter the call does not know answers `422`.
+
+<ResponseField name="data.policies" type="object[]" required>
+  `id`, `name`, `start`, `pause`, `stop`, `order`, `version`, `recalculation` and `goals` (`id`, `cql`, `durationMinutes`, `calendarId`).
+</ResponseField>
+
+<ResponseField name="data.statuses" type="object[]" required>
+  The statuses to choose from: `id`, `name`, `category`.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/projects/clx0proj01/service/sla-policies" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "policies": [
+            {
+                "id": "clx0sla001",
+                "name": "Time to first response",
+                "start": [
+                    {
+                        "type": "created"
+                    }
+                ],
+                "pause": [],
+                "stop": [
+                    {
+                        "type": "agentReplied"
+                    }
+                ],
+                "order": 0,
+                "version": 1,
+                "recalculation": null,
+                "goals": [
+                    {
+                        "id": "clx0goal01",
+                        "cql": "",
+                        "durationMinutes": 240,
+                        "calendarId": "clx0cal001"
+                    }
+                ]
+            }
+        ],
+        "statuses": [
+            {
+                "id": "clx0stat01",
+                "name": "Open",
+                "category": "TODO"
+            }
+        ]
+    }
+}
+```
+
+</ResponseExample>

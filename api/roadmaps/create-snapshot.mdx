@@ -1,0 +1,51 @@
+---
+title: "Freeze a roadmap as a snapshot"
+description: "Freeze the roadmap as it is now."
+api: "POST /api/v1/roadmaps/{roadmapId}/snapshots"
+---
+
+<Info>
+    Scope `roadmaps:write`. The person needs the edit level on the roadmap: a roadmap they cannot open answers `404 NOT_FOUND`, one they may only view answers `403` on every change, and an id that belongs to another roadmap never opens anything. A body with a field the route does not know, or a value that does not fit, answers `422`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="roadmapId" type="string" required>
+    The ID of the roadmap.
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="name" type="string" required>
+    1 to 120 characters.
+</ParamField>
+
+## Response {#response}
+
+Status `201` with the snapshot: `id`, `name`, `createdAt` and `createdByName`. A roadmap holds at most 50 snapshots; one more answers `409`. A snapshot cannot be changed afterwards.
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/roadmaps/clx0road01/snapshots" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{ "name": "Board review" }'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 201
+{
+    "data": {
+        "id": "clx0snap01",
+        "name": "Board review",
+        "createdAt": "2026-12-01T09:00:00.000Z",
+        "createdByName": "Ada Example"
+    }
+}
+```
+
+</ResponseExample>

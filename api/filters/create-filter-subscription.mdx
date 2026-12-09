@@ -1,0 +1,81 @@
+---
+title: "Subscribe a person or group to a filter"
+description: "Subscribe the person or a group to a daily or weekly digest of a filter by mail."
+api: "POST /api/v1/filters/{id}/subscriptions"
+---
+
+<Info>
+    Scope `filters:write`. The key acts as the person who issued it. A filter that person may not read answers `404 NOT_FOUND`, the same as an ID that does not exist. Unknown fields answer `422 VALIDATION_ERROR`. It sends mail, so it is never available to an app: an app token answers `403 NOT_AVAILABLE_TO_APPS`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="id" type="string" required>
+    The ID of the filter.
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="target" type="string | object" required>
+    `"self"` for the person, or `{ "groupId": "..." }` for a group the person may subscribe.
+</ParamField>
+
+<ParamField body="frequency" type="string" required>
+    `DAILY` or `WEEKLY`.
+</ParamField>
+
+<ParamField body="weekday" type="integer">
+    `1` to `7`. A weekly subscription names its weekday and a daily one does not.
+</ParamField>
+
+<ParamField body="hour" type="integer" required>
+    `0` to `23`.
+</ParamField>
+
+<ParamField body="timezone" type="string" required>
+    A time zone name such as `Europe/Zurich`. An unknown name answers `422`.
+</ParamField>
+
+## Response {#response}
+
+Status `201` with the subscription: `id`, `filterId`, `groupId`, `groupName`, `frequency` (`DAILY` or `WEEKLY`), `weekday`, `hour`, `timezone`, `nextRunAt`, `lastRunAt`, `lastStatus` and `isExcluded`. Unsubscribing with the token from a digest mail is a page for people and is not part of the API.
+
+| Status | Code | When |
+|---|---|---|
+| `403` | `FORBIDDEN` | The person may not subscribe this audience, for example a guest or a group they do not manage. |
+| `409` | `CONFLICT` | The same audience is already subscribed. |
+| `422` |  | A weekly subscription without weekday, a daily one with a weekday, or an unknown time zone. |
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/filters/clx0xxxx01/subscriptions" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{ "target": "self", "frequency": "WEEKLY", "weekday": 1, "hour": 7, "timezone": "Europe/Zurich" }'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 201
+{
+    "data": {
+        "id": "clx0subs01",
+        "filterId": "clx0filt01",
+        "groupId": null,
+        "groupName": null,
+        "frequency": "WEEKLY",
+        "weekday": 1,
+        "hour": 7,
+        "timezone": "Europe/Zurich",
+        "nextRunAt": "2026-12-14T06:00:00.000Z",
+        "lastRunAt": null,
+        "lastStatus": null,
+        "isExcluded": false
+    }
+}
+```
+
+</ResponseExample>

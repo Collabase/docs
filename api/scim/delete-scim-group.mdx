@@ -1,0 +1,28 @@
+---
+title: "Delete a group via SCIM"
+description: "Delete a group when the identity provider removes it."
+api: "DELETE /api/scim/v2/Groups/{id}"
+---
+
+<Info>
+  Authenticated with the SCIM token of the identity provider connection, not with a personal API token. The call needs an Enterprise licence and **Enable SCIM provisioning** switched on under **Admin → Identity Providers**: without the licence the endpoints answer `404`, with an expired licence `403`, and with the switch off `403` even for a valid token. Errors use the SCIM error schema.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="id" type="string" required>
+  The SCIM `id` of the group, as returned by [List groups via SCIM](/api/scim/list-scim-groups).
+</ParamField>
+
+## Response {#response}
+
+Deleting a group does not delete the users inside it. The users only lose the permissions that were attached to that group.
+
+<RequestExample>
+
+```bash cURL
+curl -X DELETE "https://your-collabase.ch/api/scim/v2/Groups/clx0group01" \
+  -H "Authorization: Bearer YOUR_SCIM_TOKEN"
+```
+
+</RequestExample>

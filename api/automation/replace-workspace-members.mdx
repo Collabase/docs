@@ -1,0 +1,62 @@
+---
+title: "Replace the members of a workspace"
+description: "Replace the whole list of members of a workspace in one call."
+api: "PUT /api/v1/automation/workspaces/{workspaceId}/members"
+---
+
+<Info>
+    Scope `automation:admin`, which an app never holds: an app answers `403` whatever it was granted. The key acts as the person who issued it, who needs the admin role in the workspace. A workspace the person cannot see answers `404 NOT_FOUND`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="workspaceId" type="string" required>
+    The ID of the workspace (Space).
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="members" type="object[]" required>
+    The complete list, at most 200 entries. An entry is `{ userId, role }` for a person or `{ groupId, role }` for a group: exactly one of `userId` and `groupId`, and `role` is `ADMIN`, `EDITOR` or `VIEWER`. The list must keep an admin.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with the members now in place. People and groups missing from the list are removed.
+
+<ResponseField name="data.items" type="object[]" required>
+    The members. A person is `{ kind: "user", id, userId, name, email, image, role }`, a group is `{ kind: "group", id, groupId, name, role }`. `role` is `ADMIN`, `EDITOR` or `VIEWER`.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X PUT "https://your-collabase.ch/api/v1/automation/workspaces/clx0work01/members" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{ "members": [{ "userId": "clx0user01", "role": "ADMIN" }, { "groupId": "clx0grp001", "role": "EDITOR" }] }'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "items": [
+            {
+                "kind": "user",
+                "id": "clx0memb01",
+                "userId": "clx0user01",
+                "name": "Ada Example",
+                "email": "ada@example.ch",
+                "image": null,
+                "role": "ADMIN"
+            }
+        ]
+    }
+}
+```
+
+</ResponseExample>

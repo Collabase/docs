@@ -1,0 +1,83 @@
+---
+title: "List the values of a search field"
+description: "The values the person can pick for a field, a page at a time."
+api: "GET /api/v1/search/values"
+---
+
+<Info>
+    Scope `search:read`. The key acts as the person who issued it and shows only what that person may see. Where a kind of object is involved the key also needs the scope of that kind, as for [Search objects](/api/search/search); without it the answer is `403 INSUFFICIENT_SCOPE` and names the scope. Unknown parameters and a field that cannot be listed answer `422`.
+</Info>
+
+## Query parameters {#query}
+
+<ParamField query="entity" type="string" required>
+    The kind of object.
+</ParamField>
+
+<ParamField query="field" type="string" required>
+    The field to list values for.
+</ParamField>
+
+<ParamField query="q" type="string">
+    Narrows the values by typed text, up to 200 characters.
+</ParamField>
+
+<ParamField query="cursor" type="string">
+    The `nextCursor` of the previous page.
+</ParamField>
+
+<ParamField query="limit" type="integer">
+    Values per page. A larger value is cut down to the page maximum.
+</ParamField>
+
+<ParamField query="projectId" type="string">
+    Where to look for custom fields: only this project.
+</ParamField>
+
+<ParamField query="spaceId" type="string">
+    Where to look for custom fields: only this space.
+</ParamField>
+
+<ParamField query="objectTypeId" type="string">
+    Where to look for custom fields: only this registry object type.
+</ParamField>
+
+## Response {#response}
+
+Status `200`.
+
+<ResponseField name="data.items" type="object[]" required>
+    `value` (what goes into the query) and `label` of each value, and `color` for a workflow status or `image` for a person.
+</ResponseField>
+
+<ResponseField name="data.nextCursor" type="string | null" required>
+    Pass it as `cursor` to read the next page. `null` on the last page.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/search/values?entity=task&field=status" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "items": [
+            {
+                "value": "Open",
+                "label": "Open",
+                "color": "blue"
+            }
+        ],
+        "nextCursor": null
+    }
+}
+```
+
+</ResponseExample>

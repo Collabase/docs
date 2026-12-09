@@ -1,0 +1,77 @@
+---
+title: "Get the critical path"
+description: "The critical work items, the critical links and the slack per work item of a project."
+api: "GET /api/v1/projects/{projectId}/timeline/critical-path"
+---
+
+<Info>
+    Scope `projects:read`. The path covers the dated work items the person who issued the key may see; a link counts only when both ends are such items. A project the person cannot open answers `404`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="projectId" type="string" required>
+    The project.
+</ParamField>
+
+## Query parameters {#query}
+
+<ParamField query="scenarioId" type="string">
+    Lay this scenario over the dated work items first. An unknown scenario answers `404`. Any other parameter answers `422`.
+</ParamField>
+
+## Response {#response}
+
+<ResponseField name="data.kind" type="string" required>
+    `ok`, `cycle` (the links form a cycle) or `no-links` (no usable links between dated work items).
+</ResponseField>
+
+<ResponseField name="data.truncated" type="boolean" required>
+    `true` when the project is larger than one calculation reads.
+</ResponseField>
+
+<ResponseField name="data.critical" type="string[]">
+    With `kind: "ok"`: the ids of the critical work items.
+</ResponseField>
+
+<ResponseField name="data.criticalLinks" type="string[]">
+    With `kind: "ok"`: the ids of the critical links.
+</ResponseField>
+
+<ResponseField name="data.slack" type="object">
+    With `kind: "ok"`: the slack in days per work item id.
+</ResponseField>
+
+<ResponseField name="data.excludedUndated" type="number">
+    With `kind: "ok"` or `"no-links"`: the work items left out because they have no start or due date.
+</ResponseField>
+
+<ResponseField name="data.rowIds" type="string[]">
+    With `kind: "cycle"`: the rows of the cycle.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/projects/clx0proj01/timeline/critical-path" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "truncated": false,
+        "kind": "ok",
+        "critical": ["clx0task01", "clx0task02"],
+        "criticalLinks": ["clx0link01"],
+        "slack": { "clx0task01": 0, "clx0task02": 0, "clx0task03": 4 },
+        "excludedUndated": 2
+    }
+}
+```
+
+</ResponseExample>

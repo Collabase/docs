@@ -1,0 +1,80 @@
+---
+title: "Preview a merge of two records"
+description: "Read the values of two CRM records to choose between before merging them."
+api: "GET /api/v1/crm/records/merge"
+---
+
+<Info>
+  Scope `crm:read`. The token owner needs the right to read both records. Not available to apps: an app token answers `403` with the code `NOT_AVAILABLE_TO_APPS`. Query parameters that are not listed answer `422`.
+</Info>
+
+
+## Query parameters {#query}
+
+<ParamField query="keepId" type="string" required>
+  The record that stays.
+</ParamField>
+
+<ParamField query="otherId" type="string" required>
+  The record whose values are offered. It must be of the same type as `keepId` and differ from it, otherwise the answer is `422 CRM_VALIDATION`.
+</ParamField>
+
+
+## Response {#response}
+
+Status `200` with the two records and one row for every value you can choose.
+
+<ResponseField name="data.typeKey" type="string" required>
+  The type of both records.
+</ResponseField>
+
+<ResponseField name="data.records" type="object[]" required>
+  `id`, `title` and `contentUpdatedAt` of both records. Send each `contentUpdatedAt` back in `baseUpdatedAt` when you merge.
+</ResponseField>
+
+<ResponseField name="data.choices" type="object[]" required>
+  One row per value: `key` (what `fieldChoices` names: a short field key, `title`, `owner` or `relation:<defKey>`), `name`, `nameTranslations`, `keepText` (the value of the kept record), `mergeText` (the value of the other record) and `isRequired`. A row with `isRequired: true` needs a choice, for example a relation over its limit.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/crm/records/merge?keepId=cm3rec0001&otherId=cm3rec0009" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "data": {
+    "typeKey": "company",
+    "records": [
+      {
+        "id": "cm3rec0001",
+        "title": "Beispiel AG",
+        "contentUpdatedAt": "2026-11-02T09:30:00.000Z"
+      },
+      {
+        "id": "cm3rec0009",
+        "title": "Beispiel Aktiengesellschaft",
+        "contentUpdatedAt": "2026-11-20T11:00:00.000Z"
+      }
+    ],
+    "choices": [
+      {
+        "key": "annualRevenue",
+        "name": "Annual revenue",
+        "nameTranslations": {},
+        "keepText": "1,200,000",
+        "mergeText": "1,250,000",
+        "isRequired": false
+      }
+    ]
+  }
+}
+```
+
+</ResponseExample>

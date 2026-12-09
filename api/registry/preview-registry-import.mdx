@@ -1,0 +1,71 @@
+---
+title: "Preview a registry import"
+description: "Read the headers and the first rows of a CSV file without writing anything."
+api: "POST /api/v1/registry/schemas/{schemaId}/imports/preview"
+---
+
+<Info>
+    Scope `registry:write`. The key acts as the person who issued it and needs the editor role in the schema. A schema the person may not open answers `404`; a missing role answers `403`. Unknown fields answer `422`. An app never needs more than `registry:write` for imports. Imports read a CSV file; Excel workbooks are not supported, export the sheet as CSV first. The file is stored as a text file and is never run; archives, documents and programs answer `422`. The size limit is 50 MB, a larger file answers `413`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="schemaId" type="string" required>
+    The `id` of the schema, as returned by [List registry schemas](/api/registry/list-schemas).
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="file" type="file" required>
+    The CSV file, sent as `multipart/form-data`.
+</ParamField>
+
+<ParamField body="delimiter" type="string">
+    Column delimiter. Detected when left out.
+</ParamField>
+
+<ParamField body="encoding" type="string">
+    Character encoding. Detected when left out.
+</ParamField>
+
+## Response {#response}
+
+Nothing is written.
+
+<ResponseField name="data.headers" type="string[]" required>
+    The column headers of the file.
+</ResponseField>
+
+<ResponseField name="data.sampleRows" type="string[][]" required>
+    The first rows, each as a list of cell values.
+</ResponseField>
+
+<ResponseField name="data.detectedDelimiter" type="string" required>
+    The delimiter that was detected.
+</ResponseField>
+
+<ResponseField name="data.detectedEncoding" type="string" required>
+    The encoding that was detected.
+</ResponseField>
+
+<ResponseField name="data.totalRowCount" type="number" required>
+    The number of rows in the file.
+</ResponseField>
+
+<ResponseField name="data.isTruncated" type="boolean" required>
+    `true` when the file holds more rows than the preview reads.
+</ResponseField>
+
+<ResponseField name="data.fileSize" type="number" required>
+    The size of the file in bytes.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/registry/schemas/clx0schema1/imports/preview" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -F "file=@assets.csv"
+```
+
+</RequestExample>

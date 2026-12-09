@@ -1,0 +1,52 @@
+---
+title: "Record a vote for a customer"
+description: "Record a vote for a roadmap entry on behalf of a customer who named the wish outside the portal."
+api: "POST /api/v1/tasks/{taskId}/votes"
+---
+
+<Info>
+    Scope `tasks:write`. The key acts as the person who issued it, with that person's rights. A work item the person may not open answers `404`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="taskId" type="string" required>
+    The `id` of the work item.
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="customerId" type="string" required>
+    The customer the vote is recorded for. The customer needs portal access to the project, otherwise the answer is `422`.
+</ParamField>
+
+## Response {#response}
+
+Status `201` with the new count. Unknown fields in the body answer `422`.
+
+<ResponseField name="data.voteCount" type="integer" required>
+    The number of votes of the roadmap entry after the new one.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/tasks/clx0task001/votes" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"customerId": "clx0user01"}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 201
+{
+    "data": {
+        "voteCount": 4
+    }
+}
+```
+
+</ResponseExample>

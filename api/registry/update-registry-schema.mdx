@@ -1,0 +1,67 @@
+---
+title: "Update a registry schema"
+description: "Change the name, description, icon or colour of a schema."
+api: "PATCH /api/v1/registry/schemas/{schemaId}"
+---
+
+<Info>
+    Scope `registry:write`. The key acts as the person who issued it. The scope only narrows what that person may do. A schema the person may not open answers `404`; a missing role answers `403`. Unknown fields answer `422`. It needs the admin role in the schema.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="schemaId" type="string" required>
+    The `id` of the schema, as returned by [List registry schemas](/api/registry/list-schemas).
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="name" type="string">
+    Name, 1 to 500 characters.
+</ParamField>
+
+<ParamField body="description" type="string">
+    Description of the schema.
+</ParamField>
+
+<ParamField body="icon" type="string">
+    Emoji or icon id.
+</ParamField>
+
+<ParamField body="color" type="string">
+    Colour as a hex value.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with the changed schema: the fields of [Get registry schema](/api/registry/get-schema). Send at least one field; an empty body answers `422`.
+
+<RequestExample>
+
+```bash cURL
+curl -X PATCH "https://your-collabase.ch/api/v1/registry/schemas/clx0schema1" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"name": "IT inventory"}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "id": "clx0schema1",
+        "name": "IT inventory",
+        "description": null,
+        "icon": null,
+        "color": "#6366f1",
+        "createdAt": "2026-11-05T09:00:00.000Z",
+        "updatedAt": "2026-11-05T09:00:00.000Z",
+        "objectTypes": []
+    }
+}
+```
+
+</ResponseExample>

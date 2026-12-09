@@ -1,0 +1,46 @@
+---
+title: "Remove a page label"
+description: "Take a label off a page."
+api: "DELETE /api/v1/pages/{id}/labels"
+---
+
+<Info>
+    Reading needs `docs:read`; changes need `docs:write` and the right to edit the page (`403` without it). The key acts as the person who issued it. A page the owner may not open answers `404`. Unknown fields answer `422`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="id" type="string" required>
+    The `id` of the page, as returned by [List pages](/api/pages/list-pages).
+</ParamField>
+
+## Query parameters {#query}
+
+<ParamField query="labelId" type="string" required>
+    The `id` of the label, as returned by [List page labels](/api/pages/list-page-labels).
+</ParamField>
+
+## Response {#response}
+
+Status `200` with `{ "data": { "success": true } }`. A label the page does not carry answers `404`.
+
+<RequestExample>
+
+```bash cURL
+curl -X DELETE "https://your-collabase.ch/api/v1/pages/clx0page01/labels?labelId=clx0label01" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "success": true
+    }
+}
+```
+
+</ResponseExample>

@@ -1,0 +1,72 @@
+---
+title: "Load the data of several gadgets"
+description: "The data of up to 30 gadgets of a free dashboard in one call."
+api: "POST /api/v1/dashboards/{id}/data"
+---
+
+<Info>
+    Scope `dashboards:read`. It reads only. The key also needs the scope of what each gadget shows, for example `tasks:read`; without it the answer is `403 INSUFFICIENT_SCOPE` and names the scope, and one gadget the token may not read refuses the whole call.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="id" type="string" required>
+    The ID of the dashboard.
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="gadgetIds" type="string[]" required>
+    The gadgets to compute, from 1 to 30. An ID the dashboard does not hold answers `404 NOT_FOUND`.
+</ParamField>
+
+<ParamField body="pages" type="object">
+    The page of a result list per gadget, as a map from gadget ID to a page number from `1`.
+</ParamField>
+
+<ParamField body="controller" type="object">
+    What the person picked on the controller: `{ "values": { "status": ["Open"] }, "periods": {}, "granularity": null }`.
+</ParamField>
+
+<ParamField body="refresh" type="boolean">
+    `true` computes the gadgets again instead of reading a cached result. Default `false`.
+</ParamField>
+
+## Response {#response}
+
+Status `200`.
+
+<ResponseField name="data.results" type="object" required>
+    A map from gadget ID to `{ status, data, computedAt }`. `status` is `ok` or `empty` with data, or the reason there is none, as in [Gadget data](/api/dashboards/gadget-data).
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/dashboards/clx0xxxx01/data" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"gadgetIds":["clx0gadg01"]}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "results": {
+            "clx0gadg01": {
+                "status": "ok",
+                "data": {
+                    "value": 42
+                },
+                "computedAt": "2026-12-01T09:00:00.000Z"
+            }
+        }
+    }
+}
+```
+
+</ResponseExample>

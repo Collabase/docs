@@ -1,0 +1,44 @@
+---
+title: "Edit a discussion comment"
+description: "Edit a comment of an inline thread. Only its author may."
+api: "PATCH /api/v1/pages/{id}/discussions/{threadId}/comments/{commentId}"
+---
+
+<Info>
+    Reading needs `docs:read`, every other call `docs:write`. The key acts as the person who issued it. A page the owner may not open answers `404`. Starting a thread, replying and resolving need the comment right in the space (`403` without it). Only the author of the comment may edit it. Unknown fields answer `422`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="id" type="string" required>
+    The `id` of the page, as returned by [List pages](/api/pages/list-pages).
+</ParamField>
+
+<ParamField path="threadId" type="string" required>
+    The `id` of the thread, as returned by [List discussions](/api/pages/list-discussions).
+</ParamField>
+
+<ParamField path="commentId" type="string" required>
+    The `id` of the comment inside the thread.
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="content" type="array" required>
+    The new text as Plate JSON, at most 64 KB.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with the changed comment.
+
+<RequestExample>
+
+```bash cURL
+curl -X PATCH "https://your-collabase.ch/api/v1/pages/clx0page01/discussions/thread-0001/comments/c91f0d2a" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"content": [{"type": "p", "children": [{"text": "Is this date still final?"}]}]}'
+```
+
+</RequestExample>

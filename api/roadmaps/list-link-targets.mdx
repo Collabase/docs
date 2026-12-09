@@ -1,0 +1,65 @@
+---
+title: "List the objects an initiative can link"
+description: "One page of the objects the person may link to an initiative."
+api: "GET /api/v1/roadmaps/link-targets"
+---
+
+<Info>
+    Scope `roadmaps:read`, plus the read scope of the kind you ask for: `projects:read` for `PROJECT` and `PORTFOLIO`, `tasks:read` for `TASK`, `docs:read` for `PAGE`. Without it the call answers `403`. The list shows only what the person may open. A parameter the route does not know answers `422`.
+</Info>
+
+## Query parameters {#query}
+
+<ParamField query="kind" type="string" required>
+    `PROJECT`, `TASK`, `PORTFOLIO` or `PAGE`.
+</ParamField>
+
+<ParamField query="q" type="string">
+    Narrows the objects by typed text, up to 100 characters.
+</ParamField>
+
+<ParamField query="cursor" type="string">
+    The `nextCursor` of the previous page.
+</ParamField>
+
+## Response {#response}
+
+One page of candidates.
+
+<ResponseField name="data.items" type="object[]" required>
+    `kind`, `id`, `title`, `key` and `location` of each object.
+</ResponseField>
+
+<ResponseField name="data.nextCursor" type="string | null" required>
+    Pass it as `cursor` to read the next page. `null` on the last page.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/roadmaps/link-targets?kind=PROJECT&q=web" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "items": [
+            {
+                "kind": "PROJECT",
+                "id": "clx0proj01",
+                "title": "Website relaunch",
+                "key": "WEB",
+                "location": "Marketing"
+            }
+        ],
+        "nextCursor": null
+    }
+}
+```
+
+</ResponseExample>

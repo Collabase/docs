@@ -1,0 +1,45 @@
+---
+title: "Get the ticket count of each queue"
+description: "The number of tickets in each queue of a service project."
+api: "GET /api/v1/projects/{projectId}/service/queues/counts"
+---
+
+<Info>
+  Scope `service:read`. The call follows the rights of the person who issued the key. Without the Service Management app, for an unknown project, for a project that is no service project and for one the person cannot reach, the call answers `404`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="projectId" type="string" required>
+  The `id` of the service project.
+</ParamField>
+
+## Response {#response}
+
+Status `200`. A body or query parameter the call does not know answers `422`.
+
+<ResponseField name="data" type="object" required>
+  The number of tickets per queue, keyed by queue id.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/projects/clx0proj01/service/queues/counts" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "clx0queue01": 12,
+        "clx0queue02": 3
+    }
+}
+```
+
+</ResponseExample>

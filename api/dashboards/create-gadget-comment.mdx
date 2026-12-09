@@ -1,0 +1,40 @@
+---
+title: "Write a comment on a gadget"
+description: "Write a comment, or a reply to one."
+api: "POST /api/v1/dashboards/gadgets/{gadgetId}/comments"
+---
+
+<Info>
+    Scope `dashboards:write`. The key acts as the person who issued it, on free dashboards only. A dashboard or gadget that person may not read, and the gadgets of a home, answer `404 NOT_FOUND`. Changing a dashboard also needs the right to edit it. Unknown fields answer `422 VALIDATION_ERROR`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="gadgetId" type="string" required>
+    The ID of the gadget.
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="content" type="object" required>
+    The text as rich text; it must contain at least one character.
+</ParamField>
+
+<ParamField body="parentId" type="string">
+    The comment to reply to.
+</ParamField>
+
+## Response {#response}
+
+Status `201` with the new comment thread entry. People mentioned in the text are notified as for a comment written in the app. Writing a comment is not idempotent.
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/dashboards/gadgets/clx0gadg01/comments" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{ "content": [{ "type": "p", "children": [{ "text": "Why did this drop?" }] }] }'
+```
+
+</RequestExample>

@@ -1,0 +1,59 @@
+---
+title: "Toggle a space field collection"
+description: "Switch a global field collection on or off for a space."
+api: "POST /api/v1/spaces/{spaceId}/field-collections"
+---
+
+<Info>
+    Scope `spaces:admin`, which an app never receives, so the call is for personal keys. The key acts as the person who issued it. A space the person cannot view answers `404`. A body with an unknown field answers `422`. People are named by `id` only; no call looks a person up by mail address. It needs the right to manage custom fields in the space.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="spaceId" type="string" required>
+    The `id` of the space, as returned by [List spaces](/api/spaces/list-spaces).
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="collectionId" type="string" required>
+    The `id` of the global collection.
+</ParamField>
+
+<ParamField body="isActive" type="boolean" default="true">
+    `true` switches the collection on, `false` off.
+</ParamField>
+
+## Response {#response}
+
+Status `200`. An unknown collection answers `404`.
+
+<ResponseField name="data.collectionId" type="string" required>
+    The `id` of the collection.
+</ResponseField>
+
+<ResponseField name="data.isActive" type="boolean" required>
+    Whether the space uses the collection now.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/spaces/clx0space01/field-collections" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"collectionId": "clx0coll001", "isActive": true}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "collectionId": "clx0coll001",
+    "isActive": true
+}
+```
+
+</ResponseExample>

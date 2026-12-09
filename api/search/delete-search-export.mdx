@@ -1,0 +1,40 @@
+---
+title: "Stop or remove an export"
+description: "Stop an export in progress or remove a finished one with its file."
+api: "DELETE /api/v1/search/exports/{id}"
+---
+
+<Info>
+    Scope `search:read`. A bulk path, so it is never available to an app: an app token answers `403 NOT_AVAILABLE_TO_APPS`. An export of another person answers `404 NOT_FOUND`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="id" type="string" required>
+    The ID of the export.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with `{ "data": { "success": true } }`.
+
+<RequestExample>
+
+```bash cURL
+curl -X DELETE "https://your-collabase.ch/api/v1/search/exports/clx0xxxx01" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "success": true
+    }
+}
+```
+
+</ResponseExample>

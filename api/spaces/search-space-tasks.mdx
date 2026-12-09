@@ -1,0 +1,42 @@
+---
+title: "Search space work items"
+description: "Work items of a space by title or key."
+api: "GET /api/v1/spaces/{spaceId}/tasks/search"
+---
+
+<Info>
+    Scope `tasks:read`. The key acts as the person who issued it. It needs the right to view work items in the space. Only work items of projects the person may reach appear. An unknown query parameter answers `422`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="spaceId" type="string" required>
+    The `id` of the space, as returned by [List spaces](/api/spaces/list-spaces).
+</ParamField>
+
+## Query parameters {#query}
+
+<ParamField query="q" type="string">
+    The search text, up to 200 characters.
+</ParamField>
+
+<ParamField query="limit" type="integer" default="15">
+    Rows, from `1` to `50`.
+</ParamField>
+
+## Response {#response}
+
+Work items matching `q`.
+
+<ResponseField name="data.items" type="object[]" required>
+    The matching work items.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/spaces/clx0space01/tasks/search?q=login&limit=15" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>

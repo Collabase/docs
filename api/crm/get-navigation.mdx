@@ -1,0 +1,62 @@
+---
+title: "Get the CRM sidebar"
+description: "Read the entries of the CRM sidebar the roles of the token owner allow."
+api: "GET /api/v1/crm/navigation"
+---
+
+<Info>
+  Scope `crm:read`. The entries follow the CRM roles of the token owner.
+</Info>
+
+
+
+
+## Response {#response}
+
+Status `200`.
+
+<ResponseField name="data.visibleKeys" type="string[]" required>
+  The keys of the sidebar entries the roles of the token owner allow.
+</ResponseField>
+
+<ResponseField name="data.canCreateLists" type="boolean" required>
+  Whether the token owner may create lists.
+</ResponseField>
+
+<ResponseField name="data.customTypes" type="object[]" required>
+  The custom record types: `key`, `label` and `icon`.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/crm/navigation" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "data": {
+    "visibleKeys": [
+      "company",
+      "person",
+      "opportunity",
+      "partner"
+    ],
+    "canCreateLists": true,
+    "customTypes": [
+      {
+        "key": "partner",
+        "label": "Partner",
+        "icon": "folder"
+      }
+    ]
+  }
+}
+```
+
+</ResponseExample>

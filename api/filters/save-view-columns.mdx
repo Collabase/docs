@@ -1,0 +1,59 @@
+---
+title: "Save the columns of a list"
+description: "Save the columns the person wants to see in a list."
+api: "PUT /api/v1/search/views/{viewKey}"
+---
+
+<Info>
+    Scope `me:write`, which apps never hold. The columns are the person's own setting.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="viewKey" type="string" required>
+    The key of the list, lower-case letters, digits, `:`, `_` and `-`, starting with a letter, up to 100 characters.
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="columns" type="object[]" required>
+    Up to 50 entries `{ "key": "dueDate" }`, each field once. An empty list resets the columns to the default.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with the saved columns. After an empty list `columns` is `null`.
+
+<ResponseField name="data.columns" type="object[] | null" required>
+    The saved columns, or `null` after a reset.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X PUT "https://your-collabase.ch/api/v1/search/views/tasks-list" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{ "columns": [{ "key": "key" }, { "key": "title" }] }'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "columns": [
+            {
+                "key": "key"
+            },
+            {
+                "key": "title"
+            }
+        ]
+    }
+}
+```
+
+</ResponseExample>

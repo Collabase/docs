@@ -1,0 +1,74 @@
+---
+title: "Get the booked time of a project"
+description: "Read the totals, the trailing daily chart and the latest entries of a project."
+api: "GET /api/v1/projects/{projectId}/time-summary"
+---
+
+<Info>
+    Scope `time:read`. The key acts as the person who issued it, who needs the right to see the work of the project. Whose entries the list shows follows the right to see all time of the space.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="projectId" type="string" required>
+    The `id` of the project, as returned by [List projects](/api/projects/list-projects).
+</ParamField>
+
+## Response {#response}
+
+The totals cover all booked time of the project. Without the right to see all time of the space, `recentEntries` lists only the entries of the person. The call takes no parameters.
+
+<ResponseField name="data.totalMinutes" type="integer" required>
+    All booked minutes of the project.
+</ResponseField>
+
+<ResponseField name="data.billableMinutes" type="integer" required>
+    The billable minutes.
+</ResponseField>
+
+<ResponseField name="data.dailyHours" type="object[]" required>
+    The trailing daily chart: `date` and `hours` per day.
+</ResponseField>
+
+<ResponseField name="data.recentEntries" type="object[]" required>
+    The latest entries: `id`, `taskTitle`, `description`, `date`, `duration`, `billable` and `userId`.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/projects/clx0proj01/time-summary" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "totalMinutes": 1260,
+        "billableMinutes": 960,
+        "dailyHours": [
+            {
+                "date": "2026-12-08",
+                "hours": 1.5
+            }
+        ],
+        "recentEntries": [
+            {
+                "id": "clx0time001",
+                "taskTitle": "Check login flow",
+                "description": null,
+                "date": "2026-12-08T09:00:00.000Z",
+                "duration": 90,
+                "billable": true,
+                "userId": "clx0user01"
+            }
+        ]
+    }
+}
+```
+
+</ResponseExample>

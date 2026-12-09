@@ -1,0 +1,40 @@
+---
+title: "Restore a deleted roadmap"
+description: "Bring a roadmap back from the deleted section."
+api: "POST /api/v1/roadmaps/{roadmapId}/restore"
+---
+
+<Info>
+    Scope `roadmaps:admin`, which an app never holds: an app answers `403` whatever it was granted. A roadmap the person cannot open answers `404 NOT_FOUND`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="roadmapId" type="string" required>
+    The ID of the roadmap.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with `{ "data": { "success": true } }`. Use `deleted=true` in [List all roadmaps](/api/roadmaps/list-roadmaps) to find the roadmaps the person could restore.
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/roadmaps/clx0road01/restore" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "success": true
+    }
+}
+```
+
+</ResponseExample>

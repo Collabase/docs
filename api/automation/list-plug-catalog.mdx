@@ -1,0 +1,71 @@
+---
+title: "List the plug catalog"
+description: "The plug catalog with what is installed."
+api: "GET /api/v1/automation/plugs/catalog"
+---
+
+<Info>
+    Scope `automation:read`. Reading the catalog installs nothing. A parameter the route does not know answers `422`.
+</Info>
+
+## Query parameters {#query}
+
+<ParamField query="q" type="string">
+    Narrows the plugs by typed text, up to 100 characters.
+</ParamField>
+
+<ParamField query="origin" type="string">
+    `CORE`, `COMMUNITY`, `COLLABASE` or `UPLOADED`.
+</ParamField>
+
+<ParamField query="installed" type="string">
+    `true` lists installed plugs only, `false` the ones that are not installed.
+</ParamField>
+
+## Response {#response}
+
+Status `200`.
+
+<ResponseField name="data.items" type="object[]" required>
+    `name`, `displayName`, `description`, `logo`, `origin`, `installedVersion`, `isSupported`, `versions` (each with `version`, `verdict` and `reason`), `updateAvailable` and `blocked`, the parts of an otherwise running plug that the sandbox cannot run.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/automation/plugs/catalog?origin=CORE&installed=true" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "items": [
+            {
+                "name": "@collabase/piece-http",
+                "displayName": "HTTP",
+                "description": "Call a web address.",
+                "logo": null,
+                "origin": "CORE",
+                "installedVersion": "1.0.0",
+                "isSupported": true,
+                "versions": [
+                    {
+                        "version": "1.0.0",
+                        "verdict": "ok",
+                        "reason": null
+                    }
+                ],
+                "updateAvailable": false,
+                "blocked": []
+            }
+        ]
+    }
+}
+```
+
+</ResponseExample>

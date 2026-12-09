@@ -1,0 +1,53 @@
+---
+title: "Get the figures of your own work"
+description: "Open, overdue and due-this-week counts of the work assigned to the person."
+api: "GET /api/v1/dashboard/task-stats"
+---
+
+<Info>
+  Scopes `dashboards:read` and `activity:read`; a token without the second one answers `403 INSUFFICIENT_SCOPE` and names it. The call runs as the person who issued the token and counts only projects the person reaches, so a total never gives away a project they cannot see.
+</Info>
+
+## Response {#response}
+
+Status `200`. A parameter the call does not know answers `422 VALIDATION_ERROR`.
+
+<ResponseField name="data.openCount" type="integer" required>
+  Open work items assigned to the person.
+</ResponseField>
+
+<ResponseField name="data.overdueCount" type="integer" required>
+  Open work items past their due date.
+</ResponseField>
+
+<ResponseField name="data.dueThisWeekCount" type="integer" required>
+  Open work items due this week.
+</ResponseField>
+
+<ResponseField name="data.activeProjectsCount" type="integer" required>
+  Active projects the person works in.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/dashboard/task-stats" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "openCount": 12,
+        "overdueCount": 2,
+        "dueThisWeekCount": 4,
+        "activeProjectsCount": 3
+    }
+}
+```
+
+</ResponseExample>

@@ -1,0 +1,67 @@
+---
+title: "Get the portfolio Gantt"
+description: "Read the Gantt rows of all portfolios or of the subtree below one portfolio."
+api: "GET /api/v1/portfolios/gantt"
+---
+
+<Info>
+    Scope `portfolios:read`. The key acts as the person who issued it. A guest or a service account sees no portfolio and gets `404`; rows come only from projects the person may open, and money only where they may see costs. While the portfolios module is off every call answers `404`. Rows of work items come only from projects the person may open.
+</Info>
+
+## Query parameters {#query}
+
+<ParamField query="portfolioId" type="string">
+    Limits the rows to the subtree below this portfolio. Without it all portfolios are shown.
+</ParamField>
+
+<ParamField query="cqlText" type="string">
+    A query that narrows the work items, up to 4,000 characters. A query that cannot run answers `422`.
+</ParamField>
+
+## Response {#response}
+
+<ResponseField name="data.rows" type="object[]" required>
+    The rows: `id`, `kind` (`portfolio`, `project` or `task`), `parentId`, `key`, `title`, `startDate`, `dueDate`, `priority`, `status`, `assignee`, `icon`, `spaceSlug` and `projectSlug`.
+</ResponseField>
+
+<ResponseField name="data.truncated" type="boolean" required>
+    `true` when the rows were cut.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/portfolios/gantt?portfolioId=clx0port001" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "rows": [
+            {
+                "id": "clx0proj01",
+                "kind": "project",
+                "parentId": "clx0port001",
+                "key": "WEB",
+                "title": "Website relaunch",
+                "startDate": "2026-10-01",
+                "dueDate": "2027-01-15",
+                "priority": null,
+                "status": null,
+                "assignee": null,
+                "icon": "🌐",
+                "spaceSlug": "company",
+                "projectSlug": "website-relaunch"
+            }
+        ],
+        "truncated": false
+    }
+}
+```
+
+</ResponseExample>

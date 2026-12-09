@@ -1,0 +1,70 @@
+---
+title: "Preview an unsaved gadget"
+description: "What a gadget would show with an unsaved configuration."
+api: "POST /api/v1/dashboards/{id}/gadgets/{gadgetId}/preview"
+---
+
+<Info>
+    Scope `dashboards:write`, because it needs the right to change the dashboard. Nothing is written. The scope check applies to what the draft would show, not to the stored gadget; without it the answer is `403 INSUFFICIENT_SCOPE` and names the scope.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="id" type="string" required>
+    The ID of the dashboard.
+</ParamField>
+
+<ParamField path="gadgetId" type="string" required>
+    The ID of the gadget. It must belong to the dashboard.
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="config" type="object" required>
+    The unsaved configuration. A configuration the save would refuse answers `422`.
+</ParamField>
+
+<ParamField body="type" type="string">
+    Another type the data allows.
+</ParamField>
+
+<ParamField body="page" type="integer">
+    The page of a result list, from `1`.
+</ParamField>
+
+## Response {#response}
+
+Status `200`.
+
+<ResponseField name="data.result" type="object" required>
+    What the gadget would show, in the shape of one entry of [Load the data of several gadgets](/api/dashboards/get-gadgets-data).
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/dashboards/clx0xxxx01/gadgets/clx0gadg01/preview" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{ "config": {}, "page": 1 }'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "result": {
+            "status": "ok",
+            "data": {
+                "value": 42
+            },
+            "computedAt": "2026-12-01T09:00:00.000Z"
+        }
+    }
+}
+```
+
+</ResponseExample>

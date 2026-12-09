@@ -1,0 +1,46 @@
+---
+title: "Invite a guest"
+description: "Invite a person from outside the organization to see one project."
+api: "POST /api/v1/projects/{projectId}/guests"
+---
+
+<Info>
+    Scope `projects:admin`, which apps never receive, because these calls change who may enter the instance. The person who issued the key needs the right to manage the guests of the project. A project the person cannot open answers `404`, one they cannot manage `403`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="projectId" type="string" required>
+    The project.
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="email" type="string" required>
+    The address of the guest.
+</ParamField>
+
+<ParamField body="grants" type="object" required>
+    The three switches `canComment`, `canEditTasks` and `canReadDocs`, each a boolean. Viewing is implied; a key for it is refused.
+</ParamField>
+
+<ParamField body="expiresOn" type="string | null">
+    The last day of access, `YYYY-MM-DD`, not in the past.
+</ParamField>
+
+No other field is accepted.
+
+## Response {#response}
+
+Status `201` with `{ "data": { "invited": true } }`. The answer is the same for every address, so it never reveals whether one has an account. Too many invitations answer `429`.
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/projects/clx0proj01/guests" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{ "email": "partner@example.com", "grants": { "canComment": true, "canEditTasks": false, "canReadDocs": true }, "expiresOn": "2027-03-31" }'
+```
+
+</RequestExample>

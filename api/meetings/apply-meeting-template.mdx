@@ -1,0 +1,64 @@
+---
+title: "Apply a template to a meeting"
+description: "Add the agenda and invitees of a template to a meeting."
+api: "POST /api/v1/meetings/{meetingId}/templates/apply"
+---
+
+<Info>
+  Scope `meetings:write`. The token owner needs the right to edit the meeting; it must not be closed or cancelled (`409 MEETING_NOT_WRITABLE`). A meeting the token owner may not see answers `404`. A body with unknown fields answers `422`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="meetingId" type="string" required>
+  The meeting.
+</ParamField>
+
+
+
+## Body parameters {#body}
+
+<ParamField body="templateId" type="string" required>
+  A template offered for the meeting, as listed by [List meeting templates](/api/meetings/list-meeting-templates). One the token owner may not use answers `404`.
+</ParamField>
+
+## Response {#response}
+
+Status `200`. Nothing that is already on the meeting changes or is removed. Invitees who cannot see the meeting are left out. A result with more than 500 participants answers `400 VALIDATION_ERROR`.
+
+<ResponseField name="data.addedItems" type="integer" required>
+  The agenda sections and items added.
+</ResponseField>
+
+<ResponseField name="data.addedParticipants" type="integer" required>
+  The invitees added.
+</ResponseField>
+
+<ResponseField name="data.skippedParticipants" type="string[]" required>
+  The names of the invitees left out.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/meetings/cm2meet0001abcd/templates/apply" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"templateId":"cm3tpl00001"}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "data": {
+    "addedItems": 4,
+    "addedParticipants": 2,
+    "skippedParticipants": []
+  }
+}
+```
+
+</ResponseExample>

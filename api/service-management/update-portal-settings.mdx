@@ -1,0 +1,168 @@
+---
+title: "Change the portal settings"
+description: "Save the portal settings you send."
+api: "PUT /api/v1/projects/{projectId}/service/portal"
+---
+
+<Info>
+  Scope `service:write`. All portal settings calls need the right to change the project settings, also the reads. Without the Service Management app, for an unknown project, for a project that is no service project and for one the person cannot reach, the call answers `404`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="projectId" type="string" required>
+  The `id` of the service project.
+</ParamField>
+
+## Body parameters {#body}
+
+Every key is optional, so one switch can be saved on its own. A body or query parameter the call does not know answers `422`.
+
+<ParamField body="enabled" type="boolean">
+  Whether the portal is on.
+</ParamField>
+
+<ParamField body="title" type="string | null">
+  At most 80 characters.
+</ParamField>
+
+<ParamField body="greeting" type="string | null">
+  At most 500 characters.
+</ParamField>
+
+<ParamField body="logoUrl" type="string | null">
+  The address of an image the app already stores for the portal, below `/api/uploads/portal/`. Uploading the image is not part of the public API.
+</ParamField>
+
+<ParamField body="bannerUrl" type="string | null">
+  Same rules as `logoUrl`.
+</ParamField>
+
+<ParamField body="accentPreset" type="string">
+  A theme preset id other than `custom`.
+</ParamField>
+
+<ParamField body="selfSignup" type="string">
+  `OFF`, `OPEN` or `DOMAINS`.
+</ParamField>
+
+<ParamField body="kbRootPageId" type="string | null">
+  The knowledge base as one page. A page the person cannot read answers `403`. Send `kbSpaceId` with it; do not combine it with `kbWholeSpaceId`.
+</ParamField>
+
+<ParamField body="kbSpaceId" type="string">
+  The space the root page lies in. Only together with a page.
+</ParamField>
+
+<ParamField body="kbWholeSpaceId" type="string | null">
+  The knowledge base as a whole space.
+</ParamField>
+
+<ParamField body="autoTransitions" type="boolean">
+  Whether customer replies move the ticket between statuses.
+</ParamField>
+
+<ParamField body="waitingStatusId" type="string | null">
+  A status of the workflow.
+</ParamField>
+
+<ParamField body="inProgressStatusId" type="string | null">
+  A status of the workflow.
+</ParamField>
+
+<ParamField body="resolvedStatusId" type="string | null">
+  A status of the workflow.
+</ParamField>
+
+<ParamField body="closedStatusId" type="string | null">
+  A status of the workflow.
+</ParamField>
+
+<ParamField body="showAssignee" type="boolean">
+  Whether customers see the assignee.
+</ParamField>
+
+<ParamField body="agentId" type="string | null">
+  The agent of the portal.
+</ParamField>
+
+<ParamField body="mailRequestFormId" type="string | null">
+  The request form of tickets opened by mail.
+</ParamField>
+
+<ParamField body="roadmapProjectId" type="string | null">
+  The project of the public roadmap.
+</ParamField>
+
+<ParamField body="roadmapTaskTypeId" type="string | null">
+  The work item type of the roadmap.
+</ParamField>
+
+<ParamField body="roadmapColumns" type="object[]">
+  The columns of the roadmap.
+</ParamField>
+
+<ParamField body="roadmapPublicFieldIds" type="string[]">
+  The custom fields shown publicly.
+</ParamField>
+
+<ParamField body="roadmapVisibility" type="string">
+  Who sees the roadmap.
+</ParamField>
+
+<ParamField body="roadmapMeta" type="object">
+  Texts of the roadmap page.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with the settings after the change, in the shape of [Get the portal settings](/api/service-management/get-portal-settings). Choosing both a page and a whole space as knowledge base answers `422`.
+
+<ResponseField name="data" type="object" required>
+  `enabled`, `title`, `greeting`, `logoUrl`, `bannerUrl`, `accentPreset`, `selfSignup`, `knowledgeBase`, `autoTransitions`, the status ids `waitingStatusId`, `inProgressStatusId`, `resolvedStatusId` and `closedStatusId`, `showAssignee`, `statuses` (the workflow statuses to pick from), `roadmap`, `agent`, `mailRequestFormId` and `mailRequestForms`.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X PUT "https://your-collabase.ch/api/v1/projects/clx0proj01/service/portal" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"enabled": true, "selfSignup": "DOMAINS"}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "enabled": true,
+        "title": "Help centre",
+        "greeting": null,
+        "logoUrl": null,
+        "bannerUrl": null,
+        "accentPreset": "lime",
+        "selfSignup": "DOMAINS",
+        "knowledgeBase": null,
+        "autoTransitions": false,
+        "waitingStatusId": null,
+        "inProgressStatusId": null,
+        "resolvedStatusId": null,
+        "closedStatusId": null,
+        "showAssignee": false,
+        "statuses": [
+            {
+                "id": "clx0stat01",
+                "name": "Open"
+            }
+        ],
+        "agent": null,
+        "mailRequestFormId": null,
+        "mailRequestForms": []
+    }
+}
+```
+
+</ResponseExample>

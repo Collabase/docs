@@ -1,0 +1,58 @@
+---
+title: "Remove a role from a test project"
+description: "Remove one role row of a test project."
+api: "DELETE /api/v1/test-management/projects/{projectId}/roles"
+---
+
+<Info>
+  Scope `tests:write`. The person needs the same right as in the app: space administrators change rules and roles. An app is refused with `403 NOT_AVAILABLE_TO_APPS`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="projectId" type="string" required>
+  The `id` of the test project, as returned by [List test projects](/api/test-management/list-projects).
+</ParamField>
+
+## Body parameters {#body}
+
+Bodies are strict: an unknown field answers `422`.
+
+<ParamField body="roleId" type="string" required>
+  The `id` of the role row.
+</ParamField>
+
+<ParamField body="confirmOpen" type="boolean">
+  Confirms that removing the last row opens the project to every space member.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with the role rows after the change.
+
+<ResponseField name="data.items" type="object[]" required>
+  The role rows: `id`, `userId`, `groupId`, `subjectName`, `subjectImage` and `role` (`TESTER`, `MANAGER` or `REVIEWER`).
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X DELETE "https://your-collabase.ch/api/v1/test-management/projects/tp_1/roles" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"roleId": "rl_1", "confirmOpen": true}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "items": []
+    }
+}
+```
+
+</ResponseExample>

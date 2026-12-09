@@ -1,0 +1,77 @@
+---
+title: "List intranet news"
+description: "News posts of the news space, newest first, one page at a time."
+api: "GET /api/v1/intranet/news"
+---
+
+<Info>
+  Scope `intranet:read`. The call runs as the person who issued the token and needs the right to use the Intranet app. Without the app the call answers `404 NOT_FOUND`, as if it did not exist.
+</Info>
+
+## Query parameters {#query}
+
+<ParamField query="label" type="string">
+  Only posts with this label (1 to 100 characters).
+</ParamField>
+
+<ParamField query="limit" type="integer">
+  Entries per page. Defaults to 20 and is cut down to 100.
+</ParamField>
+
+<ParamField query="cursor" type="string">
+  The `nextCursor` of the previous page.
+</ParamField>
+
+## Response {#response}
+
+Status `200`. A post whose page the person may no longer open is left out. Without a news space the list is empty. Unknown parameters answer `422 VALIDATION_ERROR`.
+
+<ResponseField name="data.items" type="object[]" required>
+  The posts, newest first: `id`, `title`, `icon`, `createdAt`, `updatedAt`, `publishedAt`, `author` (`name`, `image` or `null`) and `labels` (`id`, `name`, `color`).
+</ResponseField>
+
+<ResponseField name="data.nextCursor" type="string | null" required>
+  Pass it as `cursor` for the next page. `null` on the last page.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/intranet/news?limit=5" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "items": [
+            {
+                "id": "clx0page01",
+                "title": "New office hours",
+                "icon": null,
+                "createdAt": "2026-11-05T09:00:00.000Z",
+                "updatedAt": "2026-11-05T09:00:00.000Z",
+                "publishedAt": "2026-11-05T09:00:00.000Z",
+                "author": {
+                    "name": "Alex Example",
+                    "image": null
+                },
+                "labels": [
+                    {
+                        "id": "clx0label01",
+                        "name": "HR",
+                        "color": null
+                    }
+                ]
+            }
+        ],
+        "nextCursor": null
+    }
+}
+```
+
+</ResponseExample>

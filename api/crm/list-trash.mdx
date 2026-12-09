@@ -1,0 +1,64 @@
+---
+title: "List the CRM trash"
+description: "Read the deleted records of the types the token owner may delete, one page at a time."
+api: "GET /api/v1/crm/trash"
+---
+
+<Info>
+  Scope `crm:read`. Only records of types the token owner may delete are listed. Emptying the trash stays in the app. Query parameters that are not listed answer `422`.
+</Info>
+
+
+## Query parameters {#query}
+
+<ParamField query="typeKey" type="string">
+  Only the records of this type.
+</ParamField>
+
+<ParamField query="cursor" type="string">
+  The `nextCursor` of the previous page. Leave it out for the first page.
+</ParamField>
+
+
+## Response {#response}
+
+Status `200` with one page, 50 records at most.
+
+<ResponseField name="data.items" type="object[]" required>
+  One entry per record: `id`, `title`, `typeKey`, `deletedAt`, `deletedByName` and `purgeAt`, the moment the daily job deletes it for good.
+</ResponseField>
+
+<ResponseField name="data.nextCursor" type="string | null" required>
+  Pass it as `cursor` to read the next page. `null` on the last page.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/crm/trash?typeKey=company" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "data": {
+    "items": [
+      {
+        "id": "cm3rec0001",
+        "title": "Beispiel AG",
+        "typeKey": "company",
+        "deletedAt": "2026-12-05T10:00:00.000Z",
+        "deletedByName": "Anna Muster",
+        "purgeAt": "2027-01-04T10:00:00.000Z"
+      }
+    ],
+    "nextCursor": null
+  }
+}
+```
+
+</ResponseExample>

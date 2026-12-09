@@ -1,0 +1,54 @@
+---
+title: "Update a quick filter"
+description: "Change the label, query or position of a quick filter."
+api: "PATCH /api/v1/projects/{projectId}/quick-filters/{id}"
+---
+
+<Info>
+    Scope `projects:write`. The person who issued the key needs the right to manage the project settings, which guests never have. A project that follows a template answers `409 PROJECT_LOCKED_BY_TEMPLATE`: detach it first. A project the person cannot open answers `404`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="projectId" type="string" required>
+    The project.
+</ParamField>
+
+<ParamField path="id" type="string" required>
+    The quick filter. An unknown filter answers `404`.
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="name" type="string">
+    The tab label, 1 to 60 characters.
+</ParamField>
+
+<ParamField body="cqlText" type="string">
+    The query, up to 4000 characters.
+</ParamField>
+
+<ParamField body="searchFilterId" type="string">
+    A saved filter the person may read; its query is copied.
+</ParamField>
+
+<ParamField body="order" type="number">
+    The tab position.
+</ParamField>
+
+All fields are optional. Give `cqlText` or `searchFilterId`, not both. No other field is accepted.
+
+## Response {#response}
+
+Status `200` with the entry in the shape of [List quick filters](/api/projects/list-quick-filters). A query that does not work in this project answers `422 QUICK_FILTER_INVALID_QUERY`, a saved filter that does not exist or may not be used `422 QUICK_FILTER_NOT_ACCESSIBLE`.
+
+<RequestExample>
+
+```bash cURL
+curl -X PATCH "https://your-collabase.ch/api/v1/projects/clx0proj01/quick-filters/clx0qf0001" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{ "name": "Assigned to me" }'
+```
+
+</RequestExample>

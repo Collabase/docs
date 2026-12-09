@@ -1,0 +1,55 @@
+---
+title: "Decide an approval"
+description: "Approve or reject the current approval of a ticket as a named approver."
+api: "POST /api/v1/tasks/{taskId}/approval/decision"
+---
+
+<Info>
+  Scope `service:write`. The decision belongs to the person, so an app is refused with `403` whatever it was granted. Without the Service Management app, for an unknown ticket, for one that is no service ticket and for one the person cannot reach, the call answers `404`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="taskId" type="string" required>
+  The `id` of the service ticket.
+</ParamField>
+
+## Body parameters {#body}
+
+A body or query parameter the call does not know answers `422`.
+
+<ParamField body="decision" type="string" required>
+  `APPROVED` or `REJECTED`.
+</ParamField>
+
+<ParamField body="reason" type="string">
+  At most 2000 characters.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with the `approvalId` and the `status` the approval has now (`PENDING`, `APPROVED` or `REJECTED`). Anyone who is not a named approver answers `403`, an approval that was decided already `409`.
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/tasks/clx0task01/approval/decision" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"decision": "APPROVED"}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "approvalId": "clx0appr01",
+        "status": "APPROVED"
+    }
+}
+```
+
+</ResponseExample>

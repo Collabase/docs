@@ -1,0 +1,72 @@
+---
+title: "Get the workflow of a work item"
+description: "Read the statuses and transitions of the workflow a work item runs on."
+api: "GET /api/v1/tasks/{taskId}/workflow"
+---
+
+<Info>
+    Scope `tasks:read`. The key acts as the person who issued it, with that person's rights. A work item the person may not open answers `404`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="taskId" type="string" required>
+    The `id` of the work item.
+</ParamField>
+
+## Response {#response}
+
+Conditions, validators and approval settings are not part of the answer, only the structure.
+
+<ResponseField name="data.currentStatusId" type="string" required>
+    The status the work item is in.
+</ResponseField>
+
+<ResponseField name="data.workflow" type="object | null" required>
+    The workflow with `id`, `name`, `statuses` (`id`, `name`, `color`, `category` of `TODO`, `ACTIVE`, `DONE` or `CLOSED`, `positionX`, `positionY`) and `transitions` (`id`, `name`, `sourceStatusId`, `targetStatusId`, `sourceHandle`, `targetHandle`). `null` when the project has none.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/tasks/clx0task001/workflow" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "currentStatusId": "clx0stat01",
+        "workflow": {
+            "id": "clx0wf0001",
+            "name": "Default",
+            "statuses": [
+                {
+                    "id": "clx0stat01",
+                    "name": "To do",
+                    "color": "gray",
+                    "category": "TODO",
+                    "positionX": 0,
+                    "positionY": 0
+                }
+            ],
+            "transitions": [
+                {
+                    "id": "clx0trans01",
+                    "name": "Start",
+                    "sourceStatusId": "clx0stat01",
+                    "targetStatusId": "clx0stat02",
+                    "sourceHandle": null,
+                    "targetHandle": null
+                }
+            ]
+        }
+    }
+}
+```
+
+</ResponseExample>

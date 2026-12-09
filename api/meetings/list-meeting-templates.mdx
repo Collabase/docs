@@ -1,0 +1,53 @@
+---
+title: "List meeting templates"
+description: "Read the templates offered for a meeting."
+api: "GET /api/v1/meetings/templates"
+---
+
+<Info>
+  Scope `meetings:read`. A meeting the token owner may not see answers `404`, exactly like one that does not exist. Query parameters that are not listed answer `422`.
+</Info>
+
+
+## Query parameters {#query}
+
+<ParamField query="meetingId" type="string" required>
+  The meeting the templates are offered for.
+</ParamField>
+
+
+## Response {#response}
+
+Status `200` with at most 100 templates: the token owner's own, those shared in the space of the meeting and the system-wide ones.
+
+<ResponseField name="data" type="object[]" required>
+  One entry per template: `id`, `name`, `scope` (`PERSONAL`, `SPACE` or `SYSTEM`), `canManage`, `canShareInSpace` (not yet shared in the space of the meeting, and the token owner administers that space) and `canShareWithEveryone`.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/meetings/templates?meetingId=cm2meet0001abcd" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "data": [
+    {
+      "id": "cm3tpl00001",
+      "name": "Weekly sync",
+      "scope": "PERSONAL",
+      "canManage": true,
+      "canShareInSpace": true,
+      "canShareWithEveryone": false
+    }
+  ]
+}
+```
+
+</ResponseExample>

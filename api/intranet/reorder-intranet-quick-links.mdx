@@ -1,0 +1,69 @@
+---
+title: "Reorder the quick links"
+description: "Put the quick links in a new order."
+api: "POST /api/v1/intranet/quick-links/reorder"
+---
+
+<Info>
+  Scope `intranet:write`. The person who issued the token needs the Intranet admin role. Without it, or without the Intranet app, the call answers `404 NOT_FOUND`, as if the intranet did not exist.
+</Info>
+
+## Body parameters {#body}
+
+Unknown fields answer `422 VALIDATION_ERROR`; an id named twice does too.
+
+<ParamField body="ids" type="string[]" required>
+  The ids of the links in the new order, each link once, 1 to 200 entries.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with the links in the new order. An id that is no quick link answers `404` before anything is reordered.
+
+<ResponseField name="data.items" type="object[]" required>
+  The links, each in the shape of [Create a quick link](/api/intranet/create-intranet-quick-link).
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/intranet/quick-links/reorder" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"ids": ["clx0link02", "clx0link01"]}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "items": [
+            {
+                "id": "clx0link02",
+                "title": "Time sheet",
+                "url": "/time",
+                "icon": null,
+                "imageUrl": null,
+                "description": null,
+                "order": 0,
+                "openInNew": false
+            },
+            {
+                "id": "clx0link01",
+                "title": "Time sheet",
+                "url": "/time",
+                "icon": null,
+                "imageUrl": null,
+                "description": null,
+                "order": 1,
+                "openInNew": false
+            }
+        ]
+    }
+}
+```
+
+</ResponseExample>

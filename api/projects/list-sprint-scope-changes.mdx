@@ -1,0 +1,61 @@
+---
+title: "List sprint scope changes"
+description: "The work items added to or removed from a sprint after it began."
+api: "GET /api/v1/projects/{projectId}/sprints/{sprintId}/scope-changes"
+---
+
+<Info>
+    Scope `sprints:read`. The key acts as the person who issued it. The scope log names work items, so the person needs the right to see the work of the project; without it the call answers `403`. A project the person cannot open answers `404`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="projectId" type="string" required>
+    The project.
+</ParamField>
+
+<ParamField path="sprintId" type="string" required>
+    The sprint, a UUID. An unknown sprint answers `404`.
+</ParamField>
+
+The call takes no query parameters; an unknown one answers `422`.
+
+## Response {#response}
+
+<ResponseField name="data.items" type="object[]" required>
+    One entry per change: `id`, `action` (`SPRINT_TASK_ADDED` or `SPRINT_TASK_REMOVED`), `taskId`, `taskKey`, `taskTitle`, `storyPoints`, `tshirtSize`, `timeEstimate`, `user` (`id`, `name`, `image`) and `createdAt`.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/projects/clx0proj01/sprints/7f1c2d1e-0000-4000-8000-000000000001/scope-changes" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "items": [
+            {
+                "id": "clx0log001",
+                "action": "SPRINT_TASK_ADDED",
+                "taskId": "9a1b2c3d-0000-4000-8000-000000000011",
+                "taskKey": "WEB-12",
+                "taskTitle": "Landing page",
+                "storyPoints": 5,
+                "tshirtSize": null,
+                "timeEstimate": null,
+                "user": { "id": "clx0user01", "name": "Anna Keller", "image": null },
+                "createdAt": "2026-11-05T09:00:00.000Z"
+            }
+        ]
+    }
+}
+```
+
+</ResponseExample>

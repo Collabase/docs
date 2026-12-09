@@ -1,0 +1,65 @@
+---
+title: "Update a lane"
+description: "Change the name, colour or place of a lane."
+api: "PATCH /api/v1/roadmaps/{roadmapId}/lanes/{laneId}"
+---
+
+<Info>
+    Scope `roadmaps:write`. The person needs the edit level on the roadmap: a roadmap they cannot open answers `404 NOT_FOUND`, one they may only view answers `403` on every change, and an id that belongs to another roadmap never opens anything. A body with a field the route does not know, or a value that does not fit, answers `422`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="roadmapId" type="string" required>
+    The ID of the roadmap.
+</ParamField>
+
+<ParamField path="laneId" type="string" required>
+    The ID of the lane. It must belong to the roadmap.
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="name" type="string">
+    1 to 120 characters.
+</ParamField>
+
+<ParamField body="color" type="string">
+    A colour name.
+</ParamField>
+
+<ParamField body="order" type="number">
+    The place of the lane.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with the lane as in [Add a lane](/api/roadmaps/create-lane). Send at least one field.
+
+<RequestExample>
+
+```bash cURL
+curl -X PATCH "https://your-collabase.ch/api/v1/roadmaps/clx0road01/lanes/clx0lane01" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{ "name": "Platform and data" }'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "id": "clx0lane02",
+        "roadmapId": "clx0road01",
+        "name": "Platform and data",
+        "color": "zinc",
+        "order": 2,
+        "updatedAt": "2026-12-02T09:00:00.000Z"
+    }
+}
+```
+
+</ResponseExample>

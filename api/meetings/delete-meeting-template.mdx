@@ -1,0 +1,46 @@
+---
+title: "Delete a meeting template"
+description: "Delete one of the token owner's own templates."
+api: "DELETE /api/v1/meetings/templates/{templateId}"
+---
+
+<Info>
+  Scope `meetings:write`. Only the owner of a template deletes it. Another template answers `403`, or `404` when the token owner may not use it.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="templateId" type="string" required>
+  The template.
+</ParamField>
+
+
+
+## Response {#response}
+
+Status `200` with the id of the deleted template.
+
+<ResponseField name="data.id" type="string" required>
+  The deleted template.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X DELETE "https://your-collabase.ch/api/v1/meetings/templates/cm3tpl00001" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "data": {
+    "id": "cm3tpl00001"
+  }
+}
+```
+
+</ResponseExample>

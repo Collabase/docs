@@ -1,0 +1,66 @@
+---
+title: "Link an object to an initiative"
+description: "Link a project, work item, portfolio or page the person can see to an initiative."
+api: "POST /api/v1/roadmaps/{roadmapId}/initiatives/{initiativeId}/links"
+---
+
+<Info>
+    Scope `roadmaps:write`. The person needs the edit level on the roadmap: a roadmap they cannot open answers `404 NOT_FOUND`, one they may only view answers `403` on every change, and an id that belongs to another roadmap never opens anything. A body with a field the route does not know, or a value that does not fit, answers `422`. The key also needs the read scope of the kind: `projects:read` for a `PROJECT`, `tasks:read` for a `TASK`, `portfolios:read` for a `PORTFOLIO` and `docs:read` for a `PAGE`; otherwise the call answers `403`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="roadmapId" type="string" required>
+    The ID of the roadmap.
+</ParamField>
+
+<ParamField path="initiativeId" type="string" required>
+    The ID of the initiative. It must belong to the roadmap.
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="targetKind" type="string" required>
+    `PROJECT`, `TASK`, `PORTFOLIO` or `PAGE`.
+</ParamField>
+
+<ParamField body="targetId" type="string" required>
+    The ID of the object. The person must be able to see it.
+</ParamField>
+
+## Response {#response}
+
+Status `201` with the link: `id`, `initiativeId`, `targetKind`, `targetId` and `verdict` (`status` `visible` with `title`, `key`, `location` and `href`, or `hidden`, or `deleted`). An initiative holds at most 20 links; one more answers `409`. Find candidates with [List the objects an initiative can link](/api/roadmaps/list-link-targets).
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/roadmaps/clx0road01/initiatives/clx0init01/links" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{ "targetKind": "PROJECT", "targetId": "clx0proj01" }'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 201
+{
+    "data": {
+        "id": "clx0link01",
+        "initiativeId": "clx0init01",
+        "targetKind": "PROJECT",
+        "targetId": "clx0proj01",
+        "verdict": {
+            "status": "visible",
+            "title": "Website relaunch",
+            "key": "WEB",
+            "location": "Marketing",
+            "href": "/projects/website-relaunch"
+        }
+    }
+}
+```
+
+</ResponseExample>

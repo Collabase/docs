@@ -1,0 +1,44 @@
+---
+title: "Withdraw a guest share"
+description: "Withdraw the share of a page from the guests of a project."
+api: "DELETE /api/v1/pages/{id}/guest-share/{projectId}"
+---
+
+<Info>
+    Scope `docs:admin`. Apps never receive an admin scope, so only the token of a person can call this. The key acts as the person who issued it. A page the owner may not open answers `404`. The owner needs the right to edit the page (`403` without it). The change is written to the audit log.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="id" type="string" required>
+    The `id` of the page, as returned by [List pages](/api/pages/list-pages).
+</ParamField>
+
+<ParamField path="projectId" type="string" required>
+    The `id` of the project, as returned by [List guest shares of a page](/api/pages/list-guest-shares).
+</ParamField>
+
+## Response {#response}
+
+Status `200` with `{ "data": { "shared": false } }`. A project the page is not shared with answers `404`.
+
+<RequestExample>
+
+```bash cURL
+curl -X DELETE "https://your-collabase.ch/api/v1/pages/clx0page01/guest-share/clx0proj01" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "shared": false
+    }
+}
+```
+
+</ResponseExample>

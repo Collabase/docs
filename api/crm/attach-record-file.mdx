@@ -1,0 +1,102 @@
+---
+title: "Attach a file to a record"
+description: "Upload a file to a CRM record as multipart form data."
+api: "POST /api/v1/crm/records/{id}/files"
+---
+
+<Info>
+  Scope `crm:write`. The token owner needs the right to change records of the type of the record. A record that does not exist, is in the trash or is hidden by the roles answers `404 CRM_NOT_FOUND`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="id" type="string" required>
+  The record.
+</ParamField>
+
+
+
+## Body parameters {#body}
+
+Send `multipart/form-data`.
+
+<ParamField body="file" type="file" required>
+  The multipart part `file`. Up to 25 MB. An empty file and a program (such as `.exe`, `.sh` or `.jar`) are refused. The type is decided by the content, not by what the client declares, and a name longer than 255 characters is cut and keeps its extension.
+</ParamField>
+
+## Response {#response}
+
+Status `201` with the file. A record holds up to 500 files. A file over the size limit, an empty or refused file, a missing part `file` and a record that holds too many files answer `422`. Without the right to change the record the answer is `403`.
+
+<ResponseField name="data.id" type="string" required>
+  The file.
+</ResponseField>
+
+<ResponseField name="data.recordId" type="string" required>
+  The record it is attached to.
+</ResponseField>
+
+<ResponseField name="data.filename" type="string" required>
+  The stored name, without a path.
+</ResponseField>
+
+<ResponseField name="data.mimeType" type="string" required>
+  The type decided from the content.
+</ResponseField>
+
+<ResponseField name="data.size" type="integer" required>
+  Size in bytes.
+</ResponseField>
+
+<ResponseField name="data.url" type="string" required>
+  The in-app address of the file. A token does not use it: read the file with [Download a record file](/api/crm/download-record-file).
+</ResponseField>
+
+<ResponseField name="data.createdAt" type="string" required>
+  ISO 8601 in UTC.
+</ResponseField>
+
+<ResponseField name="data.author" type="object | null" required>
+  `id` and `name` of the person who attached it.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/crm/records/cm3rec0001/files" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -F "file=@contract.pdf"
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 201
+{
+  "data": {
+    "id": "cm3file001",
+    "recordId": "cm3rec0001",
+    "filename": "contract.pdf",
+    "mimeType": "application/pdf",
+    "size": 84213,
+    "url": "/api/crm/files/cm3file001",
+    "createdAt": "2026-12-09T08:15:00.000Z",
+    "author": {
+      "id": "cm1user001",
+      "name": "Anna Muster"
+    }
+  }
+}
+```
+
+```json 404
+{
+  "error": {
+    "code": "CRM_NOT_FOUND",
+    "message": "CRM record not found"
+  }
+}
+```
+
+</ResponseExample>

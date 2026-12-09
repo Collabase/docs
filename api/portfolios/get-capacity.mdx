@@ -1,0 +1,82 @@
+---
+title: "Get the capacity of people or teams"
+description: "Read the load of people or teams over a window of at most 180 days."
+api: "GET /api/v1/capacity"
+---
+
+<Info>
+    Scope `capacity:read`. The planner right of the person applies: without it the call answers `403`. While the portfolios module is off every call answers `404`. Work in projects the person cannot open is masked.
+</Info>
+
+## Query parameters {#query}
+
+<ParamField query="start" type="string" required>
+    The first day of the window, `YYYY-MM-DD`.
+</ParamField>
+
+<ParamField query="days" type="integer" default="28">
+    The length of the window, `1` to `180`.
+</ParamField>
+
+<ParamField query="mode" type="string" default="users">
+    `users` or `teams`.
+</ParamField>
+
+<ParamField query="teams" type="string">
+    A comma-separated list of team ids that narrows the rows.
+</ParamField>
+
+## Response {#response}
+
+At most 500 rows.
+
+<ResponseField name="data.items" type="object[]" required>
+    One row per person (`kind: user`) or team (`kind: team`) with the capacity per day after holidays and absences (`dailyCapacity`), the planned load (`dailyLoads`), the work (`tasks`), the `unscheduled` work and, for a person, the `absences`.
+</ResponseField>
+
+<ResponseField name="data.truncated" type="boolean" required>
+    `true` when more than 500 rows match.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/capacity?start=2026-12-14&days=14&mode=users" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "items": [
+            {
+                "kind": "user",
+                "id": "clx0user01",
+                "name": "Anna Muster",
+                "avatar": null,
+                "capacityHoursDaily": 8,
+                "weeklyLimitHours": 40,
+                "dailyCapacity": [
+                    8,
+                    8
+                ],
+                "dailyLoads": [
+                    6,
+                    9
+                ],
+                "tasks": [],
+                "unscheduled": [],
+                "unscheduledTruncated": false,
+                "absences": []
+            }
+        ],
+        "truncated": false
+    }
+}
+```
+
+</ResponseExample>

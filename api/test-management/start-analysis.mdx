@@ -1,0 +1,69 @@
+---
+title: "Start a requirements analysis"
+description: "Start a requirements analysis (RTM) that turns pages of a Space into modules, requirements and test case designs."
+api: "POST /api/v1/test-management/analyses"
+---
+
+<Info>
+  Scope `tests:write`. The call acts as the person who issued the token and needs the same right as the app. Creating needs the right to create test cases in the Space. The analysis runs in the background. A Space the person may not use answers `403`. An app is refused with `403 NOT_AVAILABLE_TO_APPS`. The AI use belongs to a person.
+</Info>
+
+## Body parameters {#body}
+
+Bodies are strict: an unknown field answers `422`.
+
+<ParamField body="spaceId" type="string" required>
+  The Space whose pages are the sources.
+</ParamField>
+
+<ParamField body="title" type="string" required>
+  1 to 200 characters.
+</ParamField>
+
+<ParamField body="pageIds" type="string[]" required>
+  Pages of that Space. Pages and files together are 1 to 5 sources.
+</ParamField>
+
+<ParamField body="files" type="object[]">
+  Uploaded sources as `name` and `text`, from [Extract the text of a file](/api/test-management/extract-source-text).
+</ParamField>
+
+<ParamField body="answers" type="object" required>
+  `roles` (at most 10 role names), `focus` (optional text, at most 2000 characters), `detailLevel` (`COMPACT`, `STANDARD` or `THOROUGH`), `extraColumns` (at most 8 names of at most 40 characters) and `outputLanguage` (a supported locale).
+</ParamField>
+
+## Response {#response}
+
+Status `201` with the `number` of the analysis and `truncatedSourceIds`, the sources that were cut to fit the limit. A request is refused with `422` and one of these codes: `EMPTY_SOURCES`, `AI_UNAVAILABLE`, `JOBS_UNAVAILABLE`, `AI_BUDGET_EXCEEDED`.
+
+<ResponseField name="data.number" type="integer" required>
+  The number of the analysis.
+</ResponseField>
+
+<ResponseField name="data.truncatedSourceIds" type="string[]" required>
+  Sources that were truncated.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/test-management/analyses" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"spaceId": "spc_123", "title": "Checkout", "pageIds": ["pg_1"], "answers": {"roles": ["Buyer"], "detailLevel": "STANDARD", "extraColumns": [], "outputLanguage": "en"}}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 201
+{
+    "data": {
+        "number": 12,
+        "truncatedSourceIds": []
+    }
+}
+```
+
+</ResponseExample>

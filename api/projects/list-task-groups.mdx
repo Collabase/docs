@@ -1,0 +1,44 @@
+---
+title: "List task groups"
+description: "The task groups that divide the board of a project into lanes."
+api: "GET /api/v1/projects/{projectId}/task-groups"
+---
+
+<Info>
+    Scope `projects:read`. A project the person who issued the key cannot open answers `404`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="projectId" type="string" required>
+    The project.
+</ParamField>
+
+An unknown query parameter answers `422`.
+
+## Response {#response}
+
+<ResponseField name="data.items" type="object[]" required>
+    Up to 500 groups ordered by `order`: `id`, `name`, `order` and `projectId`.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/projects/clx0proj01/task-groups" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "items": [{ "id": "clx0group01", "name": "Frontend", "order": 0, "projectId": "clx0proj01" }]
+    }
+}
+```
+
+</ResponseExample>

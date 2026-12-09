@@ -1,0 +1,62 @@
+---
+title: "List the audit trail of a workspace"
+description: "One page of the audit trail of a workspace, newest first."
+api: "GET /api/v1/automation/workspaces/{workspaceId}/audit"
+---
+
+<Info>
+    Scope `automation:admin`, which an app never holds: an app answers `403` whatever it was granted. The key acts as the person who issued it, who needs the admin role in the workspace. A workspace the person cannot see answers `404 NOT_FOUND`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="workspaceId" type="string" required>
+    The ID of the workspace (Space).
+</ParamField>
+
+## Query parameters {#query}
+
+<ParamField query="cursor" type="string">
+    The `nextCursor` of the previous page.
+</ParamField>
+
+<ParamField query="limit" type="integer">
+    Entries per page, from `1` to `100`.
+</ParamField>
+
+<ParamField query="flowId" type="string">
+    Only entries about this flow.
+</ParamField>
+
+<ParamField query="action" type="string">
+    Only entries of this action.
+</ParamField>
+
+<ParamField query="userId" type="string">
+    Only entries by this person.
+</ParamField>
+
+## Response {#response}
+
+Status `200`. The audit trail never shows the entries of another workspace.
+
+<ResponseField name="data.logs" type="object[]" required>
+    The audit entries of the page, newest first.
+</ResponseField>
+
+<ResponseField name="data.nextCursor" type="string | null" required>
+    Pass it as `cursor` to read the next page. `null` on the last page.
+</ResponseField>
+
+<ResponseField name="data.limit" type="integer" required>
+    The page size that was used.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/automation/workspaces/clx0work01/audit?limit=50&flowId=clx0flow01" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>

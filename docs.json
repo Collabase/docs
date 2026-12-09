@@ -644,8 +644,32 @@
                 "group": "Overview",
                 "pages": [
                   "api/introduction",
-                  "api/native-clients",
-                  "api/directory"
+                  {
+                    "group": "Native app endpoints",
+                    "pages": [
+                      "api/native-clients",
+                      "api/native-apps/check-compatibility",
+                      "api/native-apps/get-me",
+                      "api/native-apps/get-my-avatar",
+                      "api/native-apps/list-my-apps",
+                      "api/native-apps/set-pinned-apps",
+                      "api/native-apps/create-app-group",
+                      "api/native-apps/update-app-group",
+                      "api/native-apps/delete-app-group",
+                      "api/native-apps/set-app-group-members"
+                    ]
+                  },
+                  {
+                    "group": "People, groups and guests",
+                    "pages": [
+                      "api/directory/list-users",
+                      "api/directory/list-groups",
+                      "api/directory/list-guests",
+                      "api/directory/invite-guest",
+                      "api/directory/update-guest",
+                      "api/directory/remove-guest"
+                    ]
+                  }
                 ]
               },
               {
@@ -662,23 +686,147 @@
                   "api/pages/create-page",
                   "api/pages/get-page",
                   "api/pages/update-page",
-                  "api/pages/comments",
-                  "api/pages/discussions",
-                  "api/pages/labels",
-                  "api/pages/field-values",
-                  "api/pages/lifecycle",
-                  "api/pages/access"
+                  {
+                    "group": "Comments",
+                    "pages": [
+                      "api/pages/list-comments",
+                      "api/pages/write-comment",
+                      "api/pages/change-comment",
+                      "api/pages/delete-comment",
+                      "api/pages/like-comment"
+                    ]
+                  },
+                  {
+                    "group": "Discussions",
+                    "pages": [
+                      "api/pages/list-discussions",
+                      "api/pages/start-discussion",
+                      "api/pages/update-discussion",
+                      "api/pages/reply-to-discussion",
+                      "api/pages/edit-discussion-comment",
+                      "api/pages/delete-discussion-comment"
+                    ]
+                  },
+                  {
+                    "group": "Labels",
+                    "pages": [
+                      "api/pages/list-page-labels",
+                      "api/pages/add-page-label",
+                      "api/pages/remove-page-label"
+                    ]
+                  },
+                  {
+                    "group": "Field values",
+                    "pages": [
+                      "api/pages/list-page-field-values",
+                      "api/pages/set-page-field-values"
+                    ]
+                  },
+                  {
+                    "group": "Lifecycle",
+                    "pages": [
+                      "api/pages/list-page-versions",
+                      "api/pages/get-page-version",
+                      "api/pages/restore-page-version",
+                      "api/pages/publish-page",
+                      "api/pages/discard-page-draft",
+                      "api/pages/archive-page",
+                      "api/pages/restore-archived-page",
+                      "api/pages/clone-page",
+                      "api/pages/list-drafts",
+                      "api/pages/list-starred-pages",
+                      "api/pages/star-page",
+                      "api/pages/list-page-templates",
+                      "api/pages/create-page-from-template",
+                      "api/pages/export-page-markdown",
+                      "api/pages/get-page-tree",
+                      "api/pages/list-action-items",
+                      "api/pages/update-action-item"
+                    ]
+                  },
+                  {
+                    "group": "Access and import",
+                    "pages": [
+                      "api/pages/list-page-permissions",
+                      "api/pages/set-page-permission",
+                      "api/pages/remove-page-permission",
+                      "api/pages/list-guest-shares",
+                      "api/pages/share-page-with-guests",
+                      "api/pages/withdraw-guest-share",
+                      "api/pages/get-guest-share-move-warning",
+                      "api/pages/list-shared-children",
+                      "api/pages/import-word-file"
+                    ]
+                  }
                 ]
               },
               {
                 "group": "Work Items",
                 "pages": [
                   "api/tasks/move-work-item",
-                  "api/tasks/comment-actions",
-                  "api/tasks/labels-votes-shares",
-                  "api/tasks/batch-and-lists",
-                  "api/tasks/structure-and-planning",
-                  "api/tasks/work-item-costs"
+                  {
+                    "group": "Comment actions",
+                    "pages": [
+                      "api/tasks/edit-comment",
+                      "api/tasks/delete-comment",
+                      "api/tasks/toggle-comment-like",
+                      "api/tasks/toggle-comment-reaction",
+                      "api/tasks/withdraw-comment-from-portal"
+                    ]
+                  },
+                  {
+                    "group": "Labels, votes and shares",
+                    "pages": [
+                      "api/tasks/list-work-item-labels",
+                      "api/tasks/add-work-item-label",
+                      "api/tasks/remove-work-item-label",
+                      "api/tasks/list-roadmap-votes",
+                      "api/tasks/record-roadmap-vote",
+                      "api/tasks/list-ticket-share-candidates",
+                      "api/tasks/set-ticket-shares"
+                    ]
+                  },
+                  {
+                    "group": "Batches and lists",
+                    "pages": [
+                      "api/tasks/create-work-items-batch",
+                      "api/tasks/list-move-targets",
+                      "api/tasks/list-work-item-rows",
+                      "api/tasks/get-attachment-policy"
+                    ]
+                  },
+                  {
+                    "group": "Structure and planning",
+                    "pages": [
+                      "api/tasks/list-checklist-items",
+                      "api/tasks/add-checklist-item",
+                      "api/tasks/change-checklist-item",
+                      "api/tasks/remove-checklist-item",
+                      "api/tasks/list-work-item-links",
+                      "api/tasks/list-page-links",
+                      "api/tasks/link-page-to-work-item",
+                      "api/tasks/remove-page-link",
+                      "api/tasks/list-sub-items",
+                      "api/tasks/get-work-item-workflow",
+                      "api/tasks/get-work-item-graph",
+                      "api/tasks/copy-work-item",
+                      "api/tasks/list-status-cascade",
+                      "api/tasks/apply-status-cascade",
+                      "api/tasks/get-moved-work-item",
+                      "api/tasks/get-move-plan",
+                      "api/tasks/set-planned-dates",
+                      "api/tasks/update-work-items-batch"
+                    ]
+                  },
+                  {
+                    "group": "Work item costs",
+                    "pages": [
+                      "api/tasks/get-work-item-costs",
+                      "api/tasks/book-work-item-cost",
+                      "api/tasks/change-work-item-cost",
+                      "api/tasks/remove-work-item-cost"
+                    ]
+                  }
                 ]
               },
               {
@@ -696,7 +844,18 @@
                   "api/search/search",
                   "api/search/aggregate",
                   "api/search/fields",
-                  "api/search/suggest-values-exports"
+                  {
+                    "group": "Suggestions, values and exports",
+                    "pages": [
+                      "api/search/suggest-search",
+                      "api/search/list-search-values",
+                      "api/search/translate-to-cql",
+                      "api/search/create-search-export",
+                      "api/search/get-search-export",
+                      "api/search/delete-search-export",
+                      "api/search/download-search-export"
+                    ]
+                  }
                 ]
               },
               {
@@ -711,24 +870,140 @@
                   "api/filters/filter-results",
                   "api/filters/get-filter-shares",
                   "api/filters/replace-filter-shares",
-                  "api/filters/subscriptions-and-more"
+                  {
+                    "group": "Stars, subscriptions and columns",
+                    "pages": [
+                      "api/filters/favorite-filter",
+                      "api/filters/unfavorite-filter",
+                      "api/filters/transfer-filter-owner",
+                      "api/filters/get-filter-usage",
+                      "api/filters/list-filter-subscriptions",
+                      "api/filters/create-filter-subscription",
+                      "api/filters/update-filter-subscription",
+                      "api/filters/delete-filter-subscription",
+                      "api/filters/list-filter-share-targets",
+                      "api/filters/get-view-columns",
+                      "api/filters/save-view-columns"
+                    ]
+                  }
                 ]
               },
               {
                 "group": "Time and finance",
                 "pages": [
-                  "api/finance/project-costs",
-                  "api/time/time-reports",
-                  "api/time/time-entries",
-                  "api/time/absences",
-                  "api/time/timesheets"
+                  {
+                    "group": "Project costs",
+                    "pages": [
+                      "api/finance/get-project-costs",
+                      "api/finance/list-project-cost-entries",
+                      "api/finance/book-project-cost",
+                      "api/finance/change-project-cost",
+                      "api/finance/remove-project-cost",
+                      "api/finance/get-cost-roll-up"
+                    ]
+                  },
+                  {
+                    "group": "Time reports",
+                    "pages": [
+                      "api/time/get-time-report",
+                      "api/time/list-saved-time-reports",
+                      "api/time/create-saved-time-report",
+                      "api/time/get-saved-time-report",
+                      "api/time/update-saved-time-report",
+                      "api/time/delete-saved-time-report",
+                      "api/time/run-saved-time-report",
+                      "api/time/get-project-time-summary",
+                      "api/time/list-bookable-work-items",
+                      "api/time/list-time-accounts",
+                      "api/time/list-worklog-attributes"
+                    ]
+                  },
+                  {
+                    "group": "Time entries",
+                    "pages": [
+                      "api/time/list-time-entries",
+                      "api/time/book-time-entry",
+                      "api/time/get-time-entry",
+                      "api/time/update-time-entry",
+                      "api/time/delete-time-entry"
+                    ]
+                  },
+                  {
+                    "group": "Absences",
+                    "pages": [
+                      "api/time/list-absences",
+                      "api/time/create-absence",
+                      "api/time/remove-absence"
+                    ]
+                  },
+                  {
+                    "group": "Timesheets",
+                    "pages": [
+                      "api/time/list-timesheet-periods",
+                      "api/time/get-current-timesheet-period",
+                      "api/time/submit-timesheet-period",
+                      "api/time/list-pending-timesheet-periods",
+                      "api/time/list-timesheet-reviews",
+                      "api/time/list-team-pending-timesheet-periods",
+                      "api/time/list-timesheet-period-entries",
+                      "api/time/review-timesheet-period"
+                    ]
+                  }
                 ]
               },
               {
                 "group": "Spaces",
                 "pages": [
                   "api/spaces/list-spaces",
-                  "api/spaces/space-administration"
+                  {
+                    "group": "Administration",
+                    "pages": [
+                      "api/spaces/list-space-members",
+                      "api/spaces/add-space-member",
+                      "api/spaces/set-space-member-role",
+                      "api/spaces/remove-space-member",
+                      "api/spaces/list-space-roles",
+                      "api/spaces/create-space-role",
+                      "api/spaces/delete-space-role",
+                      "api/spaces/list-space-groups",
+                      "api/spaces/list-space-labels",
+                      "api/spaces/create-space-label",
+                      "api/spaces/list-space-custom-fields",
+                      "api/spaces/get-space-task-defaults",
+                      "api/spaces/replace-space-task-defaults",
+                      "api/spaces/get-my-space-permissions",
+                      "api/spaces/get-space",
+                      "api/spaces/list-space-automations",
+                      "api/spaces/get-space-risks",
+                      "api/spaces/file-space-risk",
+                      "api/spaces/bind-space-risk-register",
+                      "api/spaces/rerate-space-risk",
+                      "api/spaces/add-space-risk-project-field",
+                      "api/spaces/create-space-risk-register",
+                      "api/spaces/get-space-cockpit",
+                      "api/spaces/set-space-cockpit",
+                      "api/spaces/list-space-field-collections",
+                      "api/spaces/toggle-space-field-collection",
+                      "api/spaces/list-space-task-types",
+                      "api/spaces/create-space-task-type",
+                      "api/spaces/update-space-task-type",
+                      "api/spaces/delete-space-task-type",
+                      "api/spaces/list-space-task-type-fields",
+                      "api/spaces/list-space-notification-channels",
+                      "api/spaces/bind-space-notification-channel",
+                      "api/spaces/unbind-space-notification-channel",
+                      "api/spaces/list-space-archived-pages",
+                      "api/spaces/list-space-restricted-pages",
+                      "api/spaces/list-space-shared-pages",
+                      "api/spaces/search-space-pages",
+                      "api/spaces/search-space-tasks",
+                      "api/spaces/get-space-blog-subscription",
+                      "api/spaces/follow-space-blog",
+                      "api/spaces/unfollow-space-blog",
+                      "api/spaces/get-space-project-order",
+                      "api/spaces/set-space-project-order"
+                    ]
+                  }
                 ]
               },
               {
@@ -740,23 +1015,179 @@
                   "api/projects/offer-task-type",
                   "api/projects/order-task-types",
                   "api/projects/remove-task-type",
-                  "api/projects/project-statuses",
-                  "api/projects/project-milestones",
-                  "api/projects/project-phases",
-                  "api/projects/project-gates",
-                  "api/projects/project-members",
-                  "api/projects/project-quick-filters",
-                  "api/projects/project-links",
-                  "api/projects/project-task-groups",
-                  "api/projects/project-settings",
-                  "api/projects/project-guests",
-                  "api/projects/project-catalogs",
-                  "api/projects/project-templates",
-                  "api/projects/project-sprints",
-                  "api/projects/project-baselines",
-                  "api/projects/project-scenarios",
-                  "api/projects/project-overviews",
-                  "api/projects/project-status-reports"
+                  {
+                    "group": "Statuses",
+                    "pages": [
+                      "api/projects/list-project-statuses",
+                      "api/projects/get-workflow-usage"
+                    ]
+                  },
+                  {
+                    "group": "Milestones",
+                    "pages": [
+                      "api/projects/list-milestones",
+                      "api/projects/create-milestone",
+                      "api/projects/update-milestone",
+                      "api/projects/delete-milestone"
+                    ]
+                  },
+                  {
+                    "group": "Phases",
+                    "pages": [
+                      "api/projects/list-phases",
+                      "api/projects/create-phase",
+                      "api/projects/update-phase",
+                      "api/projects/delete-phase"
+                    ]
+                  },
+                  {
+                    "group": "Gates",
+                    "pages": [
+                      "api/projects/get-gate",
+                      "api/projects/set-gate",
+                      "api/projects/delete-gate",
+                      "api/projects/record-gate-decision",
+                      "api/projects/complete-phase",
+                      "api/projects/skip-phase",
+                      "api/projects/list-phase-models",
+                      "api/projects/import-phase-model"
+                    ]
+                  },
+                  {
+                    "group": "Members",
+                    "pages": [
+                      "api/projects/list-members",
+                      "api/projects/add-member",
+                      "api/projects/set-member-role",
+                      "api/projects/remove-member"
+                    ]
+                  },
+                  {
+                    "group": "Quick filters",
+                    "pages": [
+                      "api/projects/list-quick-filters",
+                      "api/projects/create-quick-filter",
+                      "api/projects/update-quick-filter",
+                      "api/projects/delete-quick-filter"
+                    ]
+                  },
+                  {
+                    "group": "Links",
+                    "pages": [
+                      "api/projects/list-links",
+                      "api/projects/create-link",
+                      "api/projects/update-link",
+                      "api/projects/delete-link"
+                    ]
+                  },
+                  {
+                    "group": "Task groups",
+                    "pages": [
+                      "api/projects/list-task-groups",
+                      "api/projects/create-task-group",
+                      "api/projects/update-task-group",
+                      "api/projects/delete-task-group"
+                    ]
+                  },
+                  {
+                    "group": "Settings",
+                    "pages": [
+                      "api/projects/get-project-meta",
+                      "api/projects/get-project-profile",
+                      "api/projects/set-project-profile",
+                      "api/projects/list-field-collections",
+                      "api/projects/set-field-collections",
+                      "api/projects/set-project-kind",
+                      "api/projects/change-project-status",
+                      "api/projects/migrate-project-workflow",
+                      "api/projects/rehome-task-type"
+                    ]
+                  },
+                  {
+                    "group": "Guests",
+                    "pages": [
+                      "api/projects/list-guests",
+                      "api/projects/search-guest-candidates",
+                      "api/projects/invite-guest",
+                      "api/projects/update-guest",
+                      "api/projects/resend-guest-invitation",
+                      "api/projects/remove-guest"
+                    ]
+                  },
+                  {
+                    "group": "Catalogs",
+                    "pages": [
+                      "api/projects/list-catalog-task-types",
+                      "api/projects/search-labels"
+                    ]
+                  },
+                  {
+                    "group": "Templates",
+                    "pages": [
+                      "api/projects/list-project-templates",
+                      "api/projects/list-template-project-fields"
+                    ]
+                  },
+                  {
+                    "group": "Sprints",
+                    "pages": [
+                      "api/projects/list-sprints",
+                      "api/projects/create-sprint",
+                      "api/projects/update-sprint",
+                      "api/projects/complete-sprint",
+                      "api/projects/delete-sprint",
+                      "api/projects/move-sprint-tasks",
+                      "api/projects/get-sprint-velocity",
+                      "api/projects/get-sprint-burndown",
+                      "api/projects/list-sprint-scope-changes"
+                    ]
+                  },
+                  {
+                    "group": "Baselines",
+                    "pages": [
+                      "api/projects/list-baselines",
+                      "api/projects/create-baseline",
+                      "api/projects/update-baseline",
+                      "api/projects/activate-baseline",
+                      "api/projects/delete-baseline",
+                      "api/projects/compare-timeline",
+                      "api/projects/get-critical-path"
+                    ]
+                  },
+                  {
+                    "group": "Scenarios",
+                    "pages": [
+                      "api/projects/list-scenarios",
+                      "api/projects/get-scenario",
+                      "api/projects/create-scenario",
+                      "api/projects/update-scenario",
+                      "api/projects/set-scenario-changes",
+                      "api/projects/review-scenario",
+                      "api/projects/adopt-scenario"
+                    ]
+                  },
+                  {
+                    "group": "Mindmap and home",
+                    "pages": [
+                      "api/projects/get-project-mindmap",
+                      "api/projects/get-project-home",
+                      "api/projects/get-project-home-stats"
+                    ]
+                  },
+                  {
+                    "group": "Status reports",
+                    "pages": [
+                      "api/projects/list-status-reports",
+                      "api/projects/get-status-report",
+                      "api/projects/create-status-report",
+                      "api/projects/update-status-report",
+                      "api/projects/delete-status-report",
+                      "api/projects/submit-status-report",
+                      "api/projects/approve-status-report",
+                      "api/projects/reject-status-report",
+                      "api/projects/revise-status-report"
+                    ]
+                  }
                 ]
               },
               {
@@ -766,30 +1197,221 @@
                   "api/registry/get-schema",
                   "api/registry/list-objects",
                   "api/registry/get-object",
-                  "api/registry/write-objects",
-                  "api/registry/manage-schemas",
-                  "api/registry/import-objects"
+                  {
+                    "group": "Write objects",
+                    "pages": [
+                      "api/registry/create-registry-object",
+                      "api/registry/update-registry-object",
+                      "api/registry/delete-registry-object"
+                    ]
+                  },
+                  {
+                    "group": "Schemas",
+                    "pages": [
+                      "api/registry/create-registry-schema",
+                      "api/registry/update-registry-schema",
+                      "api/registry/delete-registry-schema",
+                      "api/registry/list-registry-object-types",
+                      "api/registry/create-registry-object-type",
+                      "api/registry/get-registry-object-type",
+                      "api/registry/update-registry-object-type",
+                      "api/registry/delete-registry-object-type",
+                      "api/registry/list-registry-relations",
+                      "api/registry/create-registry-relation",
+                      "api/registry/update-registry-relation",
+                      "api/registry/delete-registry-relation",
+                      "api/registry/list-registry-permissions",
+                      "api/registry/grant-registry-role",
+                      "api/registry/revoke-registry-role",
+                      "api/registry/set-registry-default-role"
+                    ]
+                  },
+                  {
+                    "group": "Imports",
+                    "pages": [
+                      "api/registry/preview-registry-import",
+                      "api/registry/run-registry-import",
+                      "api/registry/list-registry-imports",
+                      "api/registry/rerun-registry-import"
+                    ]
+                  }
                 ]
               },
               {
                 "group": "Roadmaps",
                 "pages": [
-                  "api/roadmaps/read-roadmaps",
-                  "api/roadmaps/write-roadmaps"
+                  {
+                    "group": "Read roadmaps",
+                    "pages": [
+                      "api/roadmaps/list-roadmaps",
+                      "api/roadmaps/get-roadmap",
+                      "api/roadmaps/list-initiatives",
+                      "api/roadmaps/list-milestones",
+                      "api/roadmaps/list-initiative-comments",
+                      "api/roadmaps/list-initiative-activity",
+                      "api/roadmaps/list-snapshots",
+                      "api/roadmaps/get-snapshot",
+                      "api/roadmaps/list-scenarios",
+                      "api/roadmaps/get-scenario",
+                      "api/roadmaps/review-scenario",
+                      "api/roadmaps/get-roadmap-shares"
+                    ]
+                  },
+                  {
+                    "group": "Write roadmaps",
+                    "pages": [
+                      "api/roadmaps/create-roadmap",
+                      "api/roadmaps/update-roadmap",
+                      "api/roadmaps/delete-roadmap",
+                      "api/roadmaps/restore-roadmap",
+                      "api/roadmaps/replace-roadmap-shares",
+                      "api/roadmaps/create-initiative",
+                      "api/roadmaps/update-initiative",
+                      "api/roadmaps/delete-initiative",
+                      "api/roadmaps/create-lane",
+                      "api/roadmaps/update-lane",
+                      "api/roadmaps/delete-lane",
+                      "api/roadmaps/create-phase",
+                      "api/roadmaps/update-phase",
+                      "api/roadmaps/delete-phase",
+                      "api/roadmaps/create-milestone",
+                      "api/roadmaps/update-milestone",
+                      "api/roadmaps/delete-milestone",
+                      "api/roadmaps/create-initiative-comment",
+                      "api/roadmaps/update-initiative-comment",
+                      "api/roadmaps/delete-initiative-comment",
+                      "api/roadmaps/add-initiative-link",
+                      "api/roadmaps/remove-initiative-link",
+                      "api/roadmaps/convert-initiative",
+                      "api/roadmaps/list-link-targets",
+                      "api/roadmaps/list-convert-targets",
+                      "api/roadmaps/list-mention-candidates",
+                      "api/roadmaps/create-relation",
+                      "api/roadmaps/update-relation",
+                      "api/roadmaps/delete-relation",
+                      "api/roadmaps/replace-roadmap-statuses",
+                      "api/roadmaps/replace-relation-types",
+                      "api/roadmaps/create-snapshot",
+                      "api/roadmaps/delete-snapshot",
+                      "api/roadmaps/create-scenario",
+                      "api/roadmaps/update-scenario",
+                      "api/roadmaps/set-scenario-changes",
+                      "api/roadmaps/adopt-scenario"
+                    ]
+                  }
                 ]
               },
               {
                 "group": "Service Management",
                 "pages": [
-                  "api/service-management/customers-and-calendars",
-                  "api/service-management/queues-forms-and-sla",
-                  "api/service-management/requests-replies-and-portal"
+                  {
+                    "group": "Customers and calendars",
+                    "pages": [
+                      "api/service-management/list-customers",
+                      "api/service-management/create-customer",
+                      "api/service-management/update-customer",
+                      "api/service-management/lock-customer",
+                      "api/service-management/anonymize-customer",
+                      "api/service-management/list-organizations",
+                      "api/service-management/create-organization",
+                      "api/service-management/update-organization",
+                      "api/service-management/delete-organization",
+                      "api/service-management/list-calendars",
+                      "api/service-management/create-calendar",
+                      "api/service-management/update-calendar",
+                      "api/service-management/delete-calendar",
+                      "api/service-management/export-customer-directory",
+                      "api/service-management/get-sla-gadget",
+                      "api/service-management/get-top-votes-gadget",
+                      "api/service-management/list-portal-spaces"
+                    ]
+                  },
+                  {
+                    "group": "Queues, forms and SLA",
+                    "pages": [
+                      "api/service-management/list-queues",
+                      "api/service-management/create-queue",
+                      "api/service-management/update-queue",
+                      "api/service-management/delete-queue",
+                      "api/service-management/order-queues",
+                      "api/service-management/get-queue-counts",
+                      "api/service-management/list-queue-tickets",
+                      "api/service-management/watch-queue",
+                      "api/service-management/list-request-forms",
+                      "api/service-management/create-request-form",
+                      "api/service-management/update-request-form",
+                      "api/service-management/delete-request-form",
+                      "api/service-management/order-request-forms",
+                      "api/service-management/get-form-approval-options",
+                      "api/service-management/list-sla-policies",
+                      "api/service-management/create-sla-policy",
+                      "api/service-management/update-sla-policy",
+                      "api/service-management/delete-sla-policy",
+                      "api/service-management/get-sla-recalculation"
+                    ]
+                  },
+                  {
+                    "group": "Requests and portal",
+                    "pages": [
+                      "api/service-management/get-service-context",
+                      "api/service-management/list-requester-candidates",
+                      "api/service-management/set-requester",
+                      "api/service-management/accept-triage",
+                      "api/service-management/dismiss-triage",
+                      "api/service-management/draft-reply",
+                      "api/service-management/list-reply-templates",
+                      "api/service-management/create-reply-template",
+                      "api/service-management/update-reply-template",
+                      "api/service-management/delete-reply-template",
+                      "api/service-management/get-portal-settings",
+                      "api/service-management/update-portal-settings",
+                      "api/service-management/get-portal-roadmap-options",
+                      "api/service-management/get-portal-ai-settings",
+                      "api/service-management/update-portal-ai-settings",
+                      "api/service-management/list-portal-access",
+                      "api/service-management/change-portal-access",
+                      "api/service-management/decide-approval"
+                    ]
+                  }
                 ]
               },
               {
                 "group": "Portfolios and capacity",
                 "pages": [
-                  "api/portfolios/portfolios-and-capacity"
+                  {
+                    "group": "Portfolios and capacity",
+                    "pages": [
+                      "api/portfolios/list-portfolios",
+                      "api/portfolios/create-portfolio",
+                      "api/portfolios/update-portfolio",
+                      "api/portfolios/delete-portfolio",
+                      "api/portfolios/list-portfolio-quick-filters",
+                      "api/portfolios/add-portfolio-quick-filter",
+                      "api/portfolios/update-portfolio-quick-filter",
+                      "api/portfolios/remove-portfolio-quick-filter",
+                      "api/portfolios/get-portfolio-overview",
+                      "api/portfolios/get-portfolio-board",
+                      "api/portfolios/get-portfolio-gantt",
+                      "api/portfolios/get-portfolio-health",
+                      "api/portfolios/set-portfolio-health",
+                      "api/portfolios/get-portfolio-risks",
+                      "api/portfolios/set-portfolio-risk-space",
+                      "api/portfolios/file-portfolio-risk",
+                      "api/portfolios/list-portfolio-reports",
+                      "api/portfolios/open-portfolio-report",
+                      "api/portfolios/get-portfolio-report",
+                      "api/portfolios/update-portfolio-report",
+                      "api/portfolios/submit-portfolio-report",
+                      "api/portfolios/review-portfolio-report",
+                      "api/portfolios/get-capacity",
+                      "api/portfolios/list-allocatable-projects",
+                      "api/portfolios/list-assignable-work-items",
+                      "api/portfolios/list-team-candidates",
+                      "api/portfolios/allocate-project-share",
+                      "api/portfolios/update-project-share",
+                      "api/portfolios/remove-project-share"
+                    ]
+                  }
                 ]
               },
               {
@@ -803,14 +1425,67 @@
                   "api/dashboards/delete-dashboard",
                   "api/dashboards/gadget-data",
                   "api/dashboards/replace-dashboard-shares",
-                  "api/dashboards/gadgets-and-comments",
-                  "api/dashboards/home-data-and-public-links"
+                  {
+                    "group": "Gadgets and comments",
+                    "pages": [
+                      "api/dashboards/get-dashboard-shares",
+                      "api/dashboards/favorite-dashboard",
+                      "api/dashboards/unfavorite-dashboard",
+                      "api/dashboards/duplicate-dashboard",
+                      "api/dashboards/transfer-dashboard-owner",
+                      "api/dashboards/list-dashboard-mention-candidates",
+                      "api/dashboards/add-gadget",
+                      "api/dashboards/update-gadget",
+                      "api/dashboards/delete-gadget",
+                      "api/dashboards/duplicate-gadget",
+                      "api/dashboards/list-gadget-comments",
+                      "api/dashboards/create-gadget-comment",
+                      "api/dashboards/update-gadget-comment",
+                      "api/dashboards/delete-gadget-comment",
+                      "api/dashboards/set-gadget-preference"
+                    ]
+                  },
+                  {
+                    "group": "Home, data and public links",
+                    "pages": [
+                      "api/dashboards/get-home",
+                      "api/dashboards/create-home",
+                      "api/dashboards/get-gadgets-data",
+                      "api/dashboards/list-controller-values",
+                      "api/dashboards/preview-gadget",
+                      "api/dashboards/create-public-link",
+                      "api/dashboards/refresh-public-link",
+                      "api/dashboards/delete-public-link"
+                    ]
+                  }
                 ]
               },
               {
                 "group": "Intranet and activity",
                 "pages": [
-                  "api/intranet/intranet-and-activity"
+                  {
+                    "group": "Intranet and activity",
+                    "pages": [
+                      "api/intranet/get-intranet-config",
+                      "api/intranet/update-intranet-config",
+                      "api/intranet/list-intranet-news",
+                      "api/intranet/list-intranet-events",
+                      "api/intranet/create-intranet-event",
+                      "api/intranet/update-intranet-event",
+                      "api/intranet/delete-intranet-event",
+                      "api/intranet/list-intranet-quick-links",
+                      "api/intranet/create-intranet-quick-link",
+                      "api/intranet/update-intranet-quick-link",
+                      "api/intranet/delete-intranet-quick-link",
+                      "api/intranet/reorder-intranet-quick-links",
+                      "api/intranet/list-intranet-birthdays",
+                      "api/intranet/list-recent-activity",
+                      "api/intranet/list-team-activity",
+                      "api/intranet/track-page-view",
+                      "api/intranet/get-task-stats",
+                      "api/intranet/list-assigned-tasks"
+                    ]
+                  }
                 ]
               },
               {
@@ -844,16 +1519,123 @@
                   "api/crm/create-list",
                   "api/crm/update-list",
                   "api/crm/delete-list",
-                  "api/crm/get-items",
+                  {
+                    "group": "Lists, notes and tasks",
+                    "pages": [
+                      "api/crm/get-list",
+                      "api/crm/get-note",
+                      "api/crm/get-task"
+                    ]
+                  },
                   "api/crm/list-entries",
-                  "api/crm/record-context",
-                  "api/crm/lookups",
-                  "api/crm/meeting-links",
-                  "api/crm/list-writes",
-                  "api/crm/view-trash-link-writes",
-                  "api/crm/model-writes",
-                  "api/crm/files-logo-links",
-                  "api/crm/imports-exports-privacy"
+                  {
+                    "group": "Around a record",
+                    "pages": [
+                      "api/crm/get-record-timeline",
+                      "api/crm/list-record-files",
+                      "api/crm/list-record-external-links",
+                      "api/crm/list-record-meeting-guests"
+                    ]
+                  },
+                  {
+                    "group": "Lookups and sidebar",
+                    "pages": [
+                      "api/crm/list-saved-views",
+                      "api/crm/list-trash",
+                      "api/crm/list-duplicates",
+                      "api/crm/search-list-audience",
+                      "api/crm/search-note-audience",
+                      "api/crm/get-navigation"
+                    ]
+                  },
+                  {
+                    "group": "Meeting links and briefings",
+                    "pages": [
+                      "api/crm/list-meeting-links",
+                      "api/crm/list-meeting-briefings"
+                    ]
+                  },
+                  {
+                    "group": "List entries, columns and shares",
+                    "pages": [
+                      "api/crm/add-list-entries",
+                      "api/crm/remove-list-entries",
+                      "api/crm/set-entry-values",
+                      "api/crm/add-list-column",
+                      "api/crm/update-list-column",
+                      "api/crm/delete-list-column",
+                      "api/crm/share-list",
+                      "api/crm/unshare-list",
+                      "api/crm/list-list-groups",
+                      "api/crm/create-list-group",
+                      "api/crm/update-list-group",
+                      "api/crm/delete-list-group"
+                    ]
+                  },
+                  {
+                    "group": "Views, trash and links",
+                    "pages": [
+                      "api/crm/create-saved-view",
+                      "api/crm/update-saved-view",
+                      "api/crm/delete-saved-view",
+                      "api/crm/restore-records",
+                      "api/crm/add-record-external-link",
+                      "api/crm/remove-record-external-link",
+                      "api/crm/create-record-meeting",
+                      "api/crm/confirm-meeting-link",
+                      "api/crm/decline-meeting-link"
+                    ]
+                  },
+                  {
+                    "group": "Change the CRM model",
+                    "pages": [
+                      "api/crm/create-object-type",
+                      "api/crm/update-object-type",
+                      "api/crm/delete-object-type",
+                      "api/crm/add-object-type-field",
+                      "api/crm/update-object-type-field",
+                      "api/crm/delete-object-type-field",
+                      "api/crm/add-pipeline-stage",
+                      "api/crm/update-pipeline-stage",
+                      "api/crm/delete-pipeline-stage",
+                      "api/crm/add-object-type-relation",
+                      "api/crm/update-object-type-relation",
+                      "api/crm/delete-object-type-relation"
+                    ]
+                  },
+                  {
+                    "group": "Files, logo and links",
+                    "pages": [
+                      "api/crm/attach-record-file",
+                      "api/crm/download-record-file",
+                      "api/crm/preview-record-file",
+                      "api/crm/delete-record-file",
+                      "api/crm/get-record-logo",
+                      "api/crm/set-record-logo",
+                      "api/crm/reset-record-logo",
+                      "api/crm/create-work-item-from-record",
+                      "api/crm/search-link-targets"
+                    ]
+                  },
+                  {
+                    "group": "Merge, import, export and privacy",
+                    "pages": [
+                      "api/crm/get-merge-preview",
+                      "api/crm/merge-records",
+                      "api/crm/bulk-delete-records",
+                      "api/crm/anonymize-person",
+                      "api/crm/request-privacy-export",
+                      "api/crm/list-import-columns",
+                      "api/crm/preview-import-file",
+                      "api/crm/check-import-file",
+                      "api/crm/start-import",
+                      "api/crm/get-import",
+                      "api/crm/download-import-report",
+                      "api/crm/start-export",
+                      "api/crm/get-export",
+                      "api/crm/download-export"
+                    ]
+                  }
                 ]
               },
               {
@@ -954,10 +1736,65 @@
                       "api/meetings/series/get-series"
                     ]
                   },
-                  "api/meetings/live-state",
-                  "api/meetings/lookups",
-                  "api/meetings/templates",
-                  "api/meetings/meeting-actions"
+                  {
+                    "group": "Live state and summary",
+                    "pages": [
+                      "api/meetings/get-meeting-state",
+                      "api/meetings/get-meeting-summary"
+                    ]
+                  },
+                  {
+                    "group": "Lookups",
+                    "pages": [
+                      "api/meetings/list-meeting-targets",
+                      "api/meetings/list-meeting-templates",
+                      "api/meetings/search-link-candidates",
+                      "api/meetings/list-meeting-references",
+                      "api/meetings/get-note-by-page"
+                    ]
+                  },
+                  {
+                    "group": "Meeting templates",
+                    "pages": [
+                      "api/meetings/save-meeting-template",
+                      "api/meetings/share-meeting-template",
+                      "api/meetings/delete-meeting-template",
+                      "api/meetings/apply-meeting-template",
+                      "api/meetings/run-series-template-action"
+                    ]
+                  },
+                  {
+                    "group": "Agenda actions and run",
+                    "pages": [
+                      "api/meetings/park-agenda-item",
+                      "api/meetings/pull-backlog-item",
+                      "api/meetings/duplicate-agenda-item",
+                      "api/meetings/duplicate-agenda-section",
+                      "api/meetings/carry-agenda-item",
+                      "api/meetings/link-agenda-item",
+                      "api/meetings/create-page-from-item",
+                      "api/meetings/add-item-from-target",
+                      "api/meetings/remove-agenda-link",
+                      "api/meetings/suggest-agenda-items",
+                      "api/meetings/accept-agenda-suggestion",
+                      "api/meetings/get-meeting-briefing",
+                      "api/meetings/set-attendance",
+                      "api/meetings/run-timer",
+                      "api/meetings/end-meeting",
+                      "api/meetings/transfer-organizer",
+                      "api/meetings/write-meeting-note",
+                      "api/meetings/publish-meeting-note",
+                      "api/meetings/create-outcome-task",
+                      "api/meetings/submit-topic",
+                      "api/meetings/review-topic",
+                      "api/meetings/vote-in-poll",
+                      "api/meetings/delete-poll",
+                      "api/meetings/book-time-proposal",
+                      "api/meetings/dismiss-time-proposal",
+                      "api/meetings/accept-suggestion",
+                      "api/meetings/dismiss-suggestion"
+                    ]
+                  }
                 ]
               },
               {
@@ -973,10 +1810,62 @@
                   "api/test-management/list-changes",
                   "api/test-management/case-evidence",
                   "api/test-management/latest-cycles",
-                  "api/test-management/requirements-analyses",
-                  "api/test-management/analysis-editing",
-                  "api/test-management/transfer-analysis",
-                  "api/test-management/project-administration"
+                  {
+                    "group": "Requirements analyses",
+                    "pages": [
+                      "api/test-management/start-analysis",
+                      "api/test-management/get-analysis",
+                      "api/test-management/delete-analysis",
+                      "api/test-management/retry-analysis",
+                      "api/test-management/review-analysis",
+                      "api/test-management/extract-source-text"
+                    ]
+                  },
+                  {
+                    "group": "Edit an analysis",
+                    "pages": [
+                      "api/test-management/edit-analysis-module",
+                      "api/test-management/add-analysis-requirement",
+                      "api/test-management/edit-analysis-requirement",
+                      "api/test-management/delete-analysis-requirement",
+                      "api/test-management/complement-requirement",
+                      "api/test-management/regenerate-requirement-cases",
+                      "api/test-management/find-analysis-cases",
+                      "api/test-management/add-analysis-case",
+                      "api/test-management/edit-analysis-case",
+                      "api/test-management/generate-case-steps",
+                      "api/test-management/bulk-change-analysis-cases",
+                      "api/test-management/apply-analysis-finding",
+                      "api/test-management/decide-analysis-finding",
+                      "api/test-management/dismiss-analysis-hint",
+                      "api/test-management/restore-analysis-hint"
+                    ]
+                  },
+                  {
+                    "group": "Transfer an analysis",
+                    "pages": [
+                      "api/test-management/list-transfer-targets",
+                      "api/test-management/transfer-requirements",
+                      "api/test-management/transfer-test-cases"
+                    ]
+                  },
+                  {
+                    "group": "Project administration",
+                    "pages": [
+                      "api/test-management/archive-project",
+                      "api/test-management/restore-project",
+                      "api/test-management/delete-project",
+                      "api/test-management/list-project-roles",
+                      "api/test-management/grant-project-role",
+                      "api/test-management/revoke-project-role",
+                      "api/test-management/get-project-settings",
+                      "api/test-management/update-project-settings",
+                      "api/test-management/list-status-definitions",
+                      "api/test-management/replace-status-definitions",
+                      "api/test-management/approve-case-version",
+                      "api/test-management/reject-case-version"
+                    ]
+                  }
                 ]
               },
               {
@@ -1001,16 +1890,65 @@
                   "api/automation/app-events",
                   "api/automation/resume-run",
                   "api/automation/upload-plug",
-                  "api/automation/flow-history-and-catalog",
-                  "api/automation/connections-variables-and-releases"
+                  {
+                    "group": "Flow history and catalog",
+                    "pages": [
+                      "api/automation/list-flow-versions",
+                      "api/automation/get-flow-version",
+                      "api/automation/restore-flow-version",
+                      "api/automation/export-flow",
+                      "api/automation/duplicate-flow",
+                      "api/automation/get-run-step-output",
+                      "api/automation/cancel-run",
+                      "api/automation/cancel-runs",
+                      "api/automation/list-flow-templates",
+                      "api/automation/list-plugs",
+                      "api/automation/list-plug-catalog",
+                      "api/automation/list-releases",
+                      "api/automation/get-automation-analytics",
+                      "api/automation/list-workspace-audit"
+                    ]
+                  },
+                  {
+                    "group": "Connections, variables and releases",
+                    "pages": [
+                      "api/automation/list-connections",
+                      "api/automation/rename-connection",
+                      "api/automation/delete-connection",
+                      "api/automation/get-connection-usage",
+                      "api/automation/replace-connection-in-flows",
+                      "api/automation/list-variables",
+                      "api/automation/delete-variable",
+                      "api/automation/list-workspace-members",
+                      "api/automation/replace-workspace-members",
+                      "api/automation/retry-runs",
+                      "api/automation/rollback-release"
+                    ]
+                  }
                 ]
               },
               {
                 "group": "SCIM 2.0",
                 "pages": [
                   "api/scim/overview",
-                  "api/scim/users",
-                  "api/scim/groups"
+                  {
+                    "group": "Users",
+                    "pages": [
+                      "api/scim/list-scim-users",
+                      "api/scim/create-scim-user",
+                      "api/scim/update-scim-user",
+                      "api/scim/deactivate-scim-user"
+                    ]
+                  },
+                  {
+                    "group": "Groups",
+                    "pages": [
+                      "api/scim/list-scim-groups",
+                      "api/scim/create-scim-group",
+                      "api/scim/update-scim-group",
+                      "api/scim/delete-scim-group"
+                    ]
+                  }
                 ]
               },
               {
@@ -1718,8 +2656,32 @@
                 "group": "Übersicht",
                 "pages": [
                   "api/introduction",
-                  "api/native-clients",
-                  "api/directory"
+                  {
+                    "group": "Native app endpoints",
+                    "pages": [
+                      "api/native-clients",
+                      "api/native-apps/check-compatibility",
+                      "api/native-apps/get-me",
+                      "api/native-apps/get-my-avatar",
+                      "api/native-apps/list-my-apps",
+                      "api/native-apps/set-pinned-apps",
+                      "api/native-apps/create-app-group",
+                      "api/native-apps/update-app-group",
+                      "api/native-apps/delete-app-group",
+                      "api/native-apps/set-app-group-members"
+                    ]
+                  },
+                  {
+                    "group": "People, groups and guests",
+                    "pages": [
+                      "api/directory/list-users",
+                      "api/directory/list-groups",
+                      "api/directory/list-guests",
+                      "api/directory/invite-guest",
+                      "api/directory/update-guest",
+                      "api/directory/remove-guest"
+                    ]
+                  }
                 ]
               },
               {
@@ -1736,23 +2698,147 @@
                   "api/pages/create-page",
                   "api/pages/get-page",
                   "api/pages/update-page",
-                  "api/pages/comments",
-                  "api/pages/discussions",
-                  "api/pages/labels",
-                  "api/pages/field-values",
-                  "api/pages/lifecycle",
-                  "api/pages/access"
+                  {
+                    "group": "Comments",
+                    "pages": [
+                      "api/pages/list-comments",
+                      "api/pages/write-comment",
+                      "api/pages/change-comment",
+                      "api/pages/delete-comment",
+                      "api/pages/like-comment"
+                    ]
+                  },
+                  {
+                    "group": "Discussions",
+                    "pages": [
+                      "api/pages/list-discussions",
+                      "api/pages/start-discussion",
+                      "api/pages/update-discussion",
+                      "api/pages/reply-to-discussion",
+                      "api/pages/edit-discussion-comment",
+                      "api/pages/delete-discussion-comment"
+                    ]
+                  },
+                  {
+                    "group": "Labels",
+                    "pages": [
+                      "api/pages/list-page-labels",
+                      "api/pages/add-page-label",
+                      "api/pages/remove-page-label"
+                    ]
+                  },
+                  {
+                    "group": "Field values",
+                    "pages": [
+                      "api/pages/list-page-field-values",
+                      "api/pages/set-page-field-values"
+                    ]
+                  },
+                  {
+                    "group": "Lebenszyklus",
+                    "pages": [
+                      "api/pages/list-page-versions",
+                      "api/pages/get-page-version",
+                      "api/pages/restore-page-version",
+                      "api/pages/publish-page",
+                      "api/pages/discard-page-draft",
+                      "api/pages/archive-page",
+                      "api/pages/restore-archived-page",
+                      "api/pages/clone-page",
+                      "api/pages/list-drafts",
+                      "api/pages/list-starred-pages",
+                      "api/pages/star-page",
+                      "api/pages/list-page-templates",
+                      "api/pages/create-page-from-template",
+                      "api/pages/export-page-markdown",
+                      "api/pages/get-page-tree",
+                      "api/pages/list-action-items",
+                      "api/pages/update-action-item"
+                    ]
+                  },
+                  {
+                    "group": "Access and import",
+                    "pages": [
+                      "api/pages/list-page-permissions",
+                      "api/pages/set-page-permission",
+                      "api/pages/remove-page-permission",
+                      "api/pages/list-guest-shares",
+                      "api/pages/share-page-with-guests",
+                      "api/pages/withdraw-guest-share",
+                      "api/pages/get-guest-share-move-warning",
+                      "api/pages/list-shared-children",
+                      "api/pages/import-word-file"
+                    ]
+                  }
                 ]
               },
               {
                 "group": "Work Items",
                 "pages": [
                   "api/tasks/move-work-item",
-                  "api/tasks/comment-actions",
-                  "api/tasks/labels-votes-shares",
-                  "api/tasks/batch-and-lists",
-                  "api/tasks/structure-and-planning",
-                  "api/tasks/work-item-costs"
+                  {
+                    "group": "Comment actions",
+                    "pages": [
+                      "api/tasks/edit-comment",
+                      "api/tasks/delete-comment",
+                      "api/tasks/toggle-comment-like",
+                      "api/tasks/toggle-comment-reaction",
+                      "api/tasks/withdraw-comment-from-portal"
+                    ]
+                  },
+                  {
+                    "group": "Labels, votes and shares",
+                    "pages": [
+                      "api/tasks/list-work-item-labels",
+                      "api/tasks/add-work-item-label",
+                      "api/tasks/remove-work-item-label",
+                      "api/tasks/list-roadmap-votes",
+                      "api/tasks/record-roadmap-vote",
+                      "api/tasks/list-ticket-share-candidates",
+                      "api/tasks/set-ticket-shares"
+                    ]
+                  },
+                  {
+                    "group": "Batches and lists",
+                    "pages": [
+                      "api/tasks/create-work-items-batch",
+                      "api/tasks/list-move-targets",
+                      "api/tasks/list-work-item-rows",
+                      "api/tasks/get-attachment-policy"
+                    ]
+                  },
+                  {
+                    "group": "Structure and planning",
+                    "pages": [
+                      "api/tasks/list-checklist-items",
+                      "api/tasks/add-checklist-item",
+                      "api/tasks/change-checklist-item",
+                      "api/tasks/remove-checklist-item",
+                      "api/tasks/list-work-item-links",
+                      "api/tasks/list-page-links",
+                      "api/tasks/link-page-to-work-item",
+                      "api/tasks/remove-page-link",
+                      "api/tasks/list-sub-items",
+                      "api/tasks/get-work-item-workflow",
+                      "api/tasks/get-work-item-graph",
+                      "api/tasks/copy-work-item",
+                      "api/tasks/list-status-cascade",
+                      "api/tasks/apply-status-cascade",
+                      "api/tasks/get-moved-work-item",
+                      "api/tasks/get-move-plan",
+                      "api/tasks/set-planned-dates",
+                      "api/tasks/update-work-items-batch"
+                    ]
+                  },
+                  {
+                    "group": "Work item costs",
+                    "pages": [
+                      "api/tasks/get-work-item-costs",
+                      "api/tasks/book-work-item-cost",
+                      "api/tasks/change-work-item-cost",
+                      "api/tasks/remove-work-item-cost"
+                    ]
+                  }
                 ]
               },
               {
@@ -1770,7 +2856,18 @@
                   "api/search/search",
                   "api/search/aggregate",
                   "api/search/fields",
-                  "api/search/suggest-values-exports"
+                  {
+                    "group": "Suggestions, values and exports",
+                    "pages": [
+                      "api/search/suggest-search",
+                      "api/search/list-search-values",
+                      "api/search/translate-to-cql",
+                      "api/search/create-search-export",
+                      "api/search/get-search-export",
+                      "api/search/delete-search-export",
+                      "api/search/download-search-export"
+                    ]
+                  }
                 ]
               },
               {
@@ -1785,24 +2882,140 @@
                   "api/filters/filter-results",
                   "api/filters/get-filter-shares",
                   "api/filters/replace-filter-shares",
-                  "api/filters/subscriptions-and-more"
+                  {
+                    "group": "Stars, subscriptions and columns",
+                    "pages": [
+                      "api/filters/favorite-filter",
+                      "api/filters/unfavorite-filter",
+                      "api/filters/transfer-filter-owner",
+                      "api/filters/get-filter-usage",
+                      "api/filters/list-filter-subscriptions",
+                      "api/filters/create-filter-subscription",
+                      "api/filters/update-filter-subscription",
+                      "api/filters/delete-filter-subscription",
+                      "api/filters/list-filter-share-targets",
+                      "api/filters/get-view-columns",
+                      "api/filters/save-view-columns"
+                    ]
+                  }
                 ]
               },
               {
                 "group": "Time and finance",
                 "pages": [
-                  "api/finance/project-costs",
-                  "api/time/time-reports",
-                  "api/time/time-entries",
-                  "api/time/absences",
-                  "api/time/timesheets"
+                  {
+                    "group": "Project costs",
+                    "pages": [
+                      "api/finance/get-project-costs",
+                      "api/finance/list-project-cost-entries",
+                      "api/finance/book-project-cost",
+                      "api/finance/change-project-cost",
+                      "api/finance/remove-project-cost",
+                      "api/finance/get-cost-roll-up"
+                    ]
+                  },
+                  {
+                    "group": "Time reports",
+                    "pages": [
+                      "api/time/get-time-report",
+                      "api/time/list-saved-time-reports",
+                      "api/time/create-saved-time-report",
+                      "api/time/get-saved-time-report",
+                      "api/time/update-saved-time-report",
+                      "api/time/delete-saved-time-report",
+                      "api/time/run-saved-time-report",
+                      "api/time/get-project-time-summary",
+                      "api/time/list-bookable-work-items",
+                      "api/time/list-time-accounts",
+                      "api/time/list-worklog-attributes"
+                    ]
+                  },
+                  {
+                    "group": "Time entries",
+                    "pages": [
+                      "api/time/list-time-entries",
+                      "api/time/book-time-entry",
+                      "api/time/get-time-entry",
+                      "api/time/update-time-entry",
+                      "api/time/delete-time-entry"
+                    ]
+                  },
+                  {
+                    "group": "Absences",
+                    "pages": [
+                      "api/time/list-absences",
+                      "api/time/create-absence",
+                      "api/time/remove-absence"
+                    ]
+                  },
+                  {
+                    "group": "Timesheets",
+                    "pages": [
+                      "api/time/list-timesheet-periods",
+                      "api/time/get-current-timesheet-period",
+                      "api/time/submit-timesheet-period",
+                      "api/time/list-pending-timesheet-periods",
+                      "api/time/list-timesheet-reviews",
+                      "api/time/list-team-pending-timesheet-periods",
+                      "api/time/list-timesheet-period-entries",
+                      "api/time/review-timesheet-period"
+                    ]
+                  }
                 ]
               },
               {
                 "group": "Spaces",
                 "pages": [
                   "api/spaces/list-spaces",
-                  "api/spaces/space-administration"
+                  {
+                    "group": "Administration",
+                    "pages": [
+                      "api/spaces/list-space-members",
+                      "api/spaces/add-space-member",
+                      "api/spaces/set-space-member-role",
+                      "api/spaces/remove-space-member",
+                      "api/spaces/list-space-roles",
+                      "api/spaces/create-space-role",
+                      "api/spaces/delete-space-role",
+                      "api/spaces/list-space-groups",
+                      "api/spaces/list-space-labels",
+                      "api/spaces/create-space-label",
+                      "api/spaces/list-space-custom-fields",
+                      "api/spaces/get-space-task-defaults",
+                      "api/spaces/replace-space-task-defaults",
+                      "api/spaces/get-my-space-permissions",
+                      "api/spaces/get-space",
+                      "api/spaces/list-space-automations",
+                      "api/spaces/get-space-risks",
+                      "api/spaces/file-space-risk",
+                      "api/spaces/bind-space-risk-register",
+                      "api/spaces/rerate-space-risk",
+                      "api/spaces/add-space-risk-project-field",
+                      "api/spaces/create-space-risk-register",
+                      "api/spaces/get-space-cockpit",
+                      "api/spaces/set-space-cockpit",
+                      "api/spaces/list-space-field-collections",
+                      "api/spaces/toggle-space-field-collection",
+                      "api/spaces/list-space-task-types",
+                      "api/spaces/create-space-task-type",
+                      "api/spaces/update-space-task-type",
+                      "api/spaces/delete-space-task-type",
+                      "api/spaces/list-space-task-type-fields",
+                      "api/spaces/list-space-notification-channels",
+                      "api/spaces/bind-space-notification-channel",
+                      "api/spaces/unbind-space-notification-channel",
+                      "api/spaces/list-space-archived-pages",
+                      "api/spaces/list-space-restricted-pages",
+                      "api/spaces/list-space-shared-pages",
+                      "api/spaces/search-space-pages",
+                      "api/spaces/search-space-tasks",
+                      "api/spaces/get-space-blog-subscription",
+                      "api/spaces/follow-space-blog",
+                      "api/spaces/unfollow-space-blog",
+                      "api/spaces/get-space-project-order",
+                      "api/spaces/set-space-project-order"
+                    ]
+                  }
                 ]
               },
               {
@@ -1814,23 +3027,179 @@
                   "api/projects/offer-task-type",
                   "api/projects/order-task-types",
                   "api/projects/remove-task-type",
-                  "api/projects/project-statuses",
-                  "api/projects/project-milestones",
-                  "api/projects/project-phases",
-                  "api/projects/project-gates",
-                  "api/projects/project-members",
-                  "api/projects/project-quick-filters",
-                  "api/projects/project-links",
-                  "api/projects/project-task-groups",
-                  "api/projects/project-settings",
-                  "api/projects/project-guests",
-                  "api/projects/project-catalogs",
-                  "api/projects/project-templates",
-                  "api/projects/project-sprints",
-                  "api/projects/project-baselines",
-                  "api/projects/project-scenarios",
-                  "api/projects/project-overviews",
-                  "api/projects/project-status-reports"
+                  {
+                    "group": "Statuses",
+                    "pages": [
+                      "api/projects/list-project-statuses",
+                      "api/projects/get-workflow-usage"
+                    ]
+                  },
+                  {
+                    "group": "Milestones",
+                    "pages": [
+                      "api/projects/list-milestones",
+                      "api/projects/create-milestone",
+                      "api/projects/update-milestone",
+                      "api/projects/delete-milestone"
+                    ]
+                  },
+                  {
+                    "group": "Phases",
+                    "pages": [
+                      "api/projects/list-phases",
+                      "api/projects/create-phase",
+                      "api/projects/update-phase",
+                      "api/projects/delete-phase"
+                    ]
+                  },
+                  {
+                    "group": "Gates",
+                    "pages": [
+                      "api/projects/get-gate",
+                      "api/projects/set-gate",
+                      "api/projects/delete-gate",
+                      "api/projects/record-gate-decision",
+                      "api/projects/complete-phase",
+                      "api/projects/skip-phase",
+                      "api/projects/list-phase-models",
+                      "api/projects/import-phase-model"
+                    ]
+                  },
+                  {
+                    "group": "Members",
+                    "pages": [
+                      "api/projects/list-members",
+                      "api/projects/add-member",
+                      "api/projects/set-member-role",
+                      "api/projects/remove-member"
+                    ]
+                  },
+                  {
+                    "group": "Quick filters",
+                    "pages": [
+                      "api/projects/list-quick-filters",
+                      "api/projects/create-quick-filter",
+                      "api/projects/update-quick-filter",
+                      "api/projects/delete-quick-filter"
+                    ]
+                  },
+                  {
+                    "group": "Links",
+                    "pages": [
+                      "api/projects/list-links",
+                      "api/projects/create-link",
+                      "api/projects/update-link",
+                      "api/projects/delete-link"
+                    ]
+                  },
+                  {
+                    "group": "Task groups",
+                    "pages": [
+                      "api/projects/list-task-groups",
+                      "api/projects/create-task-group",
+                      "api/projects/update-task-group",
+                      "api/projects/delete-task-group"
+                    ]
+                  },
+                  {
+                    "group": "Settings",
+                    "pages": [
+                      "api/projects/get-project-meta",
+                      "api/projects/get-project-profile",
+                      "api/projects/set-project-profile",
+                      "api/projects/list-field-collections",
+                      "api/projects/set-field-collections",
+                      "api/projects/set-project-kind",
+                      "api/projects/change-project-status",
+                      "api/projects/migrate-project-workflow",
+                      "api/projects/rehome-task-type"
+                    ]
+                  },
+                  {
+                    "group": "Guests",
+                    "pages": [
+                      "api/projects/list-guests",
+                      "api/projects/search-guest-candidates",
+                      "api/projects/invite-guest",
+                      "api/projects/update-guest",
+                      "api/projects/resend-guest-invitation",
+                      "api/projects/remove-guest"
+                    ]
+                  },
+                  {
+                    "group": "Catalogs",
+                    "pages": [
+                      "api/projects/list-catalog-task-types",
+                      "api/projects/search-labels"
+                    ]
+                  },
+                  {
+                    "group": "Templates",
+                    "pages": [
+                      "api/projects/list-project-templates",
+                      "api/projects/list-template-project-fields"
+                    ]
+                  },
+                  {
+                    "group": "Sprints",
+                    "pages": [
+                      "api/projects/list-sprints",
+                      "api/projects/create-sprint",
+                      "api/projects/update-sprint",
+                      "api/projects/complete-sprint",
+                      "api/projects/delete-sprint",
+                      "api/projects/move-sprint-tasks",
+                      "api/projects/get-sprint-velocity",
+                      "api/projects/get-sprint-burndown",
+                      "api/projects/list-sprint-scope-changes"
+                    ]
+                  },
+                  {
+                    "group": "Baselines",
+                    "pages": [
+                      "api/projects/list-baselines",
+                      "api/projects/create-baseline",
+                      "api/projects/update-baseline",
+                      "api/projects/activate-baseline",
+                      "api/projects/delete-baseline",
+                      "api/projects/compare-timeline",
+                      "api/projects/get-critical-path"
+                    ]
+                  },
+                  {
+                    "group": "Scenarios",
+                    "pages": [
+                      "api/projects/list-scenarios",
+                      "api/projects/get-scenario",
+                      "api/projects/create-scenario",
+                      "api/projects/update-scenario",
+                      "api/projects/set-scenario-changes",
+                      "api/projects/review-scenario",
+                      "api/projects/adopt-scenario"
+                    ]
+                  },
+                  {
+                    "group": "Mindmap and home",
+                    "pages": [
+                      "api/projects/get-project-mindmap",
+                      "api/projects/get-project-home",
+                      "api/projects/get-project-home-stats"
+                    ]
+                  },
+                  {
+                    "group": "Status reports",
+                    "pages": [
+                      "api/projects/list-status-reports",
+                      "api/projects/get-status-report",
+                      "api/projects/create-status-report",
+                      "api/projects/update-status-report",
+                      "api/projects/delete-status-report",
+                      "api/projects/submit-status-report",
+                      "api/projects/approve-status-report",
+                      "api/projects/reject-status-report",
+                      "api/projects/revise-status-report"
+                    ]
+                  }
                 ]
               },
               {
@@ -1840,30 +3209,221 @@
                   "api/registry/get-schema",
                   "api/registry/list-objects",
                   "api/registry/get-object",
-                  "api/registry/write-objects",
-                  "api/registry/manage-schemas",
-                  "api/registry/import-objects"
+                  {
+                    "group": "Write objects",
+                    "pages": [
+                      "api/registry/create-registry-object",
+                      "api/registry/update-registry-object",
+                      "api/registry/delete-registry-object"
+                    ]
+                  },
+                  {
+                    "group": "Schemas",
+                    "pages": [
+                      "api/registry/create-registry-schema",
+                      "api/registry/update-registry-schema",
+                      "api/registry/delete-registry-schema",
+                      "api/registry/list-registry-object-types",
+                      "api/registry/create-registry-object-type",
+                      "api/registry/get-registry-object-type",
+                      "api/registry/update-registry-object-type",
+                      "api/registry/delete-registry-object-type",
+                      "api/registry/list-registry-relations",
+                      "api/registry/create-registry-relation",
+                      "api/registry/update-registry-relation",
+                      "api/registry/delete-registry-relation",
+                      "api/registry/list-registry-permissions",
+                      "api/registry/grant-registry-role",
+                      "api/registry/revoke-registry-role",
+                      "api/registry/set-registry-default-role"
+                    ]
+                  },
+                  {
+                    "group": "Imports",
+                    "pages": [
+                      "api/registry/preview-registry-import",
+                      "api/registry/run-registry-import",
+                      "api/registry/list-registry-imports",
+                      "api/registry/rerun-registry-import"
+                    ]
+                  }
                 ]
               },
               {
                 "group": "Roadmaps",
                 "pages": [
-                  "api/roadmaps/read-roadmaps",
-                  "api/roadmaps/write-roadmaps"
+                  {
+                    "group": "Read roadmaps",
+                    "pages": [
+                      "api/roadmaps/list-roadmaps",
+                      "api/roadmaps/get-roadmap",
+                      "api/roadmaps/list-initiatives",
+                      "api/roadmaps/list-milestones",
+                      "api/roadmaps/list-initiative-comments",
+                      "api/roadmaps/list-initiative-activity",
+                      "api/roadmaps/list-snapshots",
+                      "api/roadmaps/get-snapshot",
+                      "api/roadmaps/list-scenarios",
+                      "api/roadmaps/get-scenario",
+                      "api/roadmaps/review-scenario",
+                      "api/roadmaps/get-roadmap-shares"
+                    ]
+                  },
+                  {
+                    "group": "Write roadmaps",
+                    "pages": [
+                      "api/roadmaps/create-roadmap",
+                      "api/roadmaps/update-roadmap",
+                      "api/roadmaps/delete-roadmap",
+                      "api/roadmaps/restore-roadmap",
+                      "api/roadmaps/replace-roadmap-shares",
+                      "api/roadmaps/create-initiative",
+                      "api/roadmaps/update-initiative",
+                      "api/roadmaps/delete-initiative",
+                      "api/roadmaps/create-lane",
+                      "api/roadmaps/update-lane",
+                      "api/roadmaps/delete-lane",
+                      "api/roadmaps/create-phase",
+                      "api/roadmaps/update-phase",
+                      "api/roadmaps/delete-phase",
+                      "api/roadmaps/create-milestone",
+                      "api/roadmaps/update-milestone",
+                      "api/roadmaps/delete-milestone",
+                      "api/roadmaps/create-initiative-comment",
+                      "api/roadmaps/update-initiative-comment",
+                      "api/roadmaps/delete-initiative-comment",
+                      "api/roadmaps/add-initiative-link",
+                      "api/roadmaps/remove-initiative-link",
+                      "api/roadmaps/convert-initiative",
+                      "api/roadmaps/list-link-targets",
+                      "api/roadmaps/list-convert-targets",
+                      "api/roadmaps/list-mention-candidates",
+                      "api/roadmaps/create-relation",
+                      "api/roadmaps/update-relation",
+                      "api/roadmaps/delete-relation",
+                      "api/roadmaps/replace-roadmap-statuses",
+                      "api/roadmaps/replace-relation-types",
+                      "api/roadmaps/create-snapshot",
+                      "api/roadmaps/delete-snapshot",
+                      "api/roadmaps/create-scenario",
+                      "api/roadmaps/update-scenario",
+                      "api/roadmaps/set-scenario-changes",
+                      "api/roadmaps/adopt-scenario"
+                    ]
+                  }
                 ]
               },
               {
                 "group": "Service Management",
                 "pages": [
-                  "api/service-management/customers-and-calendars",
-                  "api/service-management/queues-forms-and-sla",
-                  "api/service-management/requests-replies-and-portal"
+                  {
+                    "group": "Customers and calendars",
+                    "pages": [
+                      "api/service-management/list-customers",
+                      "api/service-management/create-customer",
+                      "api/service-management/update-customer",
+                      "api/service-management/lock-customer",
+                      "api/service-management/anonymize-customer",
+                      "api/service-management/list-organizations",
+                      "api/service-management/create-organization",
+                      "api/service-management/update-organization",
+                      "api/service-management/delete-organization",
+                      "api/service-management/list-calendars",
+                      "api/service-management/create-calendar",
+                      "api/service-management/update-calendar",
+                      "api/service-management/delete-calendar",
+                      "api/service-management/export-customer-directory",
+                      "api/service-management/get-sla-gadget",
+                      "api/service-management/get-top-votes-gadget",
+                      "api/service-management/list-portal-spaces"
+                    ]
+                  },
+                  {
+                    "group": "Queues, forms and SLA",
+                    "pages": [
+                      "api/service-management/list-queues",
+                      "api/service-management/create-queue",
+                      "api/service-management/update-queue",
+                      "api/service-management/delete-queue",
+                      "api/service-management/order-queues",
+                      "api/service-management/get-queue-counts",
+                      "api/service-management/list-queue-tickets",
+                      "api/service-management/watch-queue",
+                      "api/service-management/list-request-forms",
+                      "api/service-management/create-request-form",
+                      "api/service-management/update-request-form",
+                      "api/service-management/delete-request-form",
+                      "api/service-management/order-request-forms",
+                      "api/service-management/get-form-approval-options",
+                      "api/service-management/list-sla-policies",
+                      "api/service-management/create-sla-policy",
+                      "api/service-management/update-sla-policy",
+                      "api/service-management/delete-sla-policy",
+                      "api/service-management/get-sla-recalculation"
+                    ]
+                  },
+                  {
+                    "group": "Requests and portal",
+                    "pages": [
+                      "api/service-management/get-service-context",
+                      "api/service-management/list-requester-candidates",
+                      "api/service-management/set-requester",
+                      "api/service-management/accept-triage",
+                      "api/service-management/dismiss-triage",
+                      "api/service-management/draft-reply",
+                      "api/service-management/list-reply-templates",
+                      "api/service-management/create-reply-template",
+                      "api/service-management/update-reply-template",
+                      "api/service-management/delete-reply-template",
+                      "api/service-management/get-portal-settings",
+                      "api/service-management/update-portal-settings",
+                      "api/service-management/get-portal-roadmap-options",
+                      "api/service-management/get-portal-ai-settings",
+                      "api/service-management/update-portal-ai-settings",
+                      "api/service-management/list-portal-access",
+                      "api/service-management/change-portal-access",
+                      "api/service-management/decide-approval"
+                    ]
+                  }
                 ]
               },
               {
                 "group": "Portfolios and capacity",
                 "pages": [
-                  "api/portfolios/portfolios-and-capacity"
+                  {
+                    "group": "Portfolios and capacity",
+                    "pages": [
+                      "api/portfolios/list-portfolios",
+                      "api/portfolios/create-portfolio",
+                      "api/portfolios/update-portfolio",
+                      "api/portfolios/delete-portfolio",
+                      "api/portfolios/list-portfolio-quick-filters",
+                      "api/portfolios/add-portfolio-quick-filter",
+                      "api/portfolios/update-portfolio-quick-filter",
+                      "api/portfolios/remove-portfolio-quick-filter",
+                      "api/portfolios/get-portfolio-overview",
+                      "api/portfolios/get-portfolio-board",
+                      "api/portfolios/get-portfolio-gantt",
+                      "api/portfolios/get-portfolio-health",
+                      "api/portfolios/set-portfolio-health",
+                      "api/portfolios/get-portfolio-risks",
+                      "api/portfolios/set-portfolio-risk-space",
+                      "api/portfolios/file-portfolio-risk",
+                      "api/portfolios/list-portfolio-reports",
+                      "api/portfolios/open-portfolio-report",
+                      "api/portfolios/get-portfolio-report",
+                      "api/portfolios/update-portfolio-report",
+                      "api/portfolios/submit-portfolio-report",
+                      "api/portfolios/review-portfolio-report",
+                      "api/portfolios/get-capacity",
+                      "api/portfolios/list-allocatable-projects",
+                      "api/portfolios/list-assignable-work-items",
+                      "api/portfolios/list-team-candidates",
+                      "api/portfolios/allocate-project-share",
+                      "api/portfolios/update-project-share",
+                      "api/portfolios/remove-project-share"
+                    ]
+                  }
                 ]
               },
               {
@@ -1877,14 +3437,67 @@
                   "api/dashboards/delete-dashboard",
                   "api/dashboards/gadget-data",
                   "api/dashboards/replace-dashboard-shares",
-                  "api/dashboards/gadgets-and-comments",
-                  "api/dashboards/home-data-and-public-links"
+                  {
+                    "group": "Gadgets and comments",
+                    "pages": [
+                      "api/dashboards/get-dashboard-shares",
+                      "api/dashboards/favorite-dashboard",
+                      "api/dashboards/unfavorite-dashboard",
+                      "api/dashboards/duplicate-dashboard",
+                      "api/dashboards/transfer-dashboard-owner",
+                      "api/dashboards/list-dashboard-mention-candidates",
+                      "api/dashboards/add-gadget",
+                      "api/dashboards/update-gadget",
+                      "api/dashboards/delete-gadget",
+                      "api/dashboards/duplicate-gadget",
+                      "api/dashboards/list-gadget-comments",
+                      "api/dashboards/create-gadget-comment",
+                      "api/dashboards/update-gadget-comment",
+                      "api/dashboards/delete-gadget-comment",
+                      "api/dashboards/set-gadget-preference"
+                    ]
+                  },
+                  {
+                    "group": "Home, data and public links",
+                    "pages": [
+                      "api/dashboards/get-home",
+                      "api/dashboards/create-home",
+                      "api/dashboards/get-gadgets-data",
+                      "api/dashboards/list-controller-values",
+                      "api/dashboards/preview-gadget",
+                      "api/dashboards/create-public-link",
+                      "api/dashboards/refresh-public-link",
+                      "api/dashboards/delete-public-link"
+                    ]
+                  }
                 ]
               },
               {
                 "group": "Intranet and activity",
                 "pages": [
-                  "api/intranet/intranet-and-activity"
+                  {
+                    "group": "Intranet and activity",
+                    "pages": [
+                      "api/intranet/get-intranet-config",
+                      "api/intranet/update-intranet-config",
+                      "api/intranet/list-intranet-news",
+                      "api/intranet/list-intranet-events",
+                      "api/intranet/create-intranet-event",
+                      "api/intranet/update-intranet-event",
+                      "api/intranet/delete-intranet-event",
+                      "api/intranet/list-intranet-quick-links",
+                      "api/intranet/create-intranet-quick-link",
+                      "api/intranet/update-intranet-quick-link",
+                      "api/intranet/delete-intranet-quick-link",
+                      "api/intranet/reorder-intranet-quick-links",
+                      "api/intranet/list-intranet-birthdays",
+                      "api/intranet/list-recent-activity",
+                      "api/intranet/list-team-activity",
+                      "api/intranet/track-page-view",
+                      "api/intranet/get-task-stats",
+                      "api/intranet/list-assigned-tasks"
+                    ]
+                  }
                 ]
               },
               {
@@ -1918,16 +3531,123 @@
                   "api/crm/create-list",
                   "api/crm/update-list",
                   "api/crm/delete-list",
-                  "api/crm/get-items",
+                  {
+                    "group": "Lists, notes and tasks",
+                    "pages": [
+                      "api/crm/get-list",
+                      "api/crm/get-note",
+                      "api/crm/get-task"
+                    ]
+                  },
                   "api/crm/list-entries",
-                  "api/crm/record-context",
-                  "api/crm/lookups",
-                  "api/crm/meeting-links",
-                  "api/crm/list-writes",
-                  "api/crm/view-trash-link-writes",
-                  "api/crm/model-writes",
-                  "api/crm/files-logo-links",
-                  "api/crm/imports-exports-privacy"
+                  {
+                    "group": "Around a record",
+                    "pages": [
+                      "api/crm/get-record-timeline",
+                      "api/crm/list-record-files",
+                      "api/crm/list-record-external-links",
+                      "api/crm/list-record-meeting-guests"
+                    ]
+                  },
+                  {
+                    "group": "Lookups and sidebar",
+                    "pages": [
+                      "api/crm/list-saved-views",
+                      "api/crm/list-trash",
+                      "api/crm/list-duplicates",
+                      "api/crm/search-list-audience",
+                      "api/crm/search-note-audience",
+                      "api/crm/get-navigation"
+                    ]
+                  },
+                  {
+                    "group": "Meeting links and briefings",
+                    "pages": [
+                      "api/crm/list-meeting-links",
+                      "api/crm/list-meeting-briefings"
+                    ]
+                  },
+                  {
+                    "group": "List entries, columns and shares",
+                    "pages": [
+                      "api/crm/add-list-entries",
+                      "api/crm/remove-list-entries",
+                      "api/crm/set-entry-values",
+                      "api/crm/add-list-column",
+                      "api/crm/update-list-column",
+                      "api/crm/delete-list-column",
+                      "api/crm/share-list",
+                      "api/crm/unshare-list",
+                      "api/crm/list-list-groups",
+                      "api/crm/create-list-group",
+                      "api/crm/update-list-group",
+                      "api/crm/delete-list-group"
+                    ]
+                  },
+                  {
+                    "group": "Views, trash and links",
+                    "pages": [
+                      "api/crm/create-saved-view",
+                      "api/crm/update-saved-view",
+                      "api/crm/delete-saved-view",
+                      "api/crm/restore-records",
+                      "api/crm/add-record-external-link",
+                      "api/crm/remove-record-external-link",
+                      "api/crm/create-record-meeting",
+                      "api/crm/confirm-meeting-link",
+                      "api/crm/decline-meeting-link"
+                    ]
+                  },
+                  {
+                    "group": "Change the CRM model",
+                    "pages": [
+                      "api/crm/create-object-type",
+                      "api/crm/update-object-type",
+                      "api/crm/delete-object-type",
+                      "api/crm/add-object-type-field",
+                      "api/crm/update-object-type-field",
+                      "api/crm/delete-object-type-field",
+                      "api/crm/add-pipeline-stage",
+                      "api/crm/update-pipeline-stage",
+                      "api/crm/delete-pipeline-stage",
+                      "api/crm/add-object-type-relation",
+                      "api/crm/update-object-type-relation",
+                      "api/crm/delete-object-type-relation"
+                    ]
+                  },
+                  {
+                    "group": "Files, logo and links",
+                    "pages": [
+                      "api/crm/attach-record-file",
+                      "api/crm/download-record-file",
+                      "api/crm/preview-record-file",
+                      "api/crm/delete-record-file",
+                      "api/crm/get-record-logo",
+                      "api/crm/set-record-logo",
+                      "api/crm/reset-record-logo",
+                      "api/crm/create-work-item-from-record",
+                      "api/crm/search-link-targets"
+                    ]
+                  },
+                  {
+                    "group": "Merge, import, export and privacy",
+                    "pages": [
+                      "api/crm/get-merge-preview",
+                      "api/crm/merge-records",
+                      "api/crm/bulk-delete-records",
+                      "api/crm/anonymize-person",
+                      "api/crm/request-privacy-export",
+                      "api/crm/list-import-columns",
+                      "api/crm/preview-import-file",
+                      "api/crm/check-import-file",
+                      "api/crm/start-import",
+                      "api/crm/get-import",
+                      "api/crm/download-import-report",
+                      "api/crm/start-export",
+                      "api/crm/get-export",
+                      "api/crm/download-export"
+                    ]
+                  }
                 ]
               },
               {
@@ -2028,10 +3748,65 @@
                       "api/meetings/series/get-series"
                     ]
                   },
-                  "api/meetings/live-state",
-                  "api/meetings/lookups",
-                  "api/meetings/templates",
-                  "api/meetings/meeting-actions"
+                  {
+                    "group": "Live state and summary",
+                    "pages": [
+                      "api/meetings/get-meeting-state",
+                      "api/meetings/get-meeting-summary"
+                    ]
+                  },
+                  {
+                    "group": "Lookups",
+                    "pages": [
+                      "api/meetings/list-meeting-targets",
+                      "api/meetings/list-meeting-templates",
+                      "api/meetings/search-link-candidates",
+                      "api/meetings/list-meeting-references",
+                      "api/meetings/get-note-by-page"
+                    ]
+                  },
+                  {
+                    "group": "Meeting templates",
+                    "pages": [
+                      "api/meetings/save-meeting-template",
+                      "api/meetings/share-meeting-template",
+                      "api/meetings/delete-meeting-template",
+                      "api/meetings/apply-meeting-template",
+                      "api/meetings/run-series-template-action"
+                    ]
+                  },
+                  {
+                    "group": "Agenda actions and run",
+                    "pages": [
+                      "api/meetings/park-agenda-item",
+                      "api/meetings/pull-backlog-item",
+                      "api/meetings/duplicate-agenda-item",
+                      "api/meetings/duplicate-agenda-section",
+                      "api/meetings/carry-agenda-item",
+                      "api/meetings/link-agenda-item",
+                      "api/meetings/create-page-from-item",
+                      "api/meetings/add-item-from-target",
+                      "api/meetings/remove-agenda-link",
+                      "api/meetings/suggest-agenda-items",
+                      "api/meetings/accept-agenda-suggestion",
+                      "api/meetings/get-meeting-briefing",
+                      "api/meetings/set-attendance",
+                      "api/meetings/run-timer",
+                      "api/meetings/end-meeting",
+                      "api/meetings/transfer-organizer",
+                      "api/meetings/write-meeting-note",
+                      "api/meetings/publish-meeting-note",
+                      "api/meetings/create-outcome-task",
+                      "api/meetings/submit-topic",
+                      "api/meetings/review-topic",
+                      "api/meetings/vote-in-poll",
+                      "api/meetings/delete-poll",
+                      "api/meetings/book-time-proposal",
+                      "api/meetings/dismiss-time-proposal",
+                      "api/meetings/accept-suggestion",
+                      "api/meetings/dismiss-suggestion"
+                    ]
+                  }
                 ]
               },
               {
@@ -2047,10 +3822,62 @@
                   "api/test-management/list-changes",
                   "api/test-management/case-evidence",
                   "api/test-management/latest-cycles",
-                  "api/test-management/requirements-analyses",
-                  "api/test-management/analysis-editing",
-                  "api/test-management/transfer-analysis",
-                  "api/test-management/project-administration"
+                  {
+                    "group": "Requirements analyses",
+                    "pages": [
+                      "api/test-management/start-analysis",
+                      "api/test-management/get-analysis",
+                      "api/test-management/delete-analysis",
+                      "api/test-management/retry-analysis",
+                      "api/test-management/review-analysis",
+                      "api/test-management/extract-source-text"
+                    ]
+                  },
+                  {
+                    "group": "Edit an analysis",
+                    "pages": [
+                      "api/test-management/edit-analysis-module",
+                      "api/test-management/add-analysis-requirement",
+                      "api/test-management/edit-analysis-requirement",
+                      "api/test-management/delete-analysis-requirement",
+                      "api/test-management/complement-requirement",
+                      "api/test-management/regenerate-requirement-cases",
+                      "api/test-management/find-analysis-cases",
+                      "api/test-management/add-analysis-case",
+                      "api/test-management/edit-analysis-case",
+                      "api/test-management/generate-case-steps",
+                      "api/test-management/bulk-change-analysis-cases",
+                      "api/test-management/apply-analysis-finding",
+                      "api/test-management/decide-analysis-finding",
+                      "api/test-management/dismiss-analysis-hint",
+                      "api/test-management/restore-analysis-hint"
+                    ]
+                  },
+                  {
+                    "group": "Transfer an analysis",
+                    "pages": [
+                      "api/test-management/list-transfer-targets",
+                      "api/test-management/transfer-requirements",
+                      "api/test-management/transfer-test-cases"
+                    ]
+                  },
+                  {
+                    "group": "Project administration",
+                    "pages": [
+                      "api/test-management/archive-project",
+                      "api/test-management/restore-project",
+                      "api/test-management/delete-project",
+                      "api/test-management/list-project-roles",
+                      "api/test-management/grant-project-role",
+                      "api/test-management/revoke-project-role",
+                      "api/test-management/get-project-settings",
+                      "api/test-management/update-project-settings",
+                      "api/test-management/list-status-definitions",
+                      "api/test-management/replace-status-definitions",
+                      "api/test-management/approve-case-version",
+                      "api/test-management/reject-case-version"
+                    ]
+                  }
                 ]
               },
               {
@@ -2075,16 +3902,65 @@
                   "api/automation/app-events",
                   "api/automation/resume-run",
                   "api/automation/upload-plug",
-                  "api/automation/flow-history-and-catalog",
-                  "api/automation/connections-variables-and-releases"
+                  {
+                    "group": "Flow history and catalog",
+                    "pages": [
+                      "api/automation/list-flow-versions",
+                      "api/automation/get-flow-version",
+                      "api/automation/restore-flow-version",
+                      "api/automation/export-flow",
+                      "api/automation/duplicate-flow",
+                      "api/automation/get-run-step-output",
+                      "api/automation/cancel-run",
+                      "api/automation/cancel-runs",
+                      "api/automation/list-flow-templates",
+                      "api/automation/list-plugs",
+                      "api/automation/list-plug-catalog",
+                      "api/automation/list-releases",
+                      "api/automation/get-automation-analytics",
+                      "api/automation/list-workspace-audit"
+                    ]
+                  },
+                  {
+                    "group": "Connections, variables and releases",
+                    "pages": [
+                      "api/automation/list-connections",
+                      "api/automation/rename-connection",
+                      "api/automation/delete-connection",
+                      "api/automation/get-connection-usage",
+                      "api/automation/replace-connection-in-flows",
+                      "api/automation/list-variables",
+                      "api/automation/delete-variable",
+                      "api/automation/list-workspace-members",
+                      "api/automation/replace-workspace-members",
+                      "api/automation/retry-runs",
+                      "api/automation/rollback-release"
+                    ]
+                  }
                 ]
               },
               {
                 "group": "SCIM 2.0",
                 "pages": [
                   "api/scim/overview",
-                  "api/scim/users",
-                  "api/scim/groups"
+                  {
+                    "group": "Users",
+                    "pages": [
+                      "api/scim/list-scim-users",
+                      "api/scim/create-scim-user",
+                      "api/scim/update-scim-user",
+                      "api/scim/deactivate-scim-user"
+                    ]
+                  },
+                  {
+                    "group": "Groups",
+                    "pages": [
+                      "api/scim/list-scim-groups",
+                      "api/scim/create-scim-group",
+                      "api/scim/update-scim-group",
+                      "api/scim/delete-scim-group"
+                    ]
+                  }
                 ]
               },
               {
@@ -2301,6 +4177,286 @@
     {
       "source": "/developer/wasm",
       "destination": "/developer/overview"
+    },
+    {
+      "source": "/api/crm/files-logo-links",
+      "destination": "/api/crm/attach-record-file"
+    },
+    {
+      "source": "/api/crm/get-items",
+      "destination": "/api/crm/get-list"
+    },
+    {
+      "source": "/api/crm/imports-exports-privacy",
+      "destination": "/api/crm/get-merge-preview"
+    },
+    {
+      "source": "/api/crm/list-writes",
+      "destination": "/api/crm/add-list-entries"
+    },
+    {
+      "source": "/api/crm/lookups",
+      "destination": "/api/crm/list-saved-views"
+    },
+    {
+      "source": "/api/crm/meeting-links",
+      "destination": "/api/crm/list-meeting-links"
+    },
+    {
+      "source": "/api/crm/model-writes",
+      "destination": "/api/crm/create-object-type"
+    },
+    {
+      "source": "/api/crm/record-context",
+      "destination": "/api/crm/get-record-timeline"
+    },
+    {
+      "source": "/api/crm/view-trash-link-writes",
+      "destination": "/api/crm/create-saved-view"
+    },
+    {
+      "source": "/api/meetings/live-state",
+      "destination": "/api/meetings/get-meeting-state"
+    },
+    {
+      "source": "/api/meetings/lookups",
+      "destination": "/api/meetings/list-meeting-targets"
+    },
+    {
+      "source": "/api/meetings/meeting-actions",
+      "destination": "/api/meetings/park-agenda-item"
+    },
+    {
+      "source": "/api/meetings/templates",
+      "destination": "/api/meetings/save-meeting-template"
+    },
+    {
+      "source": "/api/intranet/intranet-and-activity",
+      "destination": "/api/intranet/get-intranet-config"
+    },
+    {
+      "source": "/api/service-management/customers-and-calendars",
+      "destination": "/api/service-management/list-customers"
+    },
+    {
+      "source": "/api/service-management/queues-forms-and-sla",
+      "destination": "/api/service-management/list-queues"
+    },
+    {
+      "source": "/api/service-management/requests-replies-and-portal",
+      "destination": "/api/service-management/get-service-context"
+    },
+    {
+      "source": "/api/test-management/analysis-editing",
+      "destination": "/api/test-management/edit-analysis-module"
+    },
+    {
+      "source": "/api/test-management/project-administration",
+      "destination": "/api/test-management/archive-project"
+    },
+    {
+      "source": "/api/test-management/requirements-analyses",
+      "destination": "/api/test-management/start-analysis"
+    },
+    {
+      "source": "/api/test-management/transfer-analysis",
+      "destination": "/api/test-management/list-transfer-targets"
+    },
+    {
+      "source": "/api/scim/users",
+      "destination": "/api/scim/list-scim-users"
+    },
+    {
+      "source": "/api/scim/groups",
+      "destination": "/api/scim/list-scim-groups"
+    },
+    {
+      "source": "/api/directory",
+      "destination": "/api/directory/list-users"
+    },
+    {
+      "source": "/api/pages/access",
+      "destination": "/api/pages/list-page-permissions"
+    },
+    {
+      "source": "/api/pages/comments",
+      "destination": "/api/pages/list-comments"
+    },
+    {
+      "source": "/api/pages/discussions",
+      "destination": "/api/pages/list-discussions"
+    },
+    {
+      "source": "/api/pages/field-values",
+      "destination": "/api/pages/list-page-field-values"
+    },
+    {
+      "source": "/api/pages/labels",
+      "destination": "/api/pages/list-page-labels"
+    },
+    {
+      "source": "/api/pages/lifecycle",
+      "destination": "/api/pages/list-page-versions"
+    },
+    {
+      "source": "/api/registry/import-objects",
+      "destination": "/api/registry/preview-registry-import"
+    },
+    {
+      "source": "/api/registry/manage-schemas",
+      "destination": "/api/registry/create-registry-schema"
+    },
+    {
+      "source": "/api/registry/write-objects",
+      "destination": "/api/registry/create-registry-object"
+    },
+    {
+      "source": "/api/spaces/space-administration",
+      "destination": "/api/spaces/list-space-members"
+    },
+    {
+      "source": "/api/projects/project-baselines",
+      "destination": "/api/projects/list-baselines"
+    },
+    {
+      "source": "/api/projects/project-catalogs",
+      "destination": "/api/projects/list-catalog-task-types"
+    },
+    {
+      "source": "/api/projects/project-gates",
+      "destination": "/api/projects/get-gate"
+    },
+    {
+      "source": "/api/projects/project-guests",
+      "destination": "/api/projects/list-guests"
+    },
+    {
+      "source": "/api/projects/project-links",
+      "destination": "/api/projects/list-links"
+    },
+    {
+      "source": "/api/projects/project-members",
+      "destination": "/api/projects/list-members"
+    },
+    {
+      "source": "/api/projects/project-milestones",
+      "destination": "/api/projects/list-milestones"
+    },
+    {
+      "source": "/api/projects/project-overviews",
+      "destination": "/api/projects/get-project-mindmap"
+    },
+    {
+      "source": "/api/projects/project-phases",
+      "destination": "/api/projects/list-phases"
+    },
+    {
+      "source": "/api/projects/project-quick-filters",
+      "destination": "/api/projects/list-quick-filters"
+    },
+    {
+      "source": "/api/projects/project-scenarios",
+      "destination": "/api/projects/list-scenarios"
+    },
+    {
+      "source": "/api/projects/project-settings",
+      "destination": "/api/projects/get-project-meta"
+    },
+    {
+      "source": "/api/projects/project-sprints",
+      "destination": "/api/projects/list-sprints"
+    },
+    {
+      "source": "/api/projects/project-status-reports",
+      "destination": "/api/projects/list-status-reports"
+    },
+    {
+      "source": "/api/projects/project-statuses",
+      "destination": "/api/projects/list-project-statuses"
+    },
+    {
+      "source": "/api/projects/project-task-groups",
+      "destination": "/api/projects/list-task-groups"
+    },
+    {
+      "source": "/api/projects/project-templates",
+      "destination": "/api/projects/list-project-templates"
+    },
+    {
+      "source": "/api/roadmaps/read-roadmaps",
+      "destination": "/api/roadmaps/list-roadmaps"
+    },
+    {
+      "source": "/api/roadmaps/write-roadmaps",
+      "destination": "/api/roadmaps/create-roadmap"
+    },
+    {
+      "source": "/api/dashboards/gadgets-and-comments",
+      "destination": "/api/dashboards/get-dashboard-shares"
+    },
+    {
+      "source": "/api/dashboards/home-data-and-public-links",
+      "destination": "/api/dashboards/get-home"
+    },
+    {
+      "source": "/api/filters/subscriptions-and-more",
+      "destination": "/api/filters/favorite-filter"
+    },
+    {
+      "source": "/api/search/suggest-values-exports",
+      "destination": "/api/search/suggest-search"
+    },
+    {
+      "source": "/api/automation/connections-variables-and-releases",
+      "destination": "/api/automation/list-connections"
+    },
+    {
+      "source": "/api/automation/flow-history-and-catalog",
+      "destination": "/api/automation/list-flow-versions"
+    },
+    {
+      "source": "/api/tasks/batch-and-lists",
+      "destination": "/api/tasks/create-work-items-batch"
+    },
+    {
+      "source": "/api/tasks/comment-actions",
+      "destination": "/api/tasks/edit-comment"
+    },
+    {
+      "source": "/api/tasks/labels-votes-shares",
+      "destination": "/api/tasks/list-work-item-labels"
+    },
+    {
+      "source": "/api/tasks/structure-and-planning",
+      "destination": "/api/tasks/list-checklist-items"
+    },
+    {
+      "source": "/api/tasks/work-item-costs",
+      "destination": "/api/tasks/get-work-item-costs"
+    },
+    {
+      "source": "/api/time/absences",
+      "destination": "/api/time/list-absences"
+    },
+    {
+      "source": "/api/time/time-entries",
+      "destination": "/api/time/list-time-entries"
+    },
+    {
+      "source": "/api/time/time-reports",
+      "destination": "/api/time/get-time-report"
+    },
+    {
+      "source": "/api/time/timesheets",
+      "destination": "/api/time/list-timesheet-periods"
+    },
+    {
+      "source": "/api/finance/project-costs",
+      "destination": "/api/finance/get-project-costs"
+    },
+    {
+      "source": "/api/portfolios/portfolios-and-capacity",
+      "destination": "/api/portfolios/list-portfolios"
     }
   ],
   "description": "Guides, administration and reference for Collabase, the collaboration platform from Switzerland: Docs, Projects, Test Management, Studio, Meetings and more.",

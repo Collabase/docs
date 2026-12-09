@@ -1,0 +1,40 @@
+---
+title: "Delete a connection"
+description: "Delete a connection of a workspace."
+api: "DELETE /api/v1/automation/connections/{connectionId}"
+---
+
+<Info>
+    Scope `automation:admin`, which an app never holds: an app answers `403` whatever it was granted. The key acts as the person who issued it, who needs the admin role in the workspace. A workspace the person cannot see answers `404 NOT_FOUND`. An instance-wide connection belongs to system administration and answers `404 NOT_FOUND` here.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="connectionId" type="string" required>
+    The ID of the connection.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with `{ "data": { "success": true } }`. Flows that use the connection stop working. Check [where it is used](/api/automation/get-connection-usage) first.
+
+<RequestExample>
+
+```bash cURL
+curl -X DELETE "https://your-collabase.ch/api/v1/automation/connections/clx0conn01" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "success": true
+    }
+}
+```
+
+</ResponseExample>

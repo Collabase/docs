@@ -1,0 +1,69 @@
+---
+title: "Review a scenario"
+description: "Compare every override of a scenario with the live plan before adopting it."
+api: "GET /api/v1/projects/{projectId}/scenarios/{scenarioId}/review"
+---
+
+<Info>
+    Scope `projects:read`. The key acts as the person who issued it and never goes beyond what that person may do in the project. A project the person cannot open answers `404`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="projectId" type="string" required>
+    The project.
+</ParamField>
+
+<ParamField path="scenarioId" type="string" required>
+    The scenario.
+</ParamField>
+
+The call takes no query parameters; an unknown one answers `422`.
+
+## Response {#response}
+
+Nothing is written. The review shows what [adopting](/api/projects/adopt-scenario) would do.
+
+<ResponseField name="data.items" type="object[]" required>
+    One entry per override: `id`, `target` (`kind` as `task` or `milestone`, `id` and `label`), `field`, `base` (the value when the scenario was made), `current` (the live value), `value` (the proposed value) and `state`.
+</ResponseField>
+
+<ResponseField name="data.items[].state" type="string" required>
+    `APPLICABLE`, `BASE_CHANGED` (the live value moved since the scenario was made), `GONE` (the target no longer exists) or `NOT_PERMITTED` (the person may not change it).
+</ResponseField>
+
+<ResponseField name="data.removedCount" type="number | null" required>
+    The overrides whose work item or milestone is gone. A number only for people who manage the project, otherwise `null`.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/projects/clx0proj01/scenarios/clx0scen01/review" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "items": [
+            {
+                "id": "clx0chg001",
+                "target": { "kind": "task", "id": "clx0task01", "label": "WEB-12 Landing page" },
+                "field": "DUE",
+                "base": "2026-12-04",
+                "current": "2026-12-04",
+                "value": "2026-12-11",
+                "state": "APPLICABLE"
+            }
+        ],
+        "removedCount": null
+    }
+}
+```
+
+</ResponseExample>

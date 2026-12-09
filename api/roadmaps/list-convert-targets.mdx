@@ -1,0 +1,44 @@
+---
+title: "List the spaces for a new project"
+description: "The spaces in which the person may create a project from an initiative."
+api: "GET /api/v1/roadmaps/convert-targets"
+---
+
+<Info>
+    Scope `roadmaps:read`, plus `projects:write`. The list shows only the spaces in which the person may create projects. The route takes no query parameters.
+</Info>
+
+## Response {#response}
+
+The choices for `spaceId` in [Turn an initiative into a project](/api/roadmaps/convert-initiative).
+
+<ResponseField name="data.spaces" type="object[]" required>
+    `id`, `name` and `slug` of each space.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/roadmaps/convert-targets" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "spaces": [
+            {
+                "id": "clx0space01",
+                "name": "Marketing",
+                "slug": "marketing"
+            }
+        ]
+    }
+}
+```
+
+</ResponseExample>

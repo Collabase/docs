@@ -1,0 +1,50 @@
+---
+title: "List intranet birthdays"
+description: "The birthdays of today and of the rest of the month."
+api: "GET /api/v1/intranet/birthdays"
+---
+
+<Info>
+  Scope `intranet:read`. The call runs as the person who issued the token and needs the right to use the Intranet app. Without the app the call answers `404 NOT_FOUND`, as if it did not exist.
+</Info>
+
+## Response {#response}
+
+Status `200`. The year of birth is never returned. A parameter the call does not know answers `422 VALIDATION_ERROR`.
+
+<ResponseField name="data.today" type="object[]" required>
+  People whose birthday is today: `id`, `name`, `image` and `birthday` as `MM-DD`.
+</ResponseField>
+
+<ResponseField name="data.upcoming" type="object[]" required>
+  The same fields for the rest of the month.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/intranet/birthdays" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "today": [],
+        "upcoming": [
+            {
+                "id": "clx0user01",
+                "name": "Alex Example",
+                "image": null,
+                "birthday": "12-18"
+            }
+        ]
+    }
+}
+```
+
+</ResponseExample>

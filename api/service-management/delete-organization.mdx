@@ -1,0 +1,40 @@
+---
+title: "Delete a customer organization"
+description: "Remove an organization that has no members."
+api: "DELETE /api/v1/service-management/organizations/{id}"
+---
+
+<Info>
+  Scope `service:admin`, which an app never holds: an app is refused with `403` whatever it was granted. The call needs a system administrator. Without the Service Management app the call answers `404`, so the app does not reveal itself.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="id" type="string" required>
+  The `id` of the organization.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with `{ "data": { "success": true } }`. An organization that still has members answers `409`.
+
+<RequestExample>
+
+```bash cURL
+curl -X DELETE "https://your-collabase.ch/api/v1/service-management/organizations/clx0org001" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "success": true
+    }
+}
+```
+
+</ResponseExample>

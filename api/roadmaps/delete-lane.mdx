@@ -1,0 +1,52 @@
+---
+title: "Remove a lane"
+description: "Remove a lane and hand its initiatives to another lane."
+api: "DELETE /api/v1/roadmaps/{roadmapId}/lanes/{laneId}"
+---
+
+<Info>
+    Scope `roadmaps:write`. The person needs the edit level on the roadmap: a roadmap they cannot open answers `404 NOT_FOUND`, one they may only view answers `403` on every change, and an id that belongs to another roadmap never opens anything. A body with a field the route does not know, or a value that does not fit, answers `422`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="roadmapId" type="string" required>
+    The ID of the roadmap.
+</ParamField>
+
+<ParamField path="laneId" type="string" required>
+    The ID of the lane. It must belong to the roadmap.
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="targetLaneId" type="string" required>
+    The lane that takes over the initiatives of the removed lane.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with `{ "data": { "success": true } }`.
+
+<RequestExample>
+
+```bash cURL
+curl -X DELETE "https://your-collabase.ch/api/v1/roadmaps/clx0road01/lanes/clx0lane01" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{ "targetLaneId": "clx0lane01" }'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "success": true
+    }
+}
+```
+
+</ResponseExample>

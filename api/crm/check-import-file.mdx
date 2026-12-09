@@ -1,0 +1,95 @@
+---
+title: "Check an import file"
+description: "Find the rows an import would skip before anything is written."
+api: "POST /api/v1/crm/imports/check"
+---
+
+<Info>
+  Scope `crm:write`. The token owner needs the right to create records of the type and to write every mapped field. Not available to apps: an app token answers `403` with the code `NOT_AVAILABLE_TO_APPS`.
+</Info>
+
+
+
+
+## Body parameters {#body}
+
+Send `multipart/form-data` with the same parts as [Start an import](/api/crm/start-import). Unknown parts answer `422`.
+
+<ParamField body="file" type="file" required>
+  The multipart part `file`: the CSV. Up to 30 MB.
+</ParamField>
+
+<ParamField body="typeKey" type="string" required>
+  The key of the record type the rows are created in, for example `company`.
+</ParamField>
+
+<ParamField body="delimiter" type="string" required>
+  The column separator, one character. Use the `detectedDelimiter` of [Preview an import file](/api/crm/preview-import-file).
+</ParamField>
+
+<ParamField body="encoding" type="string" required>
+  The encoding of the file, for example `UTF-8`. Use the `detectedEncoding` of the preview.
+</ParamField>
+
+<ParamField body="mapping" type="string" required>
+  A JSON text: a list of `{ "csvColumn", "targetKey" }`. `csvColumn` is a header of the file, `targetKey` a target from [List import targets](/api/crm/list-import-columns) or `null` to leave the column out. At least one column must be mapped, and every mapped column must be in the file.
+</ParamField>
+
+## Response {#response}
+
+Status `200`. Nothing is stored or written. The check reads the first 1,000 data rows.
+
+<ResponseField name="data.totalRows" type="integer" required>
+  The data rows in the file.
+</ResponseField>
+
+<ResponseField name="data.checkedRows" type="integer" required>
+  The rows the check read.
+</ResponseField>
+
+<ResponseField name="data.validRows" type="integer" required>
+  The checked rows the import would write.
+</ResponseField>
+
+<ResponseField name="data.errorCount" type="integer" required>
+  The checked rows the import would skip.
+</ResponseField>
+
+<ResponseField name="data.errors" type="object[]" required>
+  The first of them: `row` and `message`.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/crm/imports/check" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -F "file=@companies.csv" \
+  -F "typeKey=company" \
+  -F "delimiter=," \
+  -F "encoding=UTF-8" \
+  -F "mapping=[{"csvColumn":"Name","targetKey":"title"},{"csvColumn":"Website","targetKey":"domain"}]"
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "data": {
+    "totalRows": 120,
+    "checkedRows": 120,
+    "validRows": 119,
+    "errorCount": 1,
+    "errors": [
+      {
+        "row": 14,
+        "message": "The e-mail address is not valid"
+      }
+    ]
+  }
+}
+```
+
+</ResponseExample>

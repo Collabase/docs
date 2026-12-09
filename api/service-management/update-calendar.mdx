@@ -1,0 +1,106 @@
+---
+title: "Change a work calendar"
+description: "Change the name, time zone, week hours or holiday scheme of a calendar."
+api: "PATCH /api/v1/service-management/calendars/{id}"
+---
+
+<Info>
+  Scope `service:admin`, which an app never holds: an app is refused with `403` whatever it was granted. The call needs a system administrator. Without the Service Management app the call answers `404`, so the app does not reveal itself. Calendars are global, so changing one moves the deadlines of every project. The 24/7 calendar cannot be changed.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="id" type="string" required>
+  The `id` of the calendar.
+</ParamField>
+
+## Body parameters {#body}
+
+A body or query parameter the call does not know answers `422`.
+
+<ParamField body="name" type="string">
+  1 to 80 characters.
+</ParamField>
+
+<ParamField body="timeZone" type="string">
+  An IANA time zone such as `Europe/Zurich`.
+</ParamField>
+
+<ParamField body="weekHours" type="object[][]">
+  Seven days, Sunday first (the order of `Date.getDay()`), each a list of blocks `{ startMinute, endMinute }` in minutes from midnight (0 to 1440). A block must end after it starts and blocks of one day must not overlap.
+</ParamField>
+
+<ParamField body="holidaySchemeId" type="string | null">
+  A holiday scheme, or `null` for none.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with the calendar after the change. Week blocks that overlap answer `422`.
+
+<ResponseField name="data" type="object" required>
+  The calendar in the shape of an entry of [List work calendars](/api/service-management/list-calendars).
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X PATCH "https://your-collabase.ch/api/v1/service-management/calendars/clx0cal001" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"name": "Support hours"}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "id": "clx0cal001",
+        "name": "Support hours",
+        "timeZone": "Europe/Zurich",
+        "weekHours": [
+            [],
+            [
+                {
+                    "startMinute": 480,
+                    "endMinute": 1020
+                }
+            ],
+            [
+                {
+                    "startMinute": 480,
+                    "endMinute": 1020
+                }
+            ],
+            [
+                {
+                    "startMinute": 480,
+                    "endMinute": 1020
+                }
+            ],
+            [
+                {
+                    "startMinute": 480,
+                    "endMinute": 1020
+                }
+            ],
+            [
+                {
+                    "startMinute": 480,
+                    "endMinute": 1020
+                }
+            ],
+            []
+        ],
+        "holidaySchemeId": null,
+        "holidaySchemeName": null,
+        "isAlwaysOn": false,
+        "goalCount": 1
+    }
+}
+```
+
+</ResponseExample>

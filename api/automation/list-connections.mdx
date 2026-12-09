@@ -1,0 +1,60 @@
+---
+title: "List the connections of a workspace"
+description: "The connections a workspace can use, as metadata only."
+api: "GET /api/v1/automation/workspaces/{workspaceId}/connections"
+---
+
+<Info>
+    Scope `automation:read`. The key acts as the person who issued it, with their role in the workspace, and never does more than that person may. A workspace, flow or run the person cannot see answers `404 NOT_FOUND`. A parameter or body the route does not know answers `422`. Any member of the workspace may read the list. No answer carries a stored value and no call sets one.
+</Info>
+
+Creating or replacing the value of a connection and signing in to a service stay in the editor.
+
+## Path parameters {#path}
+
+<ParamField path="workspaceId" type="string" required>
+    The ID of the workspace (Space).
+</ParamField>
+
+## Response {#response}
+
+Status `200`.
+
+<ResponseField name="data.items" type="object[]" required>
+    Each connection with `id`, `externalId`, `plugName`, `displayName`, `type`, `status` (`ACTIVE` or `INVALID`), `scope` (`WORKSPACE` or `INSTANCE`), `hasValue`, `expiresAt`, `identifier` (the account the plug names for the credential) and `createdAt`. The value itself is never part of an answer.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/automation/workspaces/clx0work01/connections" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "items": [
+            {
+                "id": "clx0conn01",
+                "externalId": "my-crm",
+                "plugName": "@collabase/piece-http",
+                "displayName": "CRM",
+                "type": "SECRET_TEXT",
+                "status": "ACTIVE",
+                "scope": "WORKSPACE",
+                "hasValue": true,
+                "expiresAt": null,
+                "identifier": null,
+                "createdAt": "2026-11-01T09:00:00.000Z"
+            }
+        ]
+    }
+}
+```
+
+</ResponseExample>

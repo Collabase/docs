@@ -1,0 +1,46 @@
+---
+title: "Add a project link"
+description: "Add a web link to a project."
+api: "POST /api/v1/projects/{projectId}/links"
+---
+
+<Info>
+    Scope `projects:write`. The person who issued the key needs the right to manage the project. While the web links feature is off, the call answers `404`. A project the person cannot open answers `404`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="projectId" type="string" required>
+    The project.
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="title" type="string" required>
+    1 to 200 characters.
+</ParamField>
+
+<ParamField body="url" type="string" required>
+    An `http` or `https` address.
+</ParamField>
+
+<ParamField body="isInheritable" type="boolean">
+    Copy the link onto every work item created afterwards. Defaults to `false`.
+</ParamField>
+
+No other field is accepted.
+
+## Response {#response}
+
+Status `201` with the link in the shape of an entry of [List project links](/api/projects/list-links).
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/projects/clx0proj01/links" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{ "title": "Requirements folder", "url": "https://files.example.com/requirements" }'
+```
+
+</RequestExample>

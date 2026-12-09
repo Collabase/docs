@@ -1,0 +1,66 @@
+---
+title: "Complete a sprint"
+description: "Freeze what a sprint delivered and file the unfinished work."
+api: "POST /api/v1/projects/{projectId}/sprints/{sprintId}/complete"
+---
+
+<Info>
+    Scope `sprints:write`. The key acts as the person who issued it and never goes beyond what that person may do in the space. The person needs the right to complete sprints, otherwise the call answers `403`. A project the person cannot open answers `404`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="projectId" type="string" required>
+    The project.
+</ParamField>
+
+<ParamField path="sprintId" type="string" required>
+    The sprint, a UUID. A sprint of another project answers `404`.
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="unfinishedAction" type="string" required>
+    `backlog` or `next`: where the unfinished work items go.
+</ParamField>
+
+<ParamField body="nextSprintId" type="string | null">
+    Required for `next`: a planned or active sprint of this project, otherwise `422`.
+</ParamField>
+
+No other field is accepted.
+
+## Response {#response}
+
+Status `200`.
+
+<ResponseField name="data.snapshotCount" type="number" required>
+    The work items frozen into the sprint snapshot.
+</ResponseField>
+
+<ResponseField name="data.movedCount" type="number" required>
+    The unfinished work items moved to the backlog or the next sprint.
+</ResponseField>
+
+A sprint that is already completed answers `409 ALREADY_COMPLETED`.
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/projects/clx0proj01/sprints/7f1c2d1e-0000-4000-8000-000000000001/complete" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{ "unfinishedAction": "backlog" }'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": { "snapshotCount": 14, "movedCount": 3 }
+}
+```
+
+</ResponseExample>

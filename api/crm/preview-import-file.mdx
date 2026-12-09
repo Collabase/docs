@@ -1,0 +1,96 @@
+---
+title: "Preview an import file"
+description: "Read the headers, sample rows, delimiter and encoding of a CSV without storing it."
+api: "POST /api/v1/crm/imports/preview"
+---
+
+<Info>
+  Scope `crm:write`. The token owner needs a CRM role. Not available to apps: an app token answers `403` with the code `NOT_AVAILABLE_TO_APPS`.
+</Info>
+
+
+
+
+## Body parameters {#body}
+
+Send `multipart/form-data`.
+
+<ParamField body="file" type="file" required>
+  The multipart part `file`: the CSV. Up to 30 MB; a larger file, or a body that cannot be read, answers `422`.
+</ParamField>
+
+<ParamField body="delimiter" type="string">
+  Force a separator instead of the detected one.
+</ParamField>
+
+<ParamField body="encoding" type="string">
+  Force an encoding instead of the detected one.
+</ParamField>
+
+## Response {#response}
+
+Status `200`. Nothing is stored.
+
+<ResponseField name="data.headers" type="string[]" required>
+  The column names of the first row.
+</ResponseField>
+
+<ResponseField name="data.sampleRows" type="string[][]" required>
+  The first rows.
+</ResponseField>
+
+<ResponseField name="data.detectedDelimiter" type="string" required>
+  The separator the file uses.
+</ResponseField>
+
+<ResponseField name="data.detectedEncoding" type="string" required>
+  The encoding of the file.
+</ResponseField>
+
+<ResponseField name="data.totalRowCount" type="integer" required>
+  The data rows in the file.
+</ResponseField>
+
+<ResponseField name="data.isTruncated" type="boolean" required>
+  Whether the sample holds fewer rows than the file.
+</ResponseField>
+
+<ResponseField name="data.fileSize" type="integer" required>
+  Size in bytes.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/crm/imports/preview" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -F "file=@companies.csv"
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "data": {
+    "headers": [
+      "Name",
+      "Website"
+    ],
+    "sampleRows": [
+      [
+        "Beispiel AG",
+        "beispiel.example"
+      ]
+    ],
+    "detectedDelimiter": ",",
+    "detectedEncoding": "UTF-8",
+    "totalRowCount": 120,
+    "isTruncated": true,
+    "fileSize": 6212
+  }
+}
+```
+
+</ResponseExample>

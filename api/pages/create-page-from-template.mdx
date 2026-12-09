@@ -1,0 +1,63 @@
+---
+title: "Create a page from a template"
+description: "Create a page in a space from a page template."
+api: "POST /api/v1/page-templates/{templateId}/instantiate"
+---
+
+<Info>
+    Scope `docs:write`. The key acts as the person who issued it. Unknown fields answer `422`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="templateId" type="string" required>
+    The `id` of the template, as returned by [List page templates](/api/pages/list-page-templates).
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="spaceSlug" type="string" required>
+    The slug of the space the page is created in.
+</ParamField>
+
+<ParamField body="title" type="string">
+    The title of the page, 1 to 500 characters.
+</ParamField>
+
+<ParamField body="parentId" type="string">
+    The `id` of the page it is created under. It must be a page of the same space.
+</ParamField>
+
+## Response {#response}
+
+Status `201` with the new page. The page in the shape of [List pages](/api/pages/list-pages): `id`, `title`, `type`, `status`, `url`, `spaceSlug`, `parentId`, `icon`, `createdAt` and `updatedAt`.
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/page-templates/clx0tpl001/instantiate" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"spaceSlug": "engineering", "title": "Weekly sync"}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 201
+{
+    "id": "clx0page01",
+    "title": "Weekly sync",
+    "type": "STANDARD",
+    "status": "PUBLISHED",
+    "url": "https://your-collabase.ch/clx0space01/clx0page01",
+    "spaceSlug": "engineering",
+    "parentId": null,
+    "icon": null,
+    "createdAt": "2026-11-05T09:00:00.000Z",
+    "updatedAt": "2026-11-06T10:30:00.000Z"
+}
+```
+
+</ResponseExample>

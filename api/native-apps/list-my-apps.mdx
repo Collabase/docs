@@ -1,0 +1,60 @@
+---
+title: "List the apps of the signed-in person"
+description: "The apps the person may open and their pinned apps."
+api: "GET /api/v1/me/apps"
+---
+
+<Info>
+  Scope `me:read`. The answer carries an `ETag`; send it as `If-None-Match` to get `304` when nothing changed.
+</Info>
+
+## Response {#response}
+
+Status `200`. `apps` lists what the person may open, with the rules of the web: the fixed apps of the sidebar, then the apps of the app drawer, then installed store apps. A guest gets only the drawer apps that guests may use. The list is short (the app catalog plus the installed store apps) and has no paging.
+
+<ResponseField name="data.apps" type="object[]" required>
+  Each app has `id`, `name` (in the person's language), `kind` (`core`, `drawer` or `store`), `icon` and `iconUrl`. `icon` is a key of a closed list: the id of every `core` and `drawer` app, and `store` for installed store apps. Show a neutral symbol for a key you do not know. `iconUrl` is the absolute address of the picture of a store app, otherwise `null`.
+</ResponseField>
+
+<ResponseField name="data.pinned" type="string[]" required>
+  The ids of the pinned apps in the person's order, without any app they can no longer open.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/me/apps" \
+  -H "Authorization: Bearer <access token>"
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "apps": [
+            {
+                "id": "projects",
+                "name": "Projects",
+                "kind": "core",
+                "icon": "projects",
+                "iconUrl": null
+            },
+            {
+                "id": "meetings",
+                "name": "Meetings",
+                "kind": "drawer",
+                "icon": "meetings",
+                "iconUrl": null
+            }
+        ],
+        "pinned": [
+            "meetings"
+        ]
+    }
+}
+```
+
+</ResponseExample>

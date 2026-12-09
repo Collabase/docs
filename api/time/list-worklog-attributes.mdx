@@ -1,0 +1,51 @@
+---
+title: "List worklog attributes"
+description: "List the definitions of the extra fields of a time entry."
+api: "GET /api/v1/worklog-attributes"
+---
+
+<Info>
+    Scope `time:read`. The list takes no parameters.
+</Info>
+
+## Response {#response}
+
+Use the `id` of an attribute as `attributeId` when you book or change a time entry.
+
+<ResponseField name="data.items" type="object[]" required>
+    The definitions with `id`, `name`, `key`, `type`, `isRequired`, `isSystem` and `options`.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/worklog-attributes" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "items": [
+            {
+                "id": "clx0attr001",
+                "name": "Work type",
+                "key": "work_type",
+                "type": "SELECT",
+                "isRequired": false,
+                "isSystem": false,
+                "options": [
+                    "Meeting",
+                    "Development"
+                ]
+            }
+        ]
+    }
+}
+```
+
+</ResponseExample>

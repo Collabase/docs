@@ -1,0 +1,40 @@
+---
+title: "Edit a comment on a gadget"
+description: "Change the text of a gadget comment. Only its author may."
+api: "PATCH /api/v1/dashboards/gadgets/{gadgetId}/comments/{commentId}"
+---
+
+<Info>
+    Scope `dashboards:write`. The key acts as the person who issued it, on free dashboards only. A dashboard or gadget that person may not read, and the gadgets of a home, answer `404 NOT_FOUND`. Changing a dashboard also needs the right to edit it. Unknown fields answer `422 VALIDATION_ERROR`. Only the author may edit a comment.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="gadgetId" type="string" required>
+    The ID of the gadget.
+</ParamField>
+
+<ParamField path="commentId" type="string" required>
+    The ID of the comment. It must belong to the gadget.
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="content" type="object" required>
+    The new text as rich text; it must contain at least one character.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with the comment thread entry.
+
+<RequestExample>
+
+```bash cURL
+curl -X PATCH "https://your-collabase.ch/api/v1/dashboards/gadgets/clx0gadg01/comments/clx0comm01" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{ "content": [{ "type": "p", "children": [{ "text": "Why did this drop last week?" }] }] }'
+```
+
+</RequestExample>

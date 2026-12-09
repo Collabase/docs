@@ -12,7 +12,7 @@ Send the token as `Authorization: Bearer cb_...`. A token acts as the person who
 
 | Scope | Allows |
 |---|---|
-| `automation:read`  | List Spaces, flows and runs, and read one of each. Also versions, templates, plugs and releases, see [Flow history, catalog and analytics](/api/automation/flow-history-and-catalog). |
+| `automation:read`  | List Spaces, flows and runs, and read one of each. Also versions, templates, plugs and releases, see [List the versions of a flow](/api/automation/list-flow-versions), [List the flow templates](/api/automation/list-flow-templates), [List the plugs](/api/automation/list-plugs) and [List the releases of a workspace](/api/automation/list-releases). |
 | `automation:write` | Create, rename, delete, publish and switch flows, start runs and retry runs. |
 
 Without a scope the answer is `403 INSUFFICIENT_SCOPE`. An unknown or expired token gets `401`. A person with the viewer role gets `403` on every change, whatever the token's scope.

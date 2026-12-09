@@ -1,0 +1,44 @@
+---
+title: "Write a comment on an initiative"
+description: "Write a comment on a roadmap initiative, or a reply to one."
+api: "POST /api/v1/roadmaps/{roadmapId}/initiatives/{initiativeId}/comments"
+---
+
+<Info>
+    Scope `roadmaps:write`. Anyone who may open the roadmap may write, an editor or a viewer; a guest writes as an external author. A roadmap in the deleted section takes no comment. A body with a field the route does not know answers `422`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="roadmapId" type="string" required>
+    The ID of the roadmap.
+</ParamField>
+
+<ParamField path="initiativeId" type="string" required>
+    The ID of the initiative. It must belong to the roadmap.
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="body" type="object" required>
+    The text as rich text; it must contain at least one character.
+</ParamField>
+
+<ParamField body="parentId" type="string">
+    The comment to reply to.
+</ParamField>
+
+## Response {#response}
+
+Status `201` with the new comment thread entry. The people the text mentions are notified as for a comment written in the app. Writing a comment is not idempotent.
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/roadmaps/clx0road01/initiatives/clx0init01/comments" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{ "body": [{ "type": "p", "children": [{ "text": "Looks good." }] }] }'
+```
+
+</RequestExample>

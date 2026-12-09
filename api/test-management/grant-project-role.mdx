@@ -1,0 +1,71 @@
+---
+title: "Give a role in a test project"
+description: "Give a person or group a role in a test project."
+api: "PUT /api/v1/test-management/projects/{projectId}/roles"
+---
+
+<Info>
+  Scope `tests:write`. The person needs the same right as in the app: space administrators change rules and roles. An app is refused with `403 NOT_AVAILABLE_TO_APPS`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="projectId" type="string" required>
+  The `id` of the test project, as returned by [List test projects](/api/test-management/list-projects).
+</ParamField>
+
+## Body parameters {#body}
+
+Bodies are strict: an unknown field answers `422`.
+
+<ParamField body="userId" type="string">
+  The person. Name a person or a group, not both.
+</ParamField>
+
+<ParamField body="groupId" type="string">
+  The group.
+</ParamField>
+
+<ParamField body="role" type="string" required>
+  `TESTER`, `MANAGER` or `REVIEWER`.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with the role rows after the change. The project closes to people without a role.
+
+<ResponseField name="data.items" type="object[]" required>
+  The role rows: `id`, `userId`, `groupId`, `subjectName`, `subjectImage` and `role` (`TESTER`, `MANAGER` or `REVIEWER`).
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X PUT "https://your-collabase.ch/api/v1/test-management/projects/tp_1/roles" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"userId": "clx0user01", "role": "TESTER"}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "items": [
+            {
+                "id": "rl_1",
+                "userId": "clx0user01",
+                "groupId": null,
+                "subjectName": "Alex Example",
+                "subjectImage": null,
+                "role": "TESTER"
+            }
+        ]
+    }
+}
+```
+
+</ResponseExample>

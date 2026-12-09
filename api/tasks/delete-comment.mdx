@@ -1,0 +1,48 @@
+---
+title: "Delete a work item comment"
+description: "Delete a comment of a work item."
+api: "DELETE /api/v1/tasks/{taskId}/comments/{commentId}"
+---
+
+<Info>
+    Scope `comments:write`. The key acts as the person who issued it. A work item the person may not open answers `404`, and so does a comment that does not belong to it. Deleting someone else's comment needs the matching permission in the Space; otherwise the answer is `403`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="taskId" type="string" required>
+    The `id` of the work item.
+</ParamField>
+
+<ParamField path="commentId" type="string" required>
+    The `id` of the comment. A comment that does not belong to the work item answers `404`.
+</ParamField>
+
+## Response {#response}
+
+Status `200`.
+
+<ResponseField name="data.success" type="boolean" required>
+    `true` once the comment is gone.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X DELETE "https://your-collabase.ch/api/v1/tasks/clx0task001/comments/clx0comment1" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "success": true
+    }
+}
+```
+
+</ResponseExample>

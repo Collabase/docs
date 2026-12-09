@@ -1,0 +1,54 @@
+---
+title: "Get the health of a portfolio"
+description: "Read the derived, the overridden and the effective light of a programme."
+api: "GET /api/v1/portfolios/{portfolioId}/health"
+---
+
+<Info>
+    Scope `portfolios:read`. The key acts as the person who issued it. A guest or a service account sees no portfolio and gets `404`; rows come only from projects the person may open, and money only where they may see costs. While the portfolios module is off every call answers `404`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="portfolioId" type="string" required>
+    The `id` of the portfolio, as returned by [List portfolios](/api/portfolios/list-portfolios).
+</ParamField>
+
+## Response {#response}
+
+The call takes no parameters.
+
+<ResponseField name="data.derived" type="string | null" required>
+    The worst light of the latest approved reports of every project below: `ON_TRACK`, `AT_RISK` or `OFF_TRACK`. `null` without any report.
+</ResponseField>
+
+<ResponseField name="data.override" type="object | null" required>
+    The manual override with `health`, `reason`, `byName` and `at`. `null` when there is none.
+</ResponseField>
+
+<ResponseField name="data.effective" type="string | null" required>
+    The light that counts: the override when set, otherwise the derived one.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/portfolios/clx0port001/health" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "derived": "ON_TRACK",
+        "override": null,
+        "effective": "ON_TRACK"
+    }
+}
+```
+
+</ResponseExample>

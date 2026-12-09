@@ -1,0 +1,51 @@
+---
+title: "Reset the logo of a record"
+description: "Go back to the automatic logo of a CRM record."
+api: "DELETE /api/v1/crm/records/{id}/logo"
+---
+
+<Info>
+  Scope `crm:write`. The token owner needs the right to change records of the type. A record that does not exist, is in the trash or is hidden by the roles answers `404 CRM_NOT_FOUND`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="id" type="string" required>
+  The record.
+</ParamField>
+
+
+
+## Response {#response}
+
+Status `200` with the state of the logo after the reset. The uploaded and the automatic file are removed and a new lookup is queued, so the automatic logo may appear a moment later.
+
+<ResponseField name="data.logoKey" type="string | null" required>
+  `null` after the reset.
+</ResponseField>
+
+<ResponseField name="data.logoSource" type="string | null" required>
+  `null` after the reset.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X DELETE "https://your-collabase.ch/api/v1/crm/records/cm3rec0001/logo" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "data": {
+    "logoKey": null,
+    "logoSource": null
+  }
+}
+```
+
+</ResponseExample>

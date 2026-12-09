@@ -1,0 +1,83 @@
+---
+title: "List transfer targets"
+description: "The Spaces, test projects and work item types that can take the items of an analysis."
+api: "GET /api/v1/test-management/transfer-targets"
+---
+
+<Info>
+  Scope `tests:read`. The call acts as the person who issued the token and needs the same right as the app. Only targets the token owner may write to appear.
+</Info>
+
+## Query parameters {#query}
+
+<ParamField query="purpose" type="string" required>
+  `cases` or `requirements`.
+</ParamField>
+
+<ParamField query="spaceId" type="string">
+  The Space whose projects are returned. Without a Space the person may write to, only `spaces` is filled.
+</ParamField>
+
+<ParamField query="projectId" type="string">
+  With `purpose=requirements`: the project whose work item types are returned.
+</ParamField>
+
+## Response {#response}
+
+Status `200`. Unknown parameters answer `422`.
+
+<ResponseField name="data.spaces" type="object[]" required>
+  `id` and `name`.
+</ResponseField>
+
+<ResponseField name="data.testProjects" type="object[]" required>
+  With `purpose=cases`: the active test projects of the Space the person may add cases to: `id`, `name` and `icon`.
+</ResponseField>
+
+<ResponseField name="data.canCreateTestProject" type="boolean" required>
+  Whether a new test project can be created in the Space.
+</ResponseField>
+
+<ResponseField name="data.projects" type="object[]" required>
+  With `purpose=requirements`: the projects of the Space: `id`, `name` and `icon`.
+</ResponseField>
+
+<ResponseField name="data.taskTypes" type="object[]" required>
+  The work item types of the picked project: `id`, `name` and `icon`.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/test-management/transfer-targets?purpose=cases&spaceId=spc_123" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "spaces": [
+            {
+                "id": "spc_123",
+                "name": "Shop"
+            }
+        ],
+        "testProjects": [
+            {
+                "id": "tp_1",
+                "name": "Checkout tests",
+                "icon": "flask"
+            }
+        ],
+        "canCreateTestProject": true,
+        "projects": [],
+        "taskTypes": []
+    }
+}
+```
+
+</ResponseExample>

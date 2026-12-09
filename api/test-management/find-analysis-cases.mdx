@@ -1,0 +1,53 @@
+---
+title: "Find designed cases by query"
+description: "The ids of the designed cases that a CQL query matches."
+api: "GET /api/v1/test-management/analyses/{number}/test-cases"
+---
+
+<Info>
+  Scope `tests:read`. The call acts as the person who issued the token and needs the same right as the app.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="number" type="integer" required>
+  The number of the analysis, a positive integer. Anything else answers `404`.
+</ParamField>
+
+## Query parameters {#query}
+
+<ParamField query="cqlText" type="string">
+  A CQL query. Empty by default; longer than the CQL limit answers `422`. A query that does not compile answers an error with the place of each problem.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with the ids, evaluated with the person's own rights.
+
+<ResponseField name="data.ids" type="string[]" required>
+  The ids of the matching cases.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/test-management/analyses/12/test-cases?cqlText=priority%20%3D%20HIGH" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "ids": [
+            "tc_1",
+            "tc_2"
+        ]
+    }
+}
+```
+
+</ResponseExample>

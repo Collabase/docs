@@ -1,0 +1,88 @@
+---
+title: "Get a note"
+description: "Read one CRM note by its ID."
+api: "GET /api/v1/crm/notes/{id}"
+---
+
+<Info>
+  Scope `crm:read`. What the token owner may not read answers `404`, whatever the reason: another person's private note looks like a note that does not exist.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="id" type="string" required>
+  The note.
+</ParamField>
+
+
+
+## Response {#response}
+
+Status `200` with the note.
+
+<ResponseField name="data" type="object" required>
+  `id`, `title`, `body` (the editor value as a list of blocks), `visibility`, `kind`, `direction`, `outcome`, `occurredAt`, `authorId`, `authorName`, `isAuthor`, `canEdit`, `canDelete`, `createdAt` and `targets` (the records it is on).
+</ResponseField>
+
+<ResponseField name="data.contentUpdatedAt" type="string" required>
+  The version of the content. Send it back as `baseUpdatedAt` when you change the note with [Update CRM note](/api/crm/update-note).
+</ResponseField>
+
+<ResponseField name="data.grants" type="object[]" required>
+  Who the note is shared with. Only the author sees it.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/crm/notes/cm3note001" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "data": {
+    "id": "cm3note001",
+    "title": "Call with Anna",
+    "body": [
+      {
+        "type": "p",
+        "children": [
+          {
+            "text": "Wants an offer by Friday."
+          }
+        ]
+      }
+    ],
+    "visibility": "PRIVATE",
+    "kind": "CALL",
+    "direction": "OUTBOUND",
+    "outcome": null,
+    "occurredAt": "2026-12-08T14:00:00.000Z",
+    "authorId": "cm1user001",
+    "authorName": "Anna Muster",
+    "isAuthor": true,
+    "canEdit": true,
+    "canDelete": true,
+    "contentUpdatedAt": "2026-12-08T14:05:00.000Z",
+    "createdAt": "2026-12-08T14:05:00.000Z",
+    "targets": [],
+    "grants": []
+  }
+}
+```
+
+```json 404
+{
+  "error": {
+    "code": "NOT_FOUND",
+    "message": "Note not found"
+  }
+}
+```
+
+</ResponseExample>

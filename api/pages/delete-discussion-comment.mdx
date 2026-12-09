@@ -1,0 +1,36 @@
+---
+title: "Delete a discussion comment"
+description: "Delete a comment of an inline thread."
+api: "DELETE /api/v1/pages/{id}/discussions/{threadId}/comments/{commentId}"
+---
+
+<Info>
+    Reading needs `docs:read`, every other call `docs:write`. The key acts as the person who issued it. A page the owner may not open answers `404`. Starting a thread, replying and resolving need the comment right in the space (`403` without it). The author of the comment or a space administrator may delete it. The change is written to the audit log.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="id" type="string" required>
+    The `id` of the page, as returned by [List pages](/api/pages/list-pages).
+</ParamField>
+
+<ParamField path="threadId" type="string" required>
+    The `id` of the thread, as returned by [List discussions](/api/pages/list-discussions).
+</ParamField>
+
+<ParamField path="commentId" type="string" required>
+    The `id` of the comment inside the thread.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with `{ "data": { "success": true } }`. The first comment of a thread takes the thread with it.
+
+<RequestExample>
+
+```bash cURL
+curl -X DELETE "https://your-collabase.ch/api/v1/pages/clx0page01/discussions/thread-0001/comments/c91f0d2a" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>

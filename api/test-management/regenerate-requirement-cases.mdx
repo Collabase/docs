@@ -1,0 +1,44 @@
+---
+title: "Regenerate the cases of a requirement"
+description: "Queue a new generation of the designed cases of one requirement."
+api: "POST /api/v1/test-management/analyses/{number}/requirements/{requirementId}/regenerate"
+---
+
+<Info>
+  Scope `tests:write`. The call acts as the person who issued the token and needs the same right as the app. The person needs the right to edit the analysis. A row that was already transferred cannot be edited and answers `422 ALREADY_TRANSFERRED`. The call answers `200` once the job is queued.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="number" type="integer" required>
+  The number of the analysis, a positive integer. Anything else answers `404`.
+</ParamField>
+
+<ParamField path="requirementId" type="string" required>
+  The `id` of the requirement.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with the `id` of the requirement.
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/test-management/analyses/12/requirements/rq_1/regenerate" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "id": "rq_1"
+    }
+}
+```
+
+</ResponseExample>

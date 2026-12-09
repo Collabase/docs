@@ -1,0 +1,95 @@
+---
+title: "Change a portfolio"
+description: "Change the name, description, dates, budget, owner or parent of a portfolio."
+api: "PATCH /api/v1/portfolios/{portfolioId}"
+---
+
+<Info>
+    Scope `portfolios:write`. The key acts as the person who issued it. A guest or a service account sees no portfolio and gets `404`; rows come only from projects the person may open, and money only where they may see costs. While the portfolios module is off every call answers `404`. The owner of the portfolio or of one above it may change it, as in the app; moving a portfolio needs the new parent managed too. An app may change only `name` and `description`, any other field answers `403`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="portfolioId" type="string" required>
+    The `id` of the portfolio, as returned by [List portfolios](/api/portfolios/list-portfolios).
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="name" type="string">
+    1 to 160 characters.
+</ParamField>
+
+<ParamField body="description" type="string | null">
+    Up to 2,000 characters.
+</ParamField>
+
+<ParamField body="icon" type="string">
+    A short icon, up to 8 characters.
+</ParamField>
+
+<ParamField body="parentId" type="string | null">
+    The parent portfolio. The portfolio must exist, otherwise the answer is `404`.
+</ParamField>
+
+<ParamField body="ownerId" type="string | null">
+    The owner. A user that does not exist answers `422`.
+</ParamField>
+
+<ParamField body="startDate" type="string | null">
+    ISO 8601 date.
+</ParamField>
+
+<ParamField body="endDate" type="string | null">
+    ISO 8601 date.
+</ParamField>
+
+<ParamField body="budgetAmount" type="number | null">
+    The budget in `currency`.
+</ParamField>
+
+<ParamField body="currency" type="string">
+    Three letters, for example `CHF`.
+</ParamField>
+
+## Response {#response}
+
+Send only what changes. A move beneath the portfolio itself answers `400`. A person without the right gets `403`. Unknown fields in the body answer `422`.
+
+<ResponseField name="data" type="object" required>
+    The portfolio: `id`, `name`, `description`, `icon`, `parentId`, `ownerId`, `ownerName`, `startDate`, `endDate`, `budgetAmount`, `currency` and `directProjectCount`. `budgetAmount` is left out unless the person holds the finance view right in a space.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X PATCH "https://your-collabase.ch/api/v1/portfolios/clx0port001" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"name": "Digital programme"}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "id": "clx0port001",
+        "name": "Digital programme",
+        "description": null,
+        "icon": "📁",
+        "parentId": null,
+        "ownerId": "clx0user01",
+        "ownerName": "Anna Muster",
+        "startDate": null,
+        "endDate": null,
+        "budgetAmount": 500000,
+        "currency": "CHF",
+        "directProjectCount": 4
+    }
+}
+```
+
+</ResponseExample>

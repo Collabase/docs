@@ -1,0 +1,67 @@
+---
+title: "Run a registry import"
+description: "Import the rows of a CSV file into an object type."
+api: "POST /api/v1/registry/schemas/{schemaId}/imports/execute"
+---
+
+<Info>
+    Scope `registry:write`. The key acts as the person who issued it and needs the editor role in the schema. A schema the person may not open answers `404`; a missing role answers `403`. Unknown fields answer `422`. An app never needs more than `registry:write` for imports. Imports read a CSV file; Excel workbooks are not supported, export the sheet as CSV first. The file is stored as a text file and is never run; archives, documents and programs answer `422`. The size limit is 50 MB, a larger file answers `413`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="schemaId" type="string" required>
+    The `id` of the schema, as returned by [List registry schemas](/api/registry/list-schemas).
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="file" type="file" required>
+    The CSV file, sent as `multipart/form-data`.
+</ParamField>
+
+<ParamField body="objectTypeId" type="string" required>
+    The object type that receives the rows. It must belong to the schema.
+</ParamField>
+
+<ParamField body="config" type="string" required>
+    A JSON text with `delimiter`, `encoding`, `hasHeaderRow`, `columnMapping`, `identifierColumnName` and `identifierFieldId`. Each mapping names a `csvColumn`, a `targetFieldId` (or `null`) and `targetIsLabel`; at most one column becomes the label. Link fields cannot be imported. With an identifier column and field (both or neither), a row whose value is already stored updates that object, any other row creates one.
+</ParamField>
+
+## Response {#response}
+
+Status `201` with the import: `id`, `objectTypeId`, `fileName`, `status` (`COMPLETED` or `FAILED`), the counts `created`, `updated`, `skipped` and `errorCount`, `errors` (at most 100 entries of `row` and `message`), `createdAt` and `completedAt`. A row that fails does not stop the others.
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/registry/schemas/clx0schema1/imports/execute" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -F "file=@assets.csv" \
+  -F "objectTypeId=clx0type1" \
+  -F 'config={"delimiter":",","encoding":"utf-8","hasHeaderRow":true,"columnMapping":[{"csvColumn":"Name","targetFieldId":null,"targetIsLabel":true}],"identifierColumnName":null,"identifierFieldId":null}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 201
+{
+    "data": {
+        "id": "clx0import1",
+        "objectTypeId": "clx0type1",
+        "fileName": "assets.csv",
+        "status": "COMPLETED",
+        "created": 12,
+        "updated": 0,
+        "skipped": 0,
+        "errorCount": 0,
+        "errors": [],
+        "createdAt": "2026-12-08T09:00:00.000Z",
+        "completedAt": "2026-12-08T09:00:02.000Z"
+    }
+}
+```
+
+</ResponseExample>

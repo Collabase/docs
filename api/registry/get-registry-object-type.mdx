@@ -1,0 +1,58 @@
+---
+title: "Get registry object type"
+description: "One object type of a schema with its fields."
+api: "GET /api/v1/registry/schemas/{schemaId}/object-types/{typeId}"
+---
+
+<Info>
+    Scope `registry:read`. The key acts as the person who issued it. The scope only narrows what that person may do. A schema the person may not open answers `404`; a missing role answers `403`. Unknown fields answer `422`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="schemaId" type="string" required>
+    The `id` of the schema, as returned by [List registry schemas](/api/registry/list-schemas).
+</ParamField>
+
+<ParamField path="typeId" type="string" required>
+    The `id` of the object type, as returned by [Get registry schema](/api/registry/get-schema).
+</ParamField>
+
+## Response {#response}
+
+Status `200` with the object type: `id`, `name`, `icon`, `color`, `keyPrefix`, `objectCount` and `attributes` (`customFieldId`, `name`, `type`, `isLabel`, `isRequired`).
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/registry/schemas/clx0schema1/object-types/clx0type01" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "id": "clx0type01",
+        "name": "Laptop",
+        "icon": null,
+        "color": "#6366f1",
+        "keyPrefix": "LAP",
+        "objectCount": 12,
+        "attributes": [
+            {
+                "customFieldId": "clx0field01",
+                "name": "Serial number",
+                "type": "TEXT",
+                "isLabel": false,
+                "isRequired": true
+            }
+        ]
+    }
+}
+```
+
+</ResponseExample>

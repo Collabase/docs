@@ -1,0 +1,61 @@
+---
+title: "List reports of a portfolio"
+description: "List the reports of a programme, newest period first."
+api: "GET /api/v1/portfolios/{portfolioId}/reports"
+---
+
+<Info>
+    Scope `portfolios:read`. The key acts as the person who issued it. A guest or a service account sees no portfolio and gets `404`; rows come only from projects the person may open, and money only where they may see costs. While the portfolios module is off every call answers `404`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="portfolioId" type="string" required>
+    The `id` of the portfolio, as returned by [List portfolios](/api/portfolios/list-portfolios).
+</ParamField>
+
+## Response {#response}
+
+The list takes no parameters.
+
+<ResponseField name="data.items" type="object[]" required>
+    The reports with `id`, `year`, `month`, `revision`, `status`, `health`, `healthOverridden`, `managementAttention`, `supersedesId`, `supersededById`, `isCurrent` (the highest approved revision of its period, the one that counts), `submittedAt`, `approvedAt` and `updatedAt`.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/portfolios/clx0port001/reports" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "items": [
+            {
+                "id": "clx0prep001",
+                "year": 2026,
+                "month": 11,
+                "revision": 1,
+                "status": "DRAFT",
+                "health": "ON_TRACK",
+                "healthOverridden": false,
+                "managementAttention": false,
+                "supersedesId": null,
+                "supersededById": null,
+                "isCurrent": false,
+                "submittedAt": null,
+                "approvedAt": null,
+                "updatedAt": "2026-12-01T09:00:00.000Z"
+            }
+        ]
+    }
+}
+```
+
+</ResponseExample>

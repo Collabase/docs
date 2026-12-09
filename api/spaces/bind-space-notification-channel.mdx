@@ -1,0 +1,48 @@
+---
+title: "Bind a space notification channel"
+description: "Bind a chat channel to a space."
+api: "POST /api/v1/spaces/{spaceId}/notification-channels"
+---
+
+<Info>
+    Scope `spaces:admin`, which an app never receives, so the call is for personal keys. The key acts as the person who issued it. A space the person cannot view answers `404`. A body with an unknown field answers `422`. People are named by `id` only; no call looks a person up by mail address. It needs the right to manage space settings in the space. The change is audited. The channel gets a first message, so a wrong id fails now.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="spaceId" type="string" required>
+    The `id` of the space, as returned by [List spaces](/api/spaces/list-spaces).
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="provider" type="string" required>
+    The chat provider.
+</ParamField>
+
+<ParamField body="externalChannelId" type="string" required>
+    A Slack channel id, or `teamId/channelId` for Teams. 1 to 200 characters.
+</ParamField>
+
+<ParamField body="projectId" type="string | null">
+    A public project of the space to limit the channel to. A private project answers `422`.
+</ParamField>
+
+<ParamField body="categories" type="string[]" required>
+    The notification categories the channel receives, at least one.
+</ParamField>
+
+## Response {#response}
+
+Status `201` with the bindings of the space in the shape of [List space notification channels](/api/spaces/list-space-notification-channels). A provider without a connected chat workspace answers `409`.
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/spaces/clx0space01/notification-channels" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"provider": "slack", "externalChannelId": "C0123456789", "categories": ["TASKS"]}'
+```
+
+</RequestExample>

@@ -1,0 +1,54 @@
+---
+title: "List discussions"
+description: "The inline comment threads of one version of a page, newest first."
+api: "GET /api/v1/pages/{id}/discussions"
+---
+
+<Info>
+    Reading needs `docs:read`, every other call `docs:write`. The key acts as the person who issued it. A page the owner may not open answers `404`. Starting a thread, replying and resolving need the comment right in the space (`403` without it). A discussion is a thread tied to a passage of the page text. The draft version of a page is open only to people who may edit it.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="id" type="string" required>
+    The `id` of the page, as returned by [List pages](/api/pages/list-pages).
+</ParamField>
+
+## Query parameters {#query}
+
+<ParamField query="version" type="string" default="published">
+    `published` or `draft`.
+</ParamField>
+
+<ParamField query="limit" type="integer" default="20">
+    Rows per page, from `1` to `100`. A larger value is cut down to `100`.
+</ParamField>
+
+<ParamField query="cursor" type="string">
+    The `nextCursor` of the previous page. Leave it out for the first page. A value the API did not hand out answers `422`.
+</ParamField>
+
+## Response {#response}
+
+Threads come newest first. A page can hold fewer threads than `limit` when some do not appear in the requested version; `nextCursor` still leads on.
+
+<ResponseField name="data.items" type="object[]" required>
+    The threads, each with its `comments`, `anchor` and `isResolved`.
+</ResponseField>
+
+<ResponseField name="data.users" type="object" required>
+    The people who wrote, by id.
+</ResponseField>
+
+<ResponseField name="data.nextCursor" type="string | null" required>
+    Pass it as `cursor` to read the next page. `null` on the last page.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/pages/clx0page01/discussions?version=published" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>

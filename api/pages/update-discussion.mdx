@@ -1,0 +1,48 @@
+---
+title: "Update a discussion"
+description: "Resolve or reopen a thread, or move its anchor."
+api: "PATCH /api/v1/pages/{id}/discussions/{threadId}"
+---
+
+<Info>
+    Reading needs `docs:read`, every other call `docs:write`. The key acts as the person who issued it. A page the owner may not open answers `404`. Starting a thread, replying and resolving need the comment right in the space (`403` without it). Unknown fields answer `422`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="id" type="string" required>
+    The `id` of the page, as returned by [List pages](/api/pages/list-pages).
+</ParamField>
+
+<ParamField path="threadId" type="string" required>
+    The `id` of the thread, as returned by [List discussions](/api/pages/list-discussions).
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="isResolved" type="boolean">
+    `true` resolves the thread, `false` reopens it.
+</ParamField>
+
+<ParamField body="anchor" type="object">
+    The new place in the text: `blockId`, optional `endBlockId`, `start`, `end` and `text` (the selected text). Needs `version`.
+</ParamField>
+
+<ParamField body="version" type="string">
+    `published` or `draft`. The version the new anchor belongs to; required with `anchor`.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with the changed thread. Send `isResolved`, `anchor` (with `version`) or both. A call with neither answers `422`.
+
+<RequestExample>
+
+```bash cURL
+curl -X PATCH "https://your-collabase.ch/api/v1/pages/clx0page01/discussions/thread-0001" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"isResolved": true}'
+```
+
+</RequestExample>

@@ -1,0 +1,58 @@
+---
+title: "Add an agenda item from a work item or page"
+description: "Add an agenda item titled after a work item or page and linked to it."
+api: "POST /api/v1/meetings/{meetingId}/agenda/items/from-target"
+---
+
+<Info>
+  Scope `meetings:write`. The rights are those of the app: organizers and co-organizers manage a meeting, participants only what the meeting lets them. A meeting the token owner may not see answers `404`. A body with unknown fields answers `422`. Needs the right to edit the agenda. The meeting must not be closed or cancelled (`409 MEETING_NOT_WRITABLE`). The token owner must be allowed to see the target.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="meetingId" type="string" required>
+  The meeting.
+</ParamField>
+
+
+
+## Body parameters {#body}
+
+<ParamField body="target" type="object" required>
+  The work item or page: `{ "kind": "task", "taskId": "..." }` or `{ "kind": "page", "pageId": "..." }`.
+</ParamField>
+
+<ParamField body="sectionId" type="string | null" default="null">
+  The section to add the item to; `null` for the agenda without section.
+</ParamField>
+
+## Response {#response}
+
+Status `201` with the id of the item. The title is the title of the target, cut to 200 characters. An unknown target answers `404`, one the token owner may not see `403`.
+
+<ResponseField name="data.id" type="string" required>
+  The new item.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/meetings/cm2meet0001abcd/agenda/items/from-target" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"target":{"kind":"task","taskId":"clx0task001"}}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 201
+{
+  "data": {
+    "id": "cm3item0003"
+  }
+}
+```
+
+</ResponseExample>

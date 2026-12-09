@@ -1,0 +1,80 @@
+---
+title: "List time entries"
+description: "List the time entries of the token owner."
+api: "GET /api/v1/time-entries"
+---
+
+<Info>
+    Scope `time:read`. A time entry books a span of time on a work item, a project or a team. The rights are those of the app: the token owner books on work items and projects they may book on, and a locked timesheet period refuses a change with `403`.
+</Info>
+
+## Query parameters {#query}
+
+<ParamField query="from" type="string">
+    Only entries that start at or after this time, ISO 8601.
+</ParamField>
+
+<ParamField query="to" type="string">
+    Only entries that start at or before this time, ISO 8601.
+</ParamField>
+
+<ParamField query="projectId" type="string">
+    Only this project.
+</ParamField>
+
+<ParamField query="userId" type="string">
+    Another person. Only a system administrator may use it, for everyone else the parameter has no effect and the own entries are returned.
+</ParamField>
+
+## Response {#response}
+
+Newest start first, at most 500 entries. The list is the one exception of this API: `data` is the array itself, with a `count` next to it, as in the first version of the contract.
+
+<ResponseField name="data" type="object[]" required>
+    The time entries.
+</ResponseField>
+
+<ResponseField name="count" type="integer" required>
+    The number of entries in `data`.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/time-entries?from=2026-12-01T00:00:00Z&to=2026-12-31T23:59:59Z" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": [
+        {
+            "id": "clx0time001",
+            "startTime": "2026-12-08T09:00:00.000Z",
+            "endTime": "2026-12-08T10:30:00.000Z",
+            "duration": 90,
+            "billable": true,
+            "billablePercent": 100,
+            "description": null,
+            "userId": "clx0user01",
+            "taskId": "clx0task001",
+            "projectId": null,
+            "teamId": null,
+            "accountId": null,
+            "ProjectTask": {
+                "id": "clx0task001",
+                "key": "WEB-41",
+                "title": "Check login flow"
+            },
+            "WorklogAttributeValue": []
+        }
+    ],
+    "count": 1
+}
+```
+
+</ResponseExample>

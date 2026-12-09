@@ -1,0 +1,56 @@
+---
+title: "List projects to share out"
+description: "List the projects the person may hand out shares of, with how much is already taken."
+api: "GET /api/v1/capacity/allocations/projects"
+---
+
+<Info>
+    Scope `capacity:read`. The planner right of the person applies: without it the call answers `403`. While the portfolios module is off every call answers `404`.
+</Info>
+
+## Query parameters {#query}
+
+<ParamField query="q" type="string">
+    Searches by project name, up to 100 characters.
+</ParamField>
+
+## Response {#response}
+
+A project is `plannable` only once it has an hour budget, a start and an end.
+
+<ResponseField name="data.items" type="object[]" required>
+    The projects with `id`, `name`, `icon`, `spaceName`, `budgetHours`, `startDate`, `dueDate`, `allocatedPercent` (the sum of the shares already handed out) and `plannable`.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/capacity/allocations/projects?q=web" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "items": [
+            {
+                "id": "clx0proj01",
+                "name": "Website relaunch",
+                "icon": "🌐",
+                "spaceName": "Company",
+                "budgetHours": 400,
+                "startDate": "2026-10-01",
+                "dueDate": "2027-01-15",
+                "allocatedPercent": 60,
+                "plannable": true
+            }
+        ]
+    }
+}
+```
+
+</ResponseExample>

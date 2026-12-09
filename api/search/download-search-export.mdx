@@ -1,0 +1,28 @@
+---
+title: "Download an export"
+description: "The CSV file of a finished export, until it expires."
+api: "GET /api/v1/search/exports/{id}/download"
+---
+
+<Info>
+    Scope `search:read`. A bulk path, so it is never available to an app: an app token answers `403 NOT_AVAILABLE_TO_APPS`. An export of another person answers `404 NOT_FOUND`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="id" type="string" required>
+    The ID of the export.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with the CSV file as the body, not the usual JSON envelope, and its file name in the response headers. An export that is not finished, has expired or belongs to someone else answers `404 NOT_FOUND`.
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/search/exports/clx0xxxx01/download" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>

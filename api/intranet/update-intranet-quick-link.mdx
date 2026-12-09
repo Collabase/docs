@@ -1,0 +1,85 @@
+---
+title: "Change a quick link"
+description: "Change the fields you send of one quick link."
+api: "PATCH /api/v1/intranet/quick-links/{linkId}"
+---
+
+<Info>
+  Scope `intranet:write`. The person who issued the token needs the Intranet admin role. Without it, or without the Intranet app, the call answers `404 NOT_FOUND`, as if the intranet did not exist.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="linkId" type="string" required>
+  The `id` of the link, as returned by [List intranet quick links](/api/intranet/list-intranet-quick-links).
+</ParamField>
+
+## Body parameters {#body}
+
+Send at least one field; fields you leave out stay as they were. Unknown fields answer `422 VALIDATION_ERROR`.
+
+<ParamField body="title" type="string">
+  1 to 200 characters.
+</ParamField>
+
+<ParamField body="url" type="string">
+  An in-app path such as `/pages` or a `http(s)` address.
+</ParamField>
+
+<ParamField body="icon" type="string | null">
+  At most 100 characters.
+</ParamField>
+
+<ParamField body="imageUrl" type="string | null">
+  An in-app path or a `http(s)` address.
+</ParamField>
+
+<ParamField body="description" type="string | null">
+  At most 500 characters.
+</ParamField>
+
+<ParamField body="order" type="integer">
+  Position, 0 to 10000.
+</ParamField>
+
+<ParamField body="openInNew" type="boolean">
+  Whether the link opens in a new tab.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with the link after the change. An unknown link answers `404`.
+
+<ResponseField name="data" type="object" required>
+  `id`, `title`, `url`, `icon`, `imageUrl`, `description`, `order` and `openInNew`.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X PATCH "https://your-collabase.ch/api/v1/intranet/quick-links/clx0link01" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"openInNew": true}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "id": "clx0link01",
+        "title": "Time sheet",
+        "url": "/time",
+        "icon": null,
+        "imageUrl": null,
+        "description": null,
+        "order": 0,
+        "openInNew": true
+    }
+}
+```
+
+</ResponseExample>

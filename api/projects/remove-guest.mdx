@@ -1,0 +1,32 @@
+---
+title: "Remove a guest"
+description: "End the access of a guest to one project at once."
+api: "DELETE /api/v1/projects/{projectId}/guests/{guestId}"
+---
+
+<Info>
+    Scope `projects:admin`, which apps never receive, because these calls change who may enter the instance. The person who issued the key needs the right to manage the guests of the project. A project the person cannot open answers `404`, one they cannot manage `403`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="projectId" type="string" required>
+    The project.
+</ParamField>
+
+<ParamField path="guestId" type="string" required>
+    The `userId` of the guest. A person who is not a guest of the project answers `404`.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with `{ "data": { "removed": true } }`.
+
+<RequestExample>
+
+```bash cURL
+curl -X DELETE "https://your-collabase.ch/api/v1/projects/clx0proj01/guests/clx0user07" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>

@@ -1,0 +1,52 @@
+---
+title: "List recently opened pages"
+description: "The last five pages the person opened and may still open."
+api: "GET /api/v1/activity/recent"
+---
+
+<Info>
+  Scope `activity:read`. The call runs as the person who issued the token. A page the person may no longer open is left out.
+</Info>
+
+## Response {#response}
+
+Status `200`. A parameter the call does not know answers `422 VALIDATION_ERROR`.
+
+<ResponseField name="data.items" type="object[]" required>
+  `pageId`, `viewedAt`, `title`, `icon`, `type`, `updatedAt` and `space` (`slug`, `name`, `icon`).
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/activity/recent" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "items": [
+            {
+                "pageId": "clx0page01",
+                "viewedAt": "2026-11-05T09:00:00.000Z",
+                "title": "Onboarding",
+                "icon": null,
+                "type": "PAGE",
+                "updatedAt": "2026-11-04T10:00:00.000Z",
+                "space": {
+                    "slug": "hr",
+                    "name": "HR",
+                    "icon": null
+                }
+            }
+        ]
+    }
+}
+```
+
+</ResponseExample>

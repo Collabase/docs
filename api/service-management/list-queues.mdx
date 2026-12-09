@@ -1,0 +1,68 @@
+---
+title: "List queues"
+description: "The queues of a service project in their order."
+api: "GET /api/v1/projects/{projectId}/service/queues"
+---
+
+<Info>
+  Scope `service:read`. The call follows the rights of the person who issued the key. Without the Service Management app, for an unknown project, for a project that is no service project and for one the person cannot reach, the call answers `404`. Reading needs the right to read work items in the space.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="projectId" type="string" required>
+  The `id` of the service project.
+</ParamField>
+
+## Response {#response}
+
+Status `200`. A body or query parameter the call does not know answers `422`.
+
+<ResponseField name="data.queues" type="object[]" required>
+  The queues in their order: `id`, `name`, `cql`, `sort`, `columns`, `order` and `watching`, the key owner's own watching.
+</ResponseField>
+
+<ResponseField name="data.canManage" type="boolean" required>
+  Whether the person may add, change, order and delete queues.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/projects/clx0proj01/service/queues" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "queues": [
+            {
+                "id": "clx0queue01",
+                "name": "Open requests",
+                "cql": "status.category != DONE",
+                "sort": [
+                    {
+                        "field": "created",
+                        "direction": "DESC"
+                    }
+                ],
+                "columns": [
+                    "key",
+                    "title",
+                    "status"
+                ],
+                "order": 0,
+                "watching": false
+            }
+        ],
+        "canManage": true
+    }
+}
+```
+
+</ResponseExample>

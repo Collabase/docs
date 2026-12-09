@@ -1,0 +1,56 @@
+---
+title: "Add a page label"
+description: "Put a label on a page, creating it in the space when the name is new."
+api: "POST /api/v1/pages/{id}/labels"
+---
+
+<Info>
+    Reading needs `docs:read`; changes need `docs:write` and the right to edit the page (`403` without it). The key acts as the person who issued it. A page the owner may not open answers `404`. Unknown fields answer `422`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="id" type="string" required>
+    The `id` of the page, as returned by [List pages](/api/pages/list-pages).
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="name" type="string" required>
+    1 to 100 characters.
+</ParamField>
+
+<ParamField body="color" type="string">
+    A color name, at most 32 characters. Used only when the label is created.
+</ParamField>
+
+## Response {#response}
+
+Status `201` with the label: `id`, `name`, `color`, `spaceId` and `createdAt`.
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/pages/clx0page01/labels" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"name": "release", "color": "blue"}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 201
+{
+    "data": {
+        "id": "clx0label01",
+        "name": "release",
+        "color": "blue",
+        "spaceId": "clx0space01",
+        "createdAt": "2026-12-01T08:00:00.000Z"
+    }
+}
+```
+
+</ResponseExample>

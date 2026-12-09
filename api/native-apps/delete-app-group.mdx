@@ -1,0 +1,40 @@
+---
+title: "Delete an app group"
+description: "Delete a group your app created."
+api: "DELETE /api/v1/app-groups/{groupId}"
+---
+
+<Info>
+  Scope `appgroups:write` and a token issued to an app: a personal API key is refused with `403`. Your app changes only the groups it created; other groups answer `403`. An administrator can rename, fill and delete app groups in **Admin → Groups**, where they show an **App** label. They cannot be given access to a space, a module or a permission: a group that an app fills never grants rights in Collabase.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="groupId" type="string" required>
+  The `id` of a group your app created.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with `{ "data": { "success": true } }`.
+
+<RequestExample>
+
+```bash cURL
+curl -X DELETE "https://your-collabase.ch/api/v1/app-groups/g_1" \
+  -H "Authorization: Bearer <access token>"
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "success": true
+    }
+}
+```
+
+</ResponseExample>

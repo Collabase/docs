@@ -1,0 +1,75 @@
+---
+title: "Get the costs of a work item"
+description: "Read what the booked time of a work item is worth, and its one-off costs."
+api: "GET /api/v1/tasks/{taskId}/costs"
+---
+
+<Info>
+    Scope `finance:read`. Seeing a work item is not seeing its money. A work item the person may not open answers `404`. While the costs module is off every route answers `404`. Reading needs the finance view right of the Space, otherwise the answer is `403`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="taskId" type="string" required>
+    The `id` of the work item.
+</ParamField>
+
+## Response {#response}
+
+<ResponseField name="data.time" type="object" required>
+    What the booked time of the work item is worth.
+</ResponseField>
+
+<ResponseField name="data.oneOff" type="object[]" required>
+    The one-off costs.
+</ResponseField>
+
+<ResponseField name="data.oneOffTotals" type="object" required>
+    The totals of the one-off costs: `byCurrency` (`currency`, `total`) and `entryCount`. Currencies are never added together.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/tasks/clx0task001/costs" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "time": {},
+        "oneOff": [
+            {
+                "id": "clx0cost001",
+                "description": "Licence",
+                "amount": 480,
+                "quantity": 1,
+                "total": 480,
+                "currency": "CHF",
+                "incurredOn": "2026-12-01T00:00:00.000Z",
+                "costTypeId": null,
+                "costTypeName": null,
+                "costTypeIcon": null,
+                "createdByName": "Anna Muster",
+                "kind": "ACTUAL"
+            }
+        ],
+        "oneOffTotals": {
+            "byCurrency": [
+                {
+                    "currency": "CHF",
+                    "total": 480
+                }
+            ],
+            "entryCount": 1
+        }
+    }
+}
+```
+
+</ResponseExample>

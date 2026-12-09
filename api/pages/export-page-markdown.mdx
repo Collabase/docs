@@ -1,0 +1,65 @@
+---
+title: "Export a page as Markdown"
+description: "The text of a page as Markdown, either in the JSON envelope or as a raw file."
+api: "POST /api/v1/export/markdown"
+---
+
+<Info>
+    Scope `docs:read`, reading is enough. The key acts as the person who issued it. A page the owner may not open answers `404`. The export holds what the person sees, the draft first. Unknown fields answer `422`.
+</Info>
+
+## Body parameters {#body}
+
+<ParamField body="pageId" type="string" required>
+    The `id` of the page.
+</ParamField>
+
+<ParamField body="format" type="string">
+    `json` (default) answers the JSON envelope. `markdown` answers the raw file (`text/markdown`, as an attachment, with the header `X-Truncated`).
+</ParamField>
+
+## Response {#response}
+
+A page longer than 1,000,000 characters is cut.
+
+<ResponseField name="data.pageId" type="string" required>
+    The `id` of the page.
+</ResponseField>
+
+<ResponseField name="data.title" type="string" required>
+    The title of the page.
+</ResponseField>
+
+<ResponseField name="data.markdown" type="string" required>
+    The page as Markdown.
+</ResponseField>
+
+<ResponseField name="data.truncated" type="boolean" required>
+    `true` when the page was cut at the export limit.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/export/markdown" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"pageId": "clx0page01"}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "pageId": "clx0page01",
+        "title": "Release plan",
+        "markdown": "# Release plan\n\nShip on Friday.",
+        "truncated": false
+    }
+}
+```
+
+</ResponseExample>

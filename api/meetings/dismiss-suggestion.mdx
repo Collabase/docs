@@ -1,0 +1,50 @@
+---
+title: "Dismiss a suggestion"
+description: "Set a suggestion of a closed meeting aside for good."
+api: "POST /api/v1/meetings/{meetingId}/suggestions/{suggestionId}/dismiss"
+---
+
+<Info>
+  Scope `meetings:write`. Only the organizers may. The meeting must be closed (`409`).
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="meetingId" type="string" required>
+  The meeting.
+</ParamField>
+
+<ParamField path="suggestionId" type="string" required>
+  The suggestion.
+</ParamField>
+
+
+
+## Response {#response}
+
+Status `200` with the id of the suggestion. The next detection run does not suggest the same again. A suggestion that is not open answers `404`.
+
+<ResponseField name="data.id" type="string" required>
+  The dismissed suggestion.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/meetings/cm2meet0001abcd/suggestions/cm3sugg0001/dismiss" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "data": {
+    "id": "cm3sugg0001"
+  }
+}
+```
+
+</ResponseExample>

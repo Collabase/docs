@@ -1,0 +1,58 @@
+---
+title: "Run the topic timer"
+description: "Start, pause or step the topic timer of a running meeting."
+api: "POST /api/v1/meetings/{meetingId}/timer"
+---
+
+<Info>
+  Scope `meetings:write`. The rights are those of the app: organizers and co-organizers manage a meeting, participants only what the meeting lets them. A meeting the token owner may not see answers `404`. A body with unknown fields answers `422`. Needs moderator rights: organizers, co-organizers or the meeting's moderator. The meeting must not be closed or cancelled (`409 MEETING_NOT_WRITABLE`). The meeting must be running, otherwise the answer is `409 CONFLICT`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="meetingId" type="string" required>
+  The meeting.
+</ParamField>
+
+
+
+## Body parameters {#body}
+
+<ParamField body="command" type="string" required>
+  `start` starts the topic `itemId`, `pause` stops the timer (the topic stays open and its time adds up), `next` marks the running topic done and starts the next open one, `previous` goes back one topic. The last command wins.
+</ParamField>
+
+<ParamField body="itemId" type="string">
+  The agenda item. Required for `start`, not allowed for the other commands. An unknown item answers `404`.
+</ParamField>
+
+## Response {#response}
+
+Status `200`. `previous` at the top of the agenda answers `409`.
+
+<ResponseField name="data.id" type="string" required>
+  The meeting.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/meetings/cm2meet0001abcd/timer" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"command":"start","itemId":"cm3item0001"}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "data": {
+    "id": "cm2meet0001abcd"
+  }
+}
+```
+
+</ResponseExample>

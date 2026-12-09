@@ -1,0 +1,64 @@
+---
+title: "List the initiatives of a roadmap"
+description: "The initiatives of a roadmap in board order."
+api: "GET /api/v1/roadmaps/{roadmapId}/initiatives"
+---
+
+<Info>
+    Scope `roadmaps:read`. The key acts as the person who issued it: a roadmap they cannot open answers `404 NOT_FOUND`, whatever the id, and an id that belongs to another roadmap never opens anything. A parameter the route does not know answers `422`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="roadmapId" type="string" required>
+    The ID of the roadmap.
+</ParamField>
+
+## Response {#response}
+
+The route takes no query parameters.
+
+<ResponseField name="data.items" type="object[]" required>
+    The initiatives in board order: `id`, `roadmapId`, `laneId`, `statusId`, `ownerId`, `name`, `description`, `startDate`, `endDate`, `color`, `order`, `updatedAt` and `owner` (`id`, `name`, `imageUrl`).
+</ResponseField>
+
+<ResponseField name="data.truncated" type="boolean" required>
+    `true` for a roadmap too large to list whole.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/roadmaps/clx0road01/initiatives" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "items": [
+            {
+                "id": "clx0init01",
+                "roadmapId": "clx0road01",
+                "laneId": "clx0lane01",
+                "statusId": "clx0stat01",
+                "ownerId": null,
+                "name": "Launch",
+                "description": null,
+                "startDate": "2027-01-11",
+                "endDate": "2027-03-31",
+                "color": null,
+                "order": 1,
+                "updatedAt": "2026-12-01T09:00:00.000Z"
+            }
+        ],
+        "truncated": false
+    }
+}
+```
+
+</ResponseExample>

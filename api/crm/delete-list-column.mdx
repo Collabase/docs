@@ -1,0 +1,54 @@
+---
+title: "Delete a column of a list"
+description: "Delete a CRM list column together with its cell values."
+api: "DELETE /api/v1/crm/lists/{id}/columns"
+---
+
+<Info>
+  Scope `crm:write`. Only the owner of the list changes it. The token owner follows the CRM roles. A list another person keeps private answers `404`. A body with an unknown property answers `422`. The column id goes in the request body.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="id" type="string" required>
+  The list.
+</ParamField>
+
+
+
+## Body parameters {#body}
+
+<ParamField body="id" type="string" required>
+  The column.
+</ParamField>
+
+## Response {#response}
+
+Status `200`. The values stored in the column are deleted with it.
+
+<ResponseField name="data.success" type="boolean" required>
+  `true`.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X DELETE "https://your-collabase.ch/api/v1/crm/lists/cm3list001/columns" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"id":"cm3col001"}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "data": {
+    "success": true
+  }
+}
+```
+
+</ResponseExample>

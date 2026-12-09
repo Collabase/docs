@@ -1,0 +1,49 @@
+---
+title: "Copy a work item"
+description: "Copy a work item in the status and place of the original."
+api: "POST /api/v1/tasks/{taskId}/clone"
+---
+
+<Info>
+    Scope `tasks:write`. The key acts as the person who issued it, with that person's rights. A work item the person may not open answers `404`. Needs the right to copy work items in the Space.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="taskId" type="string" required>
+    The `id` of the work item.
+</ParamField>
+
+## Response {#response}
+
+Status `201`. There is no body.
+
+<ResponseField name="data.id" type="string" required>
+    The id of the copy.
+</ResponseField>
+
+<ResponseField name="data.key" type="string" required>
+    The key of the copy.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/tasks/clx0task001/clone" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 201
+{
+    "data": {
+        "id": "clx0task003",
+        "key": "WEB-43"
+    }
+}
+```
+
+</ResponseExample>

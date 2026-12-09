@@ -1,0 +1,48 @@
+---
+title: "Fold or unfold a gadget for yourself"
+description: "Fold or unfold one gadget for the person who issued the token only."
+api: "PUT /api/v1/dashboards/gadgets/{gadgetId}/preference"
+---
+
+<Info>
+    Scope `dashboards:write`. The key acts as the person who issued it, on free dashboards only. A dashboard or gadget that person may not read, and the gadgets of a home, answer `404 NOT_FOUND`. Changing a dashboard also needs the right to edit it. Unknown fields answer `422 VALIDATION_ERROR`. The choice is the person's own and changes nothing for others.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="gadgetId" type="string" required>
+    The ID of the gadget.
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="collapsed" type="boolean" required>
+    `true` folds the gadget, `false` opens it. It wins over `collapsedByDefault` of the gadget.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with `{ "data": { "success": true } }`.
+
+<RequestExample>
+
+```bash cURL
+curl -X PUT "https://your-collabase.ch/api/v1/dashboards/gadgets/clx0gadg01/preference" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{ "collapsed": true }'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "success": true
+    }
+}
+```
+
+</ResponseExample>

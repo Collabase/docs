@@ -1,0 +1,58 @@
+---
+title: "Share a meeting template"
+description: "Share an own template in a space or with everyone, or take the sharing back."
+api: "PATCH /api/v1/meetings/templates/{templateId}"
+---
+
+<Info>
+  Scope `meetings:write`. Sharing in a space needs the right to administer that space; sharing with everyone is for system administrators. Another person's template, or one the token owner may not use, answers `404`. A body with unknown fields answers `422`. Not available to apps: an app token answers `403` with the code `NOT_AVAILABLE_TO_APPS`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="templateId" type="string" required>
+  The template.
+</ParamField>
+
+
+
+## Body parameters {#body}
+
+<ParamField body="scope" type="string" required>
+  `PERSONAL` takes the sharing back to the owner, `SPACE` shares it in the space `spaceId`, `SYSTEM` shares it with everyone.
+</ParamField>
+
+<ParamField body="spaceId" type="string">
+  The space. Required for `SPACE`, not allowed for the other scopes.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with the id of the template. Sharing in a place the token owner may not share to answers `403`.
+
+<ResponseField name="data.id" type="string" required>
+  The template.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X PATCH "https://your-collabase.ch/api/v1/meetings/templates/cm3tpl00001" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"scope":"SPACE","spaceId":"clx0space01"}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "data": {
+    "id": "cm3tpl00001"
+  }
+}
+```
+
+</ResponseExample>

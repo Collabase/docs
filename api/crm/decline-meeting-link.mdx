@@ -1,0 +1,49 @@
+---
+title: "Decline or remove a meeting link"
+description: "Decline a suggested link between a meeting and a CRM record, or remove a link."
+api: "DELETE /api/v1/crm/meeting-links"
+---
+
+<Info>
+  Scope `crm:write`; the token also needs `meetings:write`, otherwise the answer is `403 INSUFFICIENT_SCOPE`. The link id goes in the request body. A body with an unknown property answers `422`.
+</Info>
+
+
+
+
+## Body parameters {#body}
+
+<ParamField body="linkId" type="string" required>
+  The suggestion to decline or the link to remove.
+</ParamField>
+
+## Response {#response}
+
+Status `200`.
+
+<ResponseField name="data.success" type="boolean" required>
+  `true`.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X DELETE "https://your-collabase.ch/api/v1/crm/meeting-links" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"linkId":"cm3ml00002"}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "data": {
+    "success": true
+  }
+}
+```
+
+</ResponseExample>

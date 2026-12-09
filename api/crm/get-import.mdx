@@ -1,0 +1,106 @@
+---
+title: "Get an import"
+description: "Read the status and counts of your own CRM import."
+api: "GET /api/v1/crm/imports/{id}"
+---
+
+<Info>
+  Scope `crm:read`. Only the person who started the import reads it; anyone else gets `404`. Not available to apps: an app token answers `403` with the code `NOT_AVAILABLE_TO_APPS`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="id" type="string" required>
+  The import.
+</ParamField>
+
+
+
+## Response {#response}
+
+Status `200` with the import.
+
+<ResponseField name="data.id" type="string" required>
+  The import.
+</ResponseField>
+
+<ResponseField name="data.typeKey" type="string" required>
+  The type the rows are imported into.
+</ResponseField>
+
+<ResponseField name="data.status" type="string" required>
+  `PENDING`, `RUNNING`, `DONE` or `FAILED`. An import without progress for 30 minutes is marked `FAILED`.
+</ResponseField>
+
+<ResponseField name="data.fileName" type="string" required>
+  The name of the uploaded file.
+</ResponseField>
+
+<ResponseField name="data.total" type="integer" required>
+  The data rows in the file.
+</ResponseField>
+
+<ResponseField name="data.imported" type="integer" required>
+  The rows written so far.
+</ResponseField>
+
+<ResponseField name="data.skipped" type="integer" required>
+  The rows skipped so far.
+</ResponseField>
+
+<ResponseField name="data.hasReport" type="boolean" required>
+  Whether a report of the skipped rows can be downloaded.
+</ResponseField>
+
+<ResponseField name="data.errorCode" type="string | null" required>
+  Why a failed import failed.
+</ResponseField>
+
+<ResponseField name="data.errorSample" type="object[]" required>
+  The first skipped rows, at most 20: `row` and `message`.
+</ResponseField>
+
+<ResponseField name="data.createdAt" type="string" required>
+  ISO 8601 in UTC.
+</ResponseField>
+
+<ResponseField name="data.finishedAt" type="string | null" required>
+  ISO 8601 in UTC; `null` while the import runs.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/crm/imports/cm3imp0001" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "data": {
+    "id": "cm3imp0001",
+    "typeKey": "company",
+    "status": "DONE",
+    "fileName": "companies.csv",
+    "total": 120,
+    "imported": 119,
+    "skipped": 1,
+    "hasReport": true,
+    "errorCode": null,
+    "errorSample": [
+      {
+        "row": 14,
+        "message": "The e-mail address is not valid"
+      }
+    ],
+    "createdAt": "2026-12-09T08:00:00.000Z",
+    "finishedAt": "2026-12-09T08:01:10.000Z"
+  }
+}
+```
+
+</ResponseExample>

@@ -1,0 +1,49 @@
+---
+title: "List intranet quick links"
+description: "The quick links of the intranet in their order."
+api: "GET /api/v1/intranet/quick-links"
+---
+
+<Info>
+  Scope `intranet:read`. The call runs as the person who issued the token and needs the right to use the Intranet app. Without the app the call answers `404 NOT_FOUND`, as if it did not exist.
+</Info>
+
+## Response {#response}
+
+Status `200` with the links in their order. A parameter the call does not know answers `422 VALIDATION_ERROR`.
+
+<ResponseField name="data.items" type="object[]" required>
+  The links, each in the shape of [Create a quick link](/api/intranet/create-intranet-quick-link).
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/intranet/quick-links" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "items": [
+            {
+                "id": "clx0link01",
+                "title": "Time sheet",
+                "url": "/time",
+                "icon": null,
+                "imageUrl": null,
+                "description": null,
+                "order": 0,
+                "openInNew": false
+            }
+        ]
+    }
+}
+```
+
+</ResponseExample>

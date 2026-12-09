@@ -1,0 +1,53 @@
+---
+title: "Get the most voted work items"
+description: "The most voted work items of the service projects, with their count and never the voters."
+api: "GET /api/v1/service-management/gadgets/top-votes"
+---
+
+<Info>
+  Scope `service:read`. The call reads only the service projects the person may open. Without the Service Management app the call answers `404`, so the app does not reveal itself.
+</Info>
+
+## Query parameters {#query}
+
+<ParamField query="spaceSlug" type="string">
+  Limits the ranking to one space.
+</ParamField>
+
+## Response {#response}
+
+Status `200`. A body or query parameter the call does not know answers `422`.
+
+<ResponseField name="data.items" type="object[]" required>
+  `id`, `key`, `title`, `voteCount`, `spaceSlug` and `projectSlug`.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/service-management/gadgets/top-votes" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "items": [
+            {
+                "id": "clx0task01",
+                "key": "SUP-7",
+                "title": "Dark mode",
+                "voteCount": 18,
+                "spaceSlug": "support",
+                "projectSlug": "helpdesk"
+            }
+        ]
+    }
+}
+```
+
+</ResponseExample>

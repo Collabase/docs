@@ -1,0 +1,46 @@
+---
+title: "List assignable work items"
+description: "List open work items the person can see and the planner can assign, newest first."
+api: "GET /api/v1/capacity/assignable"
+---
+
+<Info>
+    Scope `capacity:read`. The planner right of the person applies: without it the call answers `403`. While the portfolios module is off every call answers `404`.
+</Info>
+
+## Query parameters {#query}
+
+<ParamField query="q" type="string">
+    Searches the work items, up to 100 characters.
+</ParamField>
+
+<ParamField query="spaceId" type="string">
+    Only this space.
+</ParamField>
+
+## Response {#response}
+
+<ResponseField name="data.items" type="object[]" required>
+    The open work items the planner can assign.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/capacity/assignable?q=login" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "items": []
+    }
+}
+```
+
+</ResponseExample>

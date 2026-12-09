@@ -1,0 +1,49 @@
+---
+title: "Draft a reply to the customer"
+description: "A proposed answer to the customer as text. Nothing is sent."
+api: "POST /api/v1/tasks/{taskId}/reply-draft"
+---
+
+<Info>
+  Scope `service:write`. The call follows the rights of the person who issued the key. Without the Service Management app, for an unknown ticket, for one that is no service ticket and for one the person cannot reach, the call answers `404`. The call needs the right to comment on the ticket, Collabase AI for the person and the AI switch of the project (see [Get the portal AI switches](/api/service-management/get-portal-ai-settings), off by default), because the ticket texts go to the AI provider of the instance.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="taskId" type="string" required>
+  The `id` of the service ticket.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with `{ "data": { "draft": "..." } }`, one JSON answer and not a stream. The draft is text for the caller to review and post as a comment, which stays a separate call with its own rights. The call counts against the personal rate limit (`429`, code `RATE_LIMITED`) and the AI budget (`429`, code `BUDGET`) and answers `503` while no model is available. The texts of the ticket are not written to the logs.
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/tasks/clx0task01/reply-draft" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "draft": "Hello, thank you for your message. ..."
+    }
+}
+```
+
+```json 403
+{
+    "error": {
+        "code": "FORBIDDEN",
+        "message": "Collabase AI is not available to you."
+    }
+}
+```
+
+</ResponseExample>

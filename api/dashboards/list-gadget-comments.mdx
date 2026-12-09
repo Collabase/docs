@@ -1,0 +1,59 @@
+---
+title: "List the comments on a gadget"
+description: "One page of the comment threads on a gadget, newest first."
+api: "GET /api/v1/dashboards/gadgets/{gadgetId}/comments"
+---
+
+<Info>
+    Scope `dashboards:read`. The key acts as the person who issued it. A dashboard or gadget that person may not read, and the gadgets of a home, answer `404 NOT_FOUND`, the same as an ID that does not exist.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="gadgetId" type="string" required>
+    The ID of the gadget.
+</ParamField>
+
+## Query parameters {#query}
+
+<ParamField query="cursor" type="string">
+    The `nextCursor` of the previous page. Leave it out for the first page.
+</ParamField>
+
+<ParamField query="limit" type="integer">
+    Threads per page. A larger value is cut down to the page maximum.
+</ParamField>
+
+## Response {#response}
+
+Threads come newest first. A guest key sees no internal-only comments and no email addresses.
+
+<ResponseField name="data.items" type="object[]" required>
+    The comment threads, each with its author, replies, likes and reactions.
+</ResponseField>
+
+<ResponseField name="data.nextCursor" type="string | null" required>
+    Pass it as `cursor` to read the next page. `null` on the last page.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/dashboards/gadgets/clx0gadg01/comments" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "items": [],
+        "nextCursor": null
+    }
+}
+```
+
+</ResponseExample>

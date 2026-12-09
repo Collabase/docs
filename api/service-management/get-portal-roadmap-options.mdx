@@ -1,0 +1,74 @@
+---
+title: "Get the portal roadmap options"
+description: "The projects the person manages and the choices of the picked project and work item type."
+api: "GET /api/v1/projects/{projectId}/service/portal/roadmap-options"
+---
+
+<Info>
+  Scope `service:read`. All portal settings calls need the right to change the project settings, also the reads. Without the Service Management app, for an unknown project, for a project that is no service project and for one the person cannot reach, the call answers `404`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="projectId" type="string" required>
+  The `id` of the service project.
+</ParamField>
+
+## Query parameters {#query}
+
+<ParamField query="projectId" type="string">
+  The project whose choices are returned. Without a project, or one the person does not manage, only `projects` is filled.
+</ParamField>
+
+<ParamField query="typeId" type="string">
+  The work item type whose choices are returned.
+</ParamField>
+
+## Response {#response}
+
+Status `200`. A body or query parameter the call does not know answers `422`.
+
+<ResponseField name="data.projects" type="object[]" required>
+  The projects the person manages, by name: `id`, `name`.
+</ResponseField>
+
+<ResponseField name="data.taskTypes" type="object[]" required>
+  The work item types of the picked project.
+</ResponseField>
+
+<ResponseField name="data.statuses" type="object[]" required>
+  The statuses of the picked project and type.
+</ResponseField>
+
+<ResponseField name="data.fields" type="object[]" required>
+  The fields of the picked project and type.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/projects/clx0proj01/service/portal/roadmap-options?projectId=clx0proj02" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "projects": [
+            {
+                "id": "clx0proj02",
+                "name": "Website relaunch"
+            }
+        ],
+        "taskTypes": [],
+        "statuses": [],
+        "fields": []
+    }
+}
+```
+
+</ResponseExample>

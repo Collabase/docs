@@ -1,0 +1,58 @@
+---
+title: "List the scenarios of a roadmap"
+description: "The what-if plans of a roadmap, open ones first."
+api: "GET /api/v1/roadmaps/{roadmapId}/scenarios"
+---
+
+<Info>
+    Scope `roadmaps:read`. The key acts as the person who issued it: a roadmap they cannot open answers `404 NOT_FOUND`, whatever the id, and an id that belongs to another roadmap never opens anything. A parameter the route does not know answers `422`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="roadmapId" type="string" required>
+    The ID of the roadmap.
+</ParamField>
+
+## Response {#response}
+
+The route takes no query parameters.
+
+<ResponseField name="data.items" type="object[]" required>
+    `id`, `name`, `description`, `status` (`OPEN`, `ADOPTED` or `DISCARDED`), `createdAt`, `closedAt`, `createdBy` (`id`, `name`) and `changeCount` of each scenario.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/roadmaps/clx0road01/scenarios" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "items": [
+            {
+                "id": "clx0scen01",
+                "name": "Delay launch",
+                "description": null,
+                "status": "OPEN",
+                "createdAt": "2026-12-01T09:00:00.000Z",
+                "closedAt": null,
+                "createdBy": {
+                    "id": "clx0user01",
+                    "name": "Ada Example"
+                },
+                "changeCount": 2
+            }
+        ]
+    }
+}
+```
+
+</ResponseExample>

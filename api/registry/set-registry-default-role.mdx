@@ -1,0 +1,48 @@
+---
+title: "Set the default registry schema role"
+description: "Set the role everybody has in a schema, or clear it."
+api: "PATCH /api/v1/registry/schemas/{schemaId}/default-role"
+---
+
+<Info>
+    Scope `registry:admin`, which an app never receives. The key acts as the person who issued it. The scope only narrows what that person may do. A schema the person may not open answers `404`; a missing role answers `403`. Unknown fields answer `422`. It also needs the admin role in the schema.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="schemaId" type="string" required>
+    The `id` of the schema, as returned by [List registry schemas](/api/registry/list-schemas).
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="role" type="string | null" required>
+    `ADMIN`, `EDITOR`, `CONTRIBUTOR` or `VIEWER`. Send `null` to clear the default role.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with `{ "data": { "success": true } }`.
+
+<RequestExample>
+
+```bash cURL
+curl -X PATCH "https://your-collabase.ch/api/v1/registry/schemas/clx0schema1/default-role" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"role": null}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "success": true
+    }
+}
+```
+
+</ResponseExample>

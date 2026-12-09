@@ -1,0 +1,57 @@
+---
+title: "Create a customer organization"
+description: "Create an organization that customers can belong to."
+api: "POST /api/v1/service-management/organizations"
+---
+
+<Info>
+  Scope `service:write`. The call follows the rights of the person who issued the key. Without the Service Management app the call answers `404`, so the app does not reveal itself.
+</Info>
+
+## Body parameters {#body}
+
+A body or query parameter the call does not know answers `422`.
+
+<ParamField body="name" type="string" required>
+  1 to 200 characters.
+</ParamField>
+
+<ParamField body="domains" type="string[]">
+  Mail domains of the organization for self sign-up, at most 20, each without user part or scheme.
+</ParamField>
+
+## Response {#response}
+
+Status `201` with the organization. A name or domain that is taken answers `409`.
+
+<ResponseField name="data" type="object" required>
+  `id`, `name`, `domains` and `memberCount`.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/service-management/organizations" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"name": "Example AG", "domains": ["example.org"]}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 201
+{
+    "data": {
+        "id": "clx0org001",
+        "name": "Example AG",
+        "domains": [
+            "example.org"
+        ],
+        "memberCount": 3
+    }
+}
+```
+
+</ResponseExample>

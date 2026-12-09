@@ -1,0 +1,60 @@
+---
+title: "Set the logo of a record"
+description: "Upload a logo by hand; it wins over every automatic one."
+api: "PUT /api/v1/crm/records/{id}/logo"
+---
+
+<Info>
+  Scope `crm:write`. The token owner needs the right to change records of the type. A record that does not exist, is in the trash or is hidden by the roles answers `404 CRM_NOT_FOUND`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="id" type="string" required>
+  The record.
+</ParamField>
+
+
+
+## Body parameters {#body}
+
+Send `multipart/form-data`.
+
+<ParamField body="file" type="file" required>
+  The multipart part `file`. A PNG, JPEG, WebP or ICO image of up to 1 MB. The content decides the type, not the file name.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with the new state of the logo. A missing part, an image of another type and a file over 1 MB answer `422 CRM_VALIDATION`. A later automatic lookup never overwrites a logo set by hand.
+
+<ResponseField name="data.logoKey" type="string | null" required>
+  The storage key of the logo.
+</ResponseField>
+
+<ResponseField name="data.logoSource" type="string | null" required>
+  `UPLOAD` after this call.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X PUT "https://your-collabase.ch/api/v1/crm/records/cm3rec0001/logo" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -F "file=@logo.png"
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "data": {
+    "logoKey": "crm/logos/cm3rec0001",
+    "logoSource": "UPLOAD"
+  }
+}
+```
+
+</ResponseExample>

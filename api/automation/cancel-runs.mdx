@@ -1,0 +1,51 @@
+---
+title: "Cancel several runs"
+description: "Stop up to 100 unfinished runs across workspaces."
+api: "POST /api/v1/automation/runs/cancel"
+---
+
+<Info>
+    Scope `automation:write`. The key acts as the person who issued it, with their role in the workspace, and never does more than that person may. A workspace, flow or run the person cannot see answers `404 NOT_FOUND`. A body the route does not know answers `422`. It is a bulk path, so it is never available to an app: an app token answers `403 NOT_AVAILABLE_TO_APPS`.
+</Info>
+
+## Body parameters {#body}
+
+<ParamField body="runIds" type="string[]" required>
+    The runs to stop, from 1 to 100. They may belong to different workspaces.
+</ParamField>
+
+## Response {#response}
+
+Status `200`. Runs that have finished are skipped.
+
+<ResponseField name="data.cancelled" type="integer" required>
+    How many runs were stopped.
+</ResponseField>
+
+<ResponseField name="data.skipped" type="integer" required>
+    How many were left alone.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/automation/runs/cancel" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{ "runIds": ["clx0runn01", "clx0runn02"] }'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "cancelled": 1,
+        "skipped": 1
+    }
+}
+```
+
+</ResponseExample>

@@ -1,0 +1,68 @@
+---
+title: "Create a customer"
+description: "Create a customer or add portal access to one that exists."
+api: "POST /api/v1/service-management/customers"
+---
+
+<Info>
+  Scope `service:write`. The call follows the rights of the person who issued the key. Without the Service Management app the call answers `404`, so the app does not reveal itself. An app is refused (`403 NOT_AVAILABLE_TO_APPS`), because the invitation mail goes to an address the app names. Customers are personal data: a person sees and changes only the customers their service projects reach, a system administrator sees all of them.
+</Info>
+
+## Body parameters {#body}
+
+A body or query parameter the call does not know answers `422`.
+
+<ParamField body="email" type="string" required>
+  The address of the customer, at most 320 characters.
+</ParamField>
+
+<ParamField body="name" type="string" required>
+  1 to 200 characters.
+</ParamField>
+
+<ParamField body="organizationId" type="string">
+  The organization the customer joins.
+</ParamField>
+
+<ParamField body="projectId" type="string">
+  A service project the customer gets portal access to.
+</ParamField>
+
+## Response {#response}
+
+Status `201` with the customer. The setup link goes to the customer by mail and never appears in the reply. An address of an internal person or a guest is refused without saying which.
+
+<ResponseField name="data" type="object" required>
+  `id`, `name`, `email`, `isDisabled`, `organization` (`id`, `name` or `null`) and `role` (`MEMBER`, `ORG_ADMIN` or `null`).
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/service-management/customers" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"email": "alex@example.org", "name": "Alex Example", "organizationId": "clx0org001"}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 201
+{
+    "data": {
+        "id": "clx0cust01",
+        "name": "Alex Example",
+        "email": "alex@example.org",
+        "isDisabled": false,
+        "organization": {
+            "id": "clx0org001",
+            "name": "Example AG"
+        },
+        "role": "MEMBER"
+    }
+}
+```
+
+</ResponseExample>

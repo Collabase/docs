@@ -1,0 +1,46 @@
+---
+title: "Update a task group"
+description: "Rename or move a task group."
+api: "PATCH /api/v1/projects/{projectId}/task-groups/{groupId}"
+---
+
+<Info>
+    Scope `projects:write`. The person who issued the key needs the right to configure the board. A project the person cannot open answers `404`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="projectId" type="string" required>
+    The project.
+</ParamField>
+
+<ParamField path="groupId" type="string" required>
+    The group. A group of another project answers `404`.
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="name" type="string">
+    1 to 200 characters.
+</ParamField>
+
+<ParamField body="order" type="integer">
+    A whole number from 0 to 10000.
+</ParamField>
+
+Both fields are optional; no other field is accepted.
+
+## Response {#response}
+
+Status `200` with the group in the shape of an entry of [List task groups](/api/projects/list-task-groups).
+
+<RequestExample>
+
+```bash cURL
+curl -X PATCH "https://your-collabase.ch/api/v1/projects/clx0proj01/task-groups/clx0group01" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{ "name": "Web frontend" }'
+```
+
+</RequestExample>

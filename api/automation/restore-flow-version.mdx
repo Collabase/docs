@@ -1,0 +1,53 @@
+---
+title: "Restore a flow version"
+description: "Copy a published version into the draft."
+api: "POST /api/v1/automation/flows/{flowId}/versions/{versionId}/restore"
+---
+
+<Info>
+    Scope `automation:write`. The key acts as the person who issued it, with their role in the workspace, and never does more than that person may. A workspace, flow or run the person cannot see answers `404 NOT_FOUND`. A body the route does not know answers `422`. Editors may restore.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="flowId" type="string" required>
+    The ID of the flow.
+</ParamField>
+
+<ParamField path="versionId" type="string" required>
+    The ID of the published version to copy.
+</ParamField>
+
+## Response {#response}
+
+Status `200`. The published version stays as it is until the draft is [published](/api/automation/publish-flow).
+
+<ResponseField name="data.draftUpdatedAt" type="string" required>
+    The new version of the draft, ISO 8601.
+</ResponseField>
+
+<ResponseField name="data.issues" type="object[]" required>
+    The open issues of the restored draft, each `stepName`, `code` and optionally `prop`. Empty when the draft could be published as it is.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/automation/flows/clx0flow01/versions/clx0vers01/restore" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "draftUpdatedAt": "2026-12-02T09:00:00.000Z",
+        "issues": []
+    }
+}
+```
+
+</ResponseExample>

@@ -1,0 +1,84 @@
+---
+title: "Compare the plan with a baseline"
+description: "Compare the work items and milestones of a project with a baseline."
+api: "GET /api/v1/projects/{projectId}/timeline/compare"
+---
+
+<Info>
+    Scope `projects:read`. The comparison covers the work items the person who issued the key may see. A project the person cannot open answers `404`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="projectId" type="string" required>
+    The project.
+</ParamField>
+
+## Query parameters {#query}
+
+<ParamField query="baselineId" type="string">
+    The baseline to compare with. Without it the active baseline is used. An unknown baseline answers `404`.
+</ParamField>
+
+<ParamField query="scenarioId" type="string">
+    Lay this scenario over the live dates first. An unknown scenario answers `404`.
+</ParamField>
+
+Any other parameter answers `422`.
+
+## Response {#response}
+
+`data` is `null` for a project without a baseline when no `baselineId` is given.
+
+<ResponseField name="data.baselineId" type="string" required>
+    The baseline compared with; `baselineName` holds its name.
+</ResponseField>
+
+<ResponseField name="data.ghosts" type="object" required>
+    The baseline span (`start`, `end`) per work item or milestone id.
+</ResponseField>
+
+<ResponseField name="data.delays" type="object" required>
+    Days the finish moved against the baseline per id; positive is later. Rows that did not move are absent.
+</ResponseField>
+
+<ResponseField name="data.added" type="string[]" required>
+    Work items that did not exist when the baseline was captured.
+</ResponseField>
+
+<ResponseField name="data.removedCount" type="number | null" required>
+    Baseline rows whose work item or milestone is gone. Only people who manage the project get a number, others `null`.
+</ResponseField>
+
+<ResponseField name="data.truncated" type="boolean" required>
+    `true` when the project is larger than one comparison reads, so the picture is incomplete.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/projects/clx0proj01/timeline/compare?baselineId=clx0base01" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "baselineId": "clx0base01",
+        "baselineName": "Kickoff plan",
+        "ghosts": {
+            "clx0task01": { "start": "2026-11-02T00:00:00.000Z", "end": "2026-11-13T00:00:00.000Z" }
+        },
+        "delays": { "clx0task01": 3 },
+        "added": ["clx0task09"],
+        "removedCount": 0,
+        "truncated": false
+    }
+}
+```
+
+</ResponseExample>

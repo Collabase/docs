@@ -1,0 +1,91 @@
+---
+title: "Start a CSV export"
+description: "Queue the CSV of one view of a CRM record type."
+api: "POST /api/v1/crm/exports"
+---
+
+<Info>
+  Scope `crm:write`. The token owner needs the right to export the type. The file holds the fields and rows the token owner may read. Not available to apps: an app token answers `403` with the code `NOT_AVAILABLE_TO_APPS`.
+</Info>
+
+
+
+
+## Body parameters {#body}
+
+<ParamField body="typeKey" type="string" required>
+  The key of the record type.
+</ParamField>
+
+<ParamField body="cql" type="string" default="">
+  The query of the view. An empty text exports every record. A query that does not parse answers `422`.
+</ParamField>
+
+<ParamField body="sort" type="string">
+  The sort as in the record list: comma-separated, up to 500 characters.
+</ParamField>
+
+<ParamField body="columns" type="string">
+  The columns as in the record list: comma-separated, up to 2,000 characters.
+</ParamField>
+
+## Response {#response}
+
+Status `202` with the export, which is queued. An export holds up to 100,000 rows; a longer result is cut there and the file says so. Poll it with [Get an export](/api/crm/get-export).
+
+<ResponseField name="data.id" type="string" required>
+  The export.
+</ResponseField>
+
+<ResponseField name="data.kind" type="string" required>
+  `records` or `privacy`.
+</ResponseField>
+
+<ResponseField name="data.status" type="string" required>
+  `PENDING`, `RUNNING`, `DONE`, `FAILED` or `CANCELLED`.
+</ResponseField>
+
+<ResponseField name="data.rowCount" type="integer | null" required>
+  The rows written; `null` until the export is done.
+</ResponseField>
+
+<ResponseField name="data.errorCode" type="string | null" required>
+  Why a failed export failed.
+</ResponseField>
+
+<ResponseField name="data.createdAt" type="string" required>
+  ISO 8601 in UTC.
+</ResponseField>
+
+<ResponseField name="data.expiresAt" type="string" required>
+  When the file is removed. Until then it can be downloaded.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/crm/exports" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"typeKey":"company","cql":""}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 202
+{
+  "data": {
+    "id": "cm3exp0001",
+    "kind": "records",
+    "status": "PENDING",
+    "rowCount": null,
+    "errorCode": null,
+    "createdAt": "2026-12-09T08:00:00.000Z",
+    "expiresAt": "2026-12-10T08:00:00.000Z"
+  }
+}
+```
+
+</ResponseExample>

@@ -1,0 +1,103 @@
+---
+title: "Book time"
+description: "Book a span of time on a work item, a project or a team."
+api: "POST /api/v1/time-entries"
+---
+
+<Info>
+    Scope `time:write`. A time entry books a span of time on a work item, a project or a team. The rights are those of the app: the token owner books on work items and projects they may book on, and a locked timesheet period refuses a change with `403`. Booking for another person needs the right to book their time in the Space.
+</Info>
+
+## Body parameters {#body}
+
+<ParamField body="startTime" type="string" required>
+    ISO 8601 start.
+</ParamField>
+
+<ParamField body="endTime" type="string" required>
+    ISO 8601 end.
+</ParamField>
+
+<ParamField body="taskId" type="string | null">
+    Work item the time belongs to.
+</ParamField>
+
+<ParamField body="projectId" type="string | null">
+    Project, when there is no work item.
+</ParamField>
+
+<ParamField body="teamId" type="string | null">
+    Team the time is booked for.
+</ParamField>
+
+<ParamField body="accountId" type="string | null">
+    Time account, as returned by [List time accounts](/api/time/list-time-accounts).
+</ParamField>
+
+<ParamField body="billable" type="boolean" default="true">
+    Whether the time is billable.
+</ParamField>
+
+<ParamField body="billablePercent" type="number" default="100">
+    Share that is billable, `0` or more. A value above `100` is allowed for round-up billing. Ignored when `billable` is `false`.
+</ParamField>
+
+<ParamField body="description" type="string | null">
+    Up to 2,000 characters.
+</ParamField>
+
+<ParamField body="attributeValues" type="object[]">
+    Values of the extra fields of a time entry, each with `attributeId` and `value`. The fields are listed by [List worklog attributes](/api/time/list-worklog-attributes). A required field without a value answers `422`.
+</ParamField>
+
+<ParamField body="userId" type="string">
+    Books for another person. Needs the right to book their time.
+</ParamField>
+
+## Response {#response}
+
+Status `201` with the entry. The duration follows from start and end. Unknown fields in the body answer `422`.
+
+<ResponseField name="data" type="object" required>
+    The time entry: `id`, `startTime`, `endTime`, `duration` in minutes, `billable`, `billablePercent`, `description`, the ids of user, work item, project, team and account, the related `Project`, `ProjectTask` and `TimeAccount`, and the `WorklogAttributeValue` list.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/time-entries" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"taskId": "clx0task001", "startTime": "2026-12-08T09:00:00Z", "endTime": "2026-12-08T10:30:00Z"}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 201
+{
+    "data": {
+        "id": "clx0time001",
+        "startTime": "2026-12-08T09:00:00.000Z",
+        "endTime": "2026-12-08T10:30:00.000Z",
+        "duration": 90,
+        "billable": true,
+        "billablePercent": 100,
+        "description": null,
+        "userId": "clx0user01",
+        "taskId": "clx0task001",
+        "projectId": null,
+        "teamId": null,
+        "accountId": null,
+        "ProjectTask": {
+            "id": "clx0task001",
+            "key": "WEB-41",
+            "title": "Check login flow"
+        },
+        "WorklogAttributeValue": []
+    }
+}
+```
+
+</ResponseExample>

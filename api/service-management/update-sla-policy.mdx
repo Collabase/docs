@@ -1,0 +1,97 @@
+---
+title: "Change an SLA policy"
+description: "Change the named keys of an SLA policy and queue the recalculation of its clocks."
+api: "PATCH /api/v1/projects/{projectId}/service/sla-policies/{policyId}"
+---
+
+<Info>
+  Scope `service:admin`, which an app never holds: an app is refused with `403` whatever it was granted, because a policy change recalculates the clocks of every ticket of the project. Without the Service Management app, for an unknown project, for a project that is no service project and for one the person cannot reach, the call answers `404`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="projectId" type="string" required>
+  The `id` of the service project.
+</ParamField>
+
+<ParamField path="policyId" type="string" required>
+  The `id` of the policy, as returned by [List SLA policies](/api/service-management/list-sla-policies).
+</ParamField>
+
+## Body parameters {#body}
+
+Only the keys you send change. A body or query parameter the call does not know answers `422`.
+
+<ParamField body="name" type="string">
+  1 to 80 characters.
+</ParamField>
+
+<ParamField body="start" type="object[]">
+  Conditions that start the clock, 1 to 10. A `type` of `created`, `statusEntered` or `statusLeft` (with `statusIds`), `categoryEntered` (with `category`), `agentReplied`, `customerReplied` or `assigned`.
+</ParamField>
+
+<ParamField body="pause" type="object[]">
+  Conditions that pause the clock, at most 10: `inStatus` (with `statusIds`) or `inCategory` (with `category`).
+</ParamField>
+
+<ParamField body="stop" type="object[]">
+  Conditions that stop the clock, 1 to 10, with the same types as `start`.
+</ParamField>
+
+<ParamField body="goals" type="object[]">
+  1 to 20 goals: `cql` (a filter, empty applies to every ticket), `durationMinutes` (1 to 525600) and `calendarId` of a [work calendar](/api/service-management/list-calendars).
+</ParamField>
+
+## Response {#response}
+
+Status `200` with the policy after the change. A goal filter that does not compile answers `422`. A change queues the recalculation of the clocks; follow it with [Get the SLA recalculation](/api/service-management/get-sla-recalculation).
+
+<ResponseField name="data" type="object" required>
+  `id`, `name`, `start`, `pause`, `stop`, `order`, `version`, `recalculation` and `goals`.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X PATCH "https://your-collabase.ch/api/v1/projects/clx0proj01/service/sla-policies/clx0sla001" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"name": "First response"}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "id": "clx0sla001",
+        "name": "First response",
+        "start": [
+            {
+                "type": "created"
+            }
+        ],
+        "pause": [],
+        "stop": [
+            {
+                "type": "agentReplied"
+            }
+        ],
+        "order": 0,
+        "version": 2,
+        "recalculation": null,
+        "goals": [
+            {
+                "id": "clx0goal01",
+                "cql": "",
+                "durationMinutes": 240,
+                "calendarId": "clx0cal001"
+            }
+        ]
+    }
+}
+```
+
+</ResponseExample>

@@ -1,0 +1,60 @@
+---
+title: "Get space"
+description: "The settings of one space the owner of the key may view."
+api: "GET /api/v1/spaces/{spaceId}"
+---
+
+<Info>
+    Scope `spaces:read`. The key acts as the person who issued it: the scope only narrows what that person may do, it never adds rights. A space the person cannot view answers `404`, as if it did not exist. Mail addresses are never part of an answer. It needs the right to view the space in the space. The call takes no query parameters; an unknown one answers `422`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="spaceId" type="string" required>
+    The `id` of the space, as returned by [List spaces](/api/spaces/list-spaces).
+</ParamField>
+
+## Response {#response}
+
+Changing, creating or deleting a space stays in the app.
+
+<ResponseField name="data" type="object" required>
+    The space: `id`, `slug`, `name`, `icon`, `color`, `mission`, `visibility`, `enabledModules`, `defaultLanguage`, `allowedLanguages` and `createdAt`.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/spaces/clx0space01" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "id": "clx0space01",
+        "slug": "engineering",
+        "name": "Engineering",
+        "icon": "🛠",
+        "color": "#6366f1",
+        "mission": null,
+        "visibility": "PRIVATE",
+        "enabledModules": [
+            "STANDARD",
+            "TASKS"
+        ],
+        "defaultLanguage": "en",
+        "allowedLanguages": [
+            "en",
+            "de"
+        ],
+        "createdAt": "2026-11-05T09:00:00.000Z"
+    }
+}
+```
+
+</ResponseExample>

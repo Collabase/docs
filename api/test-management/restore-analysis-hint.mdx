@@ -1,0 +1,55 @@
+---
+title: "Bring a hint back"
+description: "Bring a hint that was set aside back."
+api: "DELETE /api/v1/test-management/analyses/{number}/hints"
+---
+
+<Info>
+  Scope `tests:write`. The call acts as the person who issued the token and needs the same right as the app. The person needs the right to edit the analysis. A row that was already transferred cannot be edited and answers `422 ALREADY_TRANSFERRED`. The hint is named in the body.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="number" type="integer" required>
+  The number of the analysis, a positive integer. Anything else answers `404`.
+</ParamField>
+
+## Body parameters {#body}
+
+Bodies are strict: an unknown field answers `422`.
+
+<ParamField body="code" type="string" required>
+  The hint type, as in [Set a hint aside](/api/test-management/dismiss-analysis-hint).
+</ParamField>
+
+<ParamField body="target" type="string" required>
+  The code of the row the hint is about, or the column name.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with `code` and `target` of the hint.
+
+<RequestExample>
+
+```bash cURL
+curl -X DELETE "https://your-collabase.ch/api/v1/test-management/analyses/12/hints" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"code": "CASE_WITHOUT_STEPS", "target": "TC-4"}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "code": "CASE_WITHOUT_STEPS",
+        "target": "TC-4"
+    }
+}
+```
+
+</ResponseExample>

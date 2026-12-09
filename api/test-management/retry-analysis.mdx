@@ -1,0 +1,40 @@
+---
+title: "Retry a failed analysis"
+description: "Queue a failed analysis again."
+api: "POST /api/v1/test-management/analyses/{number}/retry"
+---
+
+<Info>
+  Scope `tests:write`. The call acts as the person who issued the token and needs the same right as the app. An app is refused with `403 NOT_AVAILABLE_TO_APPS`. The AI use belongs to a person.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="number" type="integer" required>
+  The number of the analysis, a positive integer. Anything else answers `404`.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with the `number` once the job is queued. An analysis that did not fail answers `422 NOT_FAILED`. The same codes as when starting apply: `AI_UNAVAILABLE`, `JOBS_UNAVAILABLE`, `AI_BUDGET_EXCEEDED`.
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/test-management/analyses/12/retry" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "number": 12
+    }
+}
+```
+
+</ResponseExample>

@@ -1,0 +1,93 @@
+---
+title: "Create an SLA policy"
+description: "Add an SLA policy with its goals to a service project."
+api: "POST /api/v1/projects/{projectId}/service/sla-policies"
+---
+
+<Info>
+  Scope `service:admin`, which an app never holds: an app is refused with `403` whatever it was granted, because a policy change recalculates the clocks of every ticket of the project. Without the Service Management app, for an unknown project, for a project that is no service project and for one the person cannot reach, the call answers `404`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="projectId" type="string" required>
+  The `id` of the service project.
+</ParamField>
+
+## Body parameters {#body}
+
+A body or query parameter the call does not know answers `422`. A policy without a start or a stop never runs a clock, so both lists need an entry.
+
+<ParamField body="name" type="string" required>
+  1 to 80 characters.
+</ParamField>
+
+<ParamField body="start" type="object[]" required>
+  Conditions that start the clock, 1 to 10. A `type` of `created`, `statusEntered` or `statusLeft` (with `statusIds`), `categoryEntered` (with `category`), `agentReplied`, `customerReplied` or `assigned`.
+</ParamField>
+
+<ParamField body="pause" type="object[]">
+  Conditions that pause the clock, at most 10: `inStatus` (with `statusIds`) or `inCategory` (with `category`).
+</ParamField>
+
+<ParamField body="stop" type="object[]" required>
+  Conditions that stop the clock, 1 to 10, with the same types as `start`.
+</ParamField>
+
+<ParamField body="goals" type="object[]" required>
+  1 to 20 goals: `cql` (a filter, empty applies to every ticket), `durationMinutes` (1 to 525600) and `calendarId` of a [work calendar](/api/service-management/list-calendars).
+</ParamField>
+
+## Response {#response}
+
+Status `201` with the policy. A goal filter that does not compile answers `422`.
+
+<ResponseField name="data" type="object" required>
+  `id`, `name`, `start`, `pause`, `stop`, `order`, `version`, `recalculation` and `goals`.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/projects/clx0proj01/service/sla-policies" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"name": "Time to first response", "start": [{"type": "created"}], "stop": [{"type": "agentReplied"}], "goals": [{"cql": "", "durationMinutes": 240, "calendarId": "clx0cal001"}]}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 201
+{
+    "data": {
+        "id": "clx0sla001",
+        "name": "Time to first response",
+        "start": [
+            {
+                "type": "created"
+            }
+        ],
+        "pause": [],
+        "stop": [
+            {
+                "type": "agentReplied"
+            }
+        ],
+        "order": 0,
+        "version": 1,
+        "recalculation": null,
+        "goals": [
+            {
+                "id": "clx0goal01",
+                "cql": "",
+                "durationMinutes": 240,
+                "calendarId": "clx0cal001"
+            }
+        ]
+    }
+}
+```
+
+</ResponseExample>

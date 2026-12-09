@@ -1,0 +1,46 @@
+---
+title: "Record the overrides of a scenario"
+description: "Record overrides in an open scenario without touching an initiative."
+api: "PUT /api/v1/roadmaps/{roadmapId}/scenarios/{scenarioId}/changes"
+---
+
+<Info>
+    Scope `roadmaps:write`. The person needs the edit level on the roadmap: a roadmap they cannot open answers `404 NOT_FOUND`, one they may only view answers `403` on every change, and an id that belongs to another roadmap never opens anything. A body with a field the route does not know, or a value that does not fit, answers `422`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="roadmapId" type="string" required>
+    The ID of the roadmap.
+</ParamField>
+
+<ParamField path="scenarioId" type="string" required>
+    The ID of the scenario. It must belong to the roadmap.
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="changes" type="object[]" required>
+    From 1 to 500 overrides. An override is `{ initiativeId, field, value }`: `field` is `START`, `END`, `LANE` or `STATUS`, and `value` is a day (`YYYY-MM-DD`) for `START` and `END`, a lane ID for `LANE` and a status ID for `STATUS`. A value that does not fit the field answers `422`.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with the overrides now recorded in the scenario: `id`, `initiativeId`, `initiativeName`, `field`, `baseValue` and `value` of each. An override of a field that already has one replaces it. Only scenario rows are written: no initiative changes and nobody is notified. Whether an end still follows its start is decided when the scenario is [adopted](/api/roadmaps/adopt-scenario). A scenario holds at most 500 overrides (`422` beyond that).
+
+| Status | Code | When |
+|---|---|---|
+| `409` |  | The scenario is closed. |
+| `422` |  | A value does not fit its field, a lane or status does not belong to the roadmap, or the scenario would hold more than 500 overrides. |
+| `404` | `NOT_FOUND` | An initiative does not belong to the roadmap. |
+
+<RequestExample>
+
+```bash cURL
+curl -X PUT "https://your-collabase.ch/api/v1/roadmaps/clx0road01/scenarios/clx0scen01/changes" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{ "changes": [{ "initiativeId": "clx0init01", "field": "END", "value": "2027-04-30" }] }'
+```
+
+</RequestExample>

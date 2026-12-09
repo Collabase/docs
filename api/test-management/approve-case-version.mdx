@@ -1,0 +1,34 @@
+---
+title: "Approve a test case version"
+description: "Approve the version of a test case that is in review."
+api: "POST /api/v1/test-management/cases/{ref}/approve"
+---
+
+<Info>
+  Scope `tests:write`. This is a decision of a person. An app is refused with `403 NOT_AVAILABLE_TO_APPS`. Approving as the last editor is refused when the project requires four eyes.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="ref" type="string" required>
+  The id of the test case, or its key such as `ABC-T1`. A key needs the query parameter `spaceSlug`.
+</ParamField>
+
+## Query parameters {#query}
+
+<ParamField query="spaceSlug" type="string">
+  The slug of the Space. Needed when `ref` is a key.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with the approved version: `id`, `number`, `state`, `title`, `precondition`, `testData`, `priority`, `type`, `steps`, the approval and rejection fields and `updatedAt`.
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/test-management/cases/ABC-T1/approve?spaceSlug=shop" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>

@@ -1,0 +1,57 @@
+---
+title: "List work item rows by id"
+description: "Read the table rows of up to 100 work items by id."
+api: "POST /api/v1/tasks/work-items"
+---
+
+<Info>
+    Scope `tasks:read`. The call only reads, `POST` carries the id list. The key acts as the person who issued it: work items the person may not see are left out.
+</Info>
+
+## Body parameters {#body}
+
+<ParamField body="ids" type="string[]" required>
+    1 to 100 work item ids. More than 100 answer `422`.
+</ParamField>
+
+## Response {#response}
+
+Status `200`. An id that does not exist or that the person may not see produces no row and no error. Unknown fields in the body answer `422`.
+
+<ResponseField name="data.items" type="object[]" required>
+    The table rows, the same fields as a result row in the app.
+</ResponseField>
+
+<ResponseField name="data.truncated" type="boolean" required>
+    `true` when the rows were cut at the upper bound.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/tasks/work-items" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"ids": ["clx0task001", "clx0task002"]}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "items": [
+            {
+                "id": "clx0task001",
+                "key": "WEB-41",
+                "title": "Check login flow"
+            }
+        ],
+        "truncated": false
+    }
+}
+```
+
+</ResponseExample>

@@ -1,0 +1,59 @@
+---
+title: "Replace the statuses of a roadmap"
+description: "Replace the whole status list of a roadmap in one write."
+api: "PUT /api/v1/roadmaps/{roadmapId}/settings/statuses"
+---
+
+<Info>
+    Scope `roadmaps:write`. The person needs the edit level on the roadmap: a roadmap they cannot open answers `404 NOT_FOUND`, one they may only view answers `403` on every change, and an id that belongs to another roadmap never opens anything. A body with a field the route does not know, or a value that does not fit, answers `422`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="roadmapId" type="string" required>
+    The ID of the roadmap.
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="statuses" type="object[]" required>
+    The complete list, from 1 to 20 entries. An entry is `{ id?, name, color, category, order }`: `name` is 1 to 60 characters, `color` a colour name, `category` is `OPEN`, `ACTIVE` or `DONE`, `order` a number. An entry with an `id` is updated, an entry without one is created, and an entry missing from the list is removed.
+</ParamField>
+
+<ParamField body="replacements" type="object" required>
+    A map from the ID of a removed entry to the ID of the entry that takes over its initiatives. Send `{}` when nothing is removed.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with `data` as the list of statuses: `id`, `name`, `color`, `category`, `order` and `systemKey`.
+
+<RequestExample>
+
+```bash cURL
+curl -X PUT "https://your-collabase.ch/api/v1/roadmaps/clx0road01/settings/statuses" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{ "statuses": [{ "id": "clx0stat01", "name": "Planned", "color": "zinc", "category": "OPEN", "order": 1 }], "replacements": {} }'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": [
+        {
+            "id": "clx0stat01",
+            "name": "Planned",
+            "color": "zinc",
+            "category": "OPEN",
+            "order": 1,
+            "systemKey": null
+        }
+    ]
+}
+```
+
+</ResponseExample>

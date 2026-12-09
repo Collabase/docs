@@ -1,0 +1,106 @@
+---
+title: "Create a record type"
+description: "Create a custom CRM record type."
+api: "POST /api/v1/crm/object-types"
+---
+
+<Info>
+  Scope `crm:write`. The token owner needs the right to administer the CRM, otherwise the answer is `403`. Not available to apps: an app token answers `403` with the code `NOT_AVAILABLE_TO_APPS`. A body with an unknown property answers `422`. Roles and settings of the CRM are not part of this API.
+</Info>
+
+
+
+
+## Body parameters {#body}
+
+<ParamField body="key" type="string" required>
+  Lowercase letters and digits, starting with a letter, up to 32 characters. Reserved keys answer `422`; a key that exists answers `409`.
+</ParamField>
+
+<ParamField body="label" type="string" required>
+  1 to 100 characters.
+</ParamField>
+
+<ParamField body="icon" type="string" default="folder">
+  Up to 40 characters.
+</ParamField>
+
+<ParamField body="aiSharedContent" type="boolean" default="false">
+  Whether the AI may read the content of its records.
+</ParamField>
+
+## Response {#response}
+
+Status `201` with the type. Only the admin role gets rights on a new type. The instance holds up to 100 types.
+
+<ResponseField name="data.id" type="string" required>
+  The type.
+</ResponseField>
+
+<ResponseField name="data.key" type="string" required>
+  Its key.
+</ResponseField>
+
+<ResponseField name="data.label" type="string" required>
+  Its name.
+</ResponseField>
+
+<ResponseField name="data.kind" type="string" required>
+  `STANDARD`, `CUSTOM` or `SYSTEM`.
+</ResponseField>
+
+<ResponseField name="data.icon" type="string" required>
+  Its icon.
+</ResponseField>
+
+<ResponseField name="data.order" type="integer" required>
+  Its position.
+</ResponseField>
+
+<ResponseField name="data.isActive" type="boolean" required>
+  Whether it is in use.
+</ResponseField>
+
+<ResponseField name="data.aiSharedContent" type="boolean" required>
+  The AI switch.
+</ResponseField>
+
+<ResponseField name="data.fields" type="object[]" required>
+  Its fields.
+</ResponseField>
+
+<ResponseField name="data.relations" type="object[]" required>
+  The relations that start or end at it.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/crm/object-types" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"key":"partner","label":"Partner"}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 201
+{
+  "data": {
+    "id": "cm3type001",
+    "key": "partner",
+    "label": "Partner",
+    "kind": "CUSTOM",
+    "icon": "folder",
+    "order": 5,
+    "isActive": true,
+    "aiSharedContent": false,
+    "fields": [],
+    "relations": []
+  }
+}
+```
+
+</ResponseExample>

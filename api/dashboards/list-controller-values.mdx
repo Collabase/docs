@@ -1,0 +1,55 @@
+---
+title: "List the values a controller offers"
+description: "The values one facet of a dashboard controller offers, at most 50."
+api: "GET /api/v1/dashboards/controller-values"
+---
+
+<Info>
+    Scope `dashboards:read`, plus the scope of the kind of object the controller filters, because the values are what the search lets the person see; without it the answer is `403 INSUFFICIENT_SCOPE` and names the scope.
+</Info>
+
+## Query parameters {#query}
+
+<ParamField query="dashboardId" type="string" required>
+    The dashboard that holds the controller.
+</ParamField>
+
+<ParamField query="facet" type="string" required>
+    The field of the facet.
+</ParamField>
+
+<ParamField query="q" type="string">
+    Narrows the values by typed text, up to 200 characters.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with at most 50 values.
+
+<ResponseField name="data" type="object[]" required>
+    `value` and `label` of each value.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/dashboards/controller-values?dashboardId=clx0dash01&facet=status" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": [
+        {
+            "value": "Open",
+            "label": "Open"
+        }
+    ]
+}
+```
+
+</ResponseExample>

@@ -1,0 +1,87 @@
+---
+title: "Book a cost on a project"
+description: "Book a cost on the project itself."
+api: "POST /api/v1/projects/{projectId}/costs"
+---
+
+<Info>
+    Scope `finance:write`. Costs are money, so they follow their own rights. Seeing the work of a project is not enough to see what it costs: the person who issued the key needs the finance view right of the space to read, and the budget right to book or change. A project the person cannot open answers `404` whatever their finance role. While the costs module is off every call answers `404`. Amounts are never written to the server log. Booking needs the right to manage the project budget.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="projectId" type="string" required>
+    The `id` of the project, as returned by [List projects](/api/projects/list-projects).
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="description" type="string" required>
+    What was paid, up to 300 characters.
+</ParamField>
+
+<ParamField body="amount" type="number" required>
+    The amount per unit.
+</ParamField>
+
+<ParamField body="currency" type="string" required>
+    Three letters, for example `CHF`.
+</ParamField>
+
+<ParamField body="incurredOn" type="string" required>
+    The date of the cost.
+</ParamField>
+
+<ParamField body="quantity" type="number">
+    The number of units, positive. `1` by default.
+</ParamField>
+
+<ParamField body="kind" type="string">
+    `ACTUAL` (default) or `PLANNED` for a budget line still to come.
+</ParamField>
+
+<ParamField body="costTypeId" type="string">
+    A cost type of the instance.
+</ParamField>
+
+## Response {#response}
+
+Status `201` with the cost. A field that is not listed, `taskId` included, answers `422`: this route only writes costs of the project itself. To book a cost on a work item use [Book a cost on a work item](/api/tasks/book-work-item-cost). The booking is recorded in the audit log.
+
+<ResponseField name="data" type="object" required>
+    The cost: `id`, `description`, `amount`, `quantity`, `total` (amount times quantity), `currency`, `incurredOn`, `costTypeId`, `costTypeName`, `costTypeIcon`, `createdByName` and `kind`.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/projects/clx0proj01/costs" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"description": "Licence", "amount": 480, "currency": "CHF", "incurredOn": "2026-12-01"}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 201
+{
+    "data": {
+        "id": "clx0cost001",
+        "description": "Licence",
+        "amount": 480,
+        "quantity": 1,
+        "total": 480,
+        "currency": "CHF",
+        "incurredOn": "2026-12-01T00:00:00.000Z",
+        "costTypeId": null,
+        "costTypeName": null,
+        "costTypeIcon": null,
+        "createdByName": "Anna Muster",
+        "kind": "ACTUAL"
+    }
+}
+```
+
+</ResponseExample>

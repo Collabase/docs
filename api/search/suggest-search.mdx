@@ -1,0 +1,63 @@
+---
+title: "Get search suggestions"
+description: "At most five suggestions per kind of object for typed text."
+api: "GET /api/v1/search/suggest"
+---
+
+<Info>
+    Scope `search:read`. The key acts as the person who issued it and shows only what that person may see. A kind named in `entities` needs its own scope. A parameter the route does not know answers `422`.
+</Info>
+
+## Query parameters {#query}
+
+<ParamField query="q" type="string" required>
+    The typed text, trimmed, 1 to 200 characters.
+</ParamField>
+
+<ParamField query="entities" type="string">
+    Comma-separated kinds to narrow the answer. A kind the key has no scope for answers `403 INSUFFICIENT_SCOPE` and names the scope. Without it the answer covers the kinds the key may search.
+</ParamField>
+
+## Response {#response}
+
+Status `200`, one group per kind with at most five items.
+
+<ResponseField name="data.groups" type="object[]" required>
+    `entity` and `items` of each group. An item has `id`, `href`, `title`, `key`, `place`, `status` and `statusColor`; a work item also carries `typeIcon`.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/search/suggest?q=budget&entities=task,page" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "groups": [
+            {
+                "entity": "task",
+                "items": [
+                    {
+                        "id": "clx0task01",
+                        "href": "/projects/web/tasks/WEB-12",
+                        "title": "Budget review",
+                        "key": "WEB-12",
+                        "place": "Website relaunch",
+                        "status": "Open",
+                        "statusColor": "blue"
+                    }
+                ]
+            }
+        ]
+    }
+}
+```
+
+</ResponseExample>

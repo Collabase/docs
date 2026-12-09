@@ -1,0 +1,47 @@
+---
+title: "Get the current timesheet period"
+description: "Read the timesheet period of the current month."
+api: "GET /api/v1/timesheet-periods/current"
+---
+
+<Info>
+    Scope `time:write`. A timesheet period is one month of the person who issued the key. The call creates the draft when it does not exist yet, which is why it needs `time:write` although it reads.
+</Info>
+
+## Response {#response}
+
+The call takes no parameters.
+
+<ResponseField name="data" type="object" required>
+    The period: `id`, `userId`, `year`, `month`, `status` (`DRAFT`, `SUBMITTED`, `APPROVED` or `REJECTED`), `submittedAt`, `reviewedAt`, `reviewerId`, `comment`, `totalMinutes` and the `User` and `Reviewer` it belongs to.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/timesheet-periods/current" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "id": "clx0per0001",
+        "userId": "clx0user01",
+        "year": 2026,
+        "month": 12,
+        "status": "DRAFT",
+        "submittedAt": null,
+        "reviewedAt": null,
+        "reviewerId": null,
+        "comment": null,
+        "totalMinutes": 1260
+    }
+}
+```
+
+</ResponseExample>

@@ -1,0 +1,48 @@
+---
+title: "Get the project home counts"
+description: "The figures behind the project home: status buckets, overdue and due soon, workload and the active sprint."
+api: "GET /api/v1/projects/{projectId}/home-stats"
+---
+
+<Info>
+    Scope `projects:read`. The call returns only what the person who issued the key may see. A project the person cannot open answers `404`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="projectId" type="string" required>
+    The project.
+</ParamField>
+
+The call takes no query parameters; an unknown one answers `422`.
+
+## Response {#response}
+
+<ResponseField name="data.typeDistribution" type="object[]" required>
+    The work items per work item type.
+</ResponseField>
+
+<ResponseField name="data.statusBuckets" type="object" required>
+    The work items per bucket: `todo`, `active` and `done`.
+</ResponseField>
+
+<ResponseField name="data.counts" type="object" required>
+    `total`, `overdue` and `dueSoon`.
+</ResponseField>
+
+<ResponseField name="data.assignees" type="object[]" required>
+    The assignees with the most work.
+</ResponseField>
+
+<ResponseField name="data.activeCycle" type="object | null" required>
+    The active sprint of the project.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/projects/clx0proj01/home-stats" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>

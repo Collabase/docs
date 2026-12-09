@@ -1,0 +1,55 @@
+---
+title: "List intranet events"
+description: "The next events of the intranet."
+api: "GET /api/v1/intranet/events"
+---
+
+<Info>
+  Scope `intranet:read`. The call runs as the person who issued the token and needs the right to use the Intranet app. Without the app the call answers `404 NOT_FOUND`, as if it did not exist.
+</Info>
+
+## Query parameters {#query}
+
+<ParamField query="limit" type="integer">
+  Entries. Defaults to 10 and is cut down to 100.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with the next events. Unknown parameters answer `422 VALIDATION_ERROR`.
+
+<ResponseField name="data.items" type="object[]" required>
+  The events, each in the shape of [Create an intranet event](/api/intranet/create-intranet-event).
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/intranet/events?limit=5" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "items": [
+            {
+                "id": "clx0event01",
+                "title": "Summer party",
+                "description": null,
+                "imageUrl": null,
+                "date": "2026-07-03T16:00:00.000Z",
+                "endDate": null,
+                "location": "Rooftop",
+                "isAllDay": false
+            }
+        ]
+    }
+}
+```
+
+</ResponseExample>

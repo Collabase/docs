@@ -1,0 +1,99 @@
+---
+title: "Update an initiative"
+description: "Change a subset of the fields of an initiative."
+api: "PATCH /api/v1/roadmaps/{roadmapId}/initiatives/{initiativeId}"
+---
+
+<Info>
+    Scope `roadmaps:write`. The person needs the edit level on the roadmap: a roadmap they cannot open answers `404 NOT_FOUND`, one they may only view answers `403` on every change, and an id that belongs to another roadmap never opens anything. A body with a field the route does not know, or a value that does not fit, answers `422`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="roadmapId" type="string" required>
+    The ID of the roadmap.
+</ParamField>
+
+<ParamField path="initiativeId" type="string" required>
+    The ID of the initiative. It must belong to the roadmap.
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="name" type="string">
+    1 to 200 characters.
+</ParamField>
+
+<ParamField body="description" type="string | null">
+    Up to 5000 characters; `null` clears it.
+</ParamField>
+
+<ParamField body="startDate" type="string">
+    A calendar day as `YYYY-MM-DD`.
+</ParamField>
+
+<ParamField body="endDate" type="string">
+    A calendar day as `YYYY-MM-DD`.
+</ParamField>
+
+<ParamField body="laneId" type="string">
+    Moves the initiative to this lane.
+</ParamField>
+
+<ParamField body="statusId" type="string">
+    The status.
+</ParamField>
+
+<ParamField body="ownerId" type="string | null">
+    The owner; `null` removes the owner.
+</ParamField>
+
+<ParamField body="color" type="string | null">
+    A colour name; `null` resets it.
+</ParamField>
+
+<ParamField body="order" type="number">
+    The position in the lane.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with the initiative. Send at least one field; the last write wins per field.
+
+<ResponseField name="data" type="object" required>
+    The initiative: `id`, `roadmapId`, `laneId`, `statusId`, `ownerId`, `name`, `description`, `startDate`, `endDate`, `color`, `order` and `updatedAt`.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X PATCH "https://your-collabase.ch/api/v1/roadmaps/clx0road01/initiatives/clx0init01" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{ "endDate": "2027-04-30" }'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "id": "clx0init01",
+        "roadmapId": "clx0road01",
+        "laneId": "clx0lane01",
+        "statusId": "clx0stat01",
+        "ownerId": null,
+        "name": "Launch",
+        "description": null,
+        "startDate": "2027-01-11",
+        "endDate": "2027-04-30",
+        "color": null,
+        "order": 1,
+        "updatedAt": "2026-12-02T09:00:00.000Z"
+    }
+}
+```
+
+</ResponseExample>

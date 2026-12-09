@@ -1,0 +1,79 @@
+---
+title: "Read the signed-in person"
+description: "Who the caller is and the app groups they belong to."
+api: "GET /api/v1/me"
+---
+
+<Info>
+  Scope `me:read`. The call runs as the person who owns the token and never returns a member list.
+</Info>
+
+## Response {#response}
+
+Status `200`.
+
+<ResponseField name="data.id" type="string" required>
+  The id of the person.
+</ResponseField>
+
+<ResponseField name="data.name" type="string | null" required>
+  The display name, or `null` when the person has none.
+</ResponseField>
+
+<ResponseField name="data.email" type="string" required>
+  The email address.
+</ResponseField>
+
+<ResponseField name="data.image" type="string | null" required>
+  The address of the picture, or `null`. A picture stored on your Collabase points to `/api/v1/me/avatar`; a picture from a single sign-on provider is the provider's own `https` address.
+</ResponseField>
+
+<ResponseField name="data.language" type="string" required>
+  One of `en`, `de`, `fr`, `it` or `gsw`.
+</ResponseField>
+
+<ResponseField name="data.timeZone" type="string" required>
+  The person's IANA time zone, or the instance default when they chose none.
+</ResponseField>
+
+<ResponseField name="data.accountType" type="string" required>
+  `internal` or `guest`. It never shows the role behind it.
+</ResponseField>
+
+<ResponseField name="data.groups" type="object[]" required>
+  The groups of the person: `id`, `name` and `appClientId`.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/me" \
+  -H "Authorization: Bearer <access token>"
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "id": "u_1",
+        "name": "Ada Lovelace",
+        "email": "ada@example.com",
+        "image": "https://your-collabase.ch/api/v1/me/avatar",
+        "language": "de",
+        "timeZone": "Europe/Zurich",
+        "accountType": "internal",
+        "groups": [
+            {
+                "id": "g_1",
+                "name": "Desktop: Testers",
+                "appClientId": "client-1"
+            }
+        ]
+    }
+}
+```
+
+</ResponseExample>

@@ -1,0 +1,43 @@
+---
+title: "Preview a record file as PDF"
+description: "Read an Office file attached to a CRM record as a PDF."
+api: "GET /api/v1/crm/files/{fileId}/preview"
+---
+
+<Info>
+  Scope `crm:read`. The token owner needs the right to read the record the file belongs to; otherwise the answer is `404`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="fileId" type="string" required>
+  The file.
+</ParamField>
+
+
+
+## Response {#response}
+
+Status `200` with the PDF (`application/pdf`, inline), not wrapped in the response envelope. A file type without a preview answers `404`. If the conversion fails the answer is `500` with the code `PREVIEW_FAILED`.
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/crm/files/cm3file001/preview" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 404
+{
+  "error": {
+    "code": "NOT_FOUND",
+    "message": "No preview for this file type"
+  }
+}
+```
+
+</ResponseExample>

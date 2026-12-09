@@ -1,0 +1,46 @@
+---
+title: "Update a baseline"
+description: "Rename a baseline or change its description."
+api: "PATCH /api/v1/projects/{projectId}/baselines/{baselineId}"
+---
+
+<Info>
+    Scope `projects:write`. The person who issued the key needs the right to manage the project. A project the person cannot open answers `404`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="projectId" type="string" required>
+    The project.
+</ParamField>
+
+<ParamField path="baselineId" type="string" required>
+    The baseline.
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="name" type="string">
+    The new name, 1 to 120 characters.
+</ParamField>
+
+<ParamField body="description" type="string | null">
+    The new description, up to 2000 characters; `null` clears it.
+</ParamField>
+
+Send at least one field. No other field is accepted.
+
+## Response {#response}
+
+Status `200` with the baseline in the shape of [List baselines](/api/projects/list-baselines).
+
+<RequestExample>
+
+```bash cURL
+curl -X PATCH "https://your-collabase.ch/api/v1/projects/clx0proj01/baselines/clx0base01" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{ "name": "Approved plan" }'
+```
+
+</RequestExample>

@@ -1,0 +1,66 @@
+---
+title: "List the releases of a workspace"
+description: "The releases of a workspace, newest first, one page at a time."
+api: "GET /api/v1/automation/workspaces/{workspaceId}/releases"
+---
+
+<Info>
+    Scope `automation:read`. The key acts as the person who issued it, with their role in the workspace, and never does more than that person may. A workspace, flow or run the person cannot see answers `404 NOT_FOUND`. A parameter or body the route does not know answers `422`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="workspaceId" type="string" required>
+    The ID of the workspace (Space).
+</ParamField>
+
+## Query parameters {#query}
+
+<ParamField query="cursor" type="string">
+    The `nextCursor` of the previous page. A cursor Collabase does not recognise answers `422`.
+</ParamField>
+
+## Response {#response}
+
+Status `200`. Put an earlier state back with [Roll back to a release](/api/automation/rollback-release).
+
+<ResponseField name="data.items" type="object[]" required>
+    `id`, `type`, `changedFlows`, `createdAt` and `importedBy` (`id`, `name`) of each release.
+</ResponseField>
+
+<ResponseField name="data.nextCursor" type="string | null" required>
+    Pass it as `cursor` to read the next page. `null` on the last page.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/automation/workspaces/clx0work01/releases" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "items": [
+            {
+                "id": "clx0rele01",
+                "type": "ROLLBACK",
+                "changedFlows": 3,
+                "createdAt": "2026-12-01T09:00:00.000Z",
+                "importedBy": {
+                    "id": "clx0user01",
+                    "name": "Ada Example"
+                }
+            }
+        ],
+        "nextCursor": null
+    }
+}
+```
+
+</ResponseExample>

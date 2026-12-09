@@ -1,0 +1,47 @@
+---
+title: "Clone a page"
+description: "Copy a page as a draft next to the original."
+api: "POST /api/v1/pages/{id}/clone"
+---
+
+<Info>
+    Reading needs `docs:read`; everything that changes a page needs `docs:write`. The key acts as the person who issued it. A page the owner may not open answers `404`. The copy carries the draft body, so the owner needs the edit right on the original and the right to create pages in the space (`403` without them).
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="id" type="string" required>
+    The `id` of the page, as returned by [List pages](/api/pages/list-pages).
+</ParamField>
+
+## Response {#response}
+
+Status `201` with the copy. The page in the shape of [List pages](/api/pages/list-pages): `id`, `title`, `type`, `status`, `url`, `spaceSlug`, `parentId`, `icon`, `createdAt` and `updatedAt`.
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/pages/clx0page01/clone" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 201
+{
+    "id": "clx0page09",
+    "title": "Release plan",
+    "type": "STANDARD",
+    "status": "DRAFT",
+    "url": "https://your-collabase.ch/clx0space01/clx0page01",
+    "spaceSlug": "engineering",
+    "parentId": null,
+    "icon": null,
+    "createdAt": "2026-11-05T09:00:00.000Z",
+    "updatedAt": "2026-11-06T10:30:00.000Z"
+}
+```
+
+</ResponseExample>

@@ -1,0 +1,49 @@
+---
+title: "List the folders of lists"
+description: "Read the groups (folders) the CRM lists are kept in."
+api: "GET /api/v1/crm/lists/groups"
+---
+
+<Info>
+  Scope `crm:read`. The token owner needs the right to read lists. The call returns the groups of the token owner and the shared ones.
+</Info>
+
+
+
+
+## Response {#response}
+
+Status `200`, at most 200 groups.
+
+<ResponseField name="data.items" type="object[]" required>
+  One entry per group: `id`, `name`, `visibility` (`PRIVATE` or `SHARED`), `order` and `isOwner`.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/crm/lists/groups" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "data": {
+    "items": [
+      {
+        "id": "cm3group01",
+        "name": "Key accounts",
+        "visibility": "PRIVATE",
+        "order": 0,
+        "isOwner": true
+      }
+    ]
+  }
+}
+```
+
+</ResponseExample>

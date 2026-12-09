@@ -1,0 +1,61 @@
+---
+title: "Grant a registry schema role"
+description: "Grant a role in a schema to a person or a group."
+api: "POST /api/v1/registry/schemas/{schemaId}/permissions"
+---
+
+<Info>
+    Scope `registry:admin`, which an app never receives. The key acts as the person who issued it. The scope only narrows what that person may do. A schema the person may not open answers `404`; a missing role answers `403`. Unknown fields answer `422`. It also needs the admin role in the schema.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="schemaId" type="string" required>
+    The `id` of the schema, as returned by [List registry schemas](/api/registry/list-schemas).
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="role" type="string" required>
+    `ADMIN`, `EDITOR`, `CONTRIBUTOR` or `VIEWER`.
+</ParamField>
+
+<ParamField body="userId" type="string">
+    The `id` of the person. Send either `userId` or `groupId`.
+</ParamField>
+
+<ParamField body="groupId" type="string">
+    The `id` of the group. Send either `userId` or `groupId`.
+</ParamField>
+
+## Response {#response}
+
+Status `201` with the grant: `id`, `role`, `userId`, `groupId`, `userName` and `groupName`. A person or group that does not exist answers `422`. A second grant to the same person or group answers `409`.
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/registry/schemas/clx0schema1/permissions" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"userId": "cm3user0001", "role": "EDITOR"}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 201
+{
+    "data": {
+        "id": "clx0grant01",
+        "role": "EDITOR",
+        "userId": "cm3user0001",
+        "groupId": null,
+        "userName": "Ada Keller",
+        "groupName": null
+    }
+}
+```
+
+</ResponseExample>

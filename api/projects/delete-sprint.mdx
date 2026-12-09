@@ -1,0 +1,32 @@
+---
+title: "Remove a sprint"
+description: "Remove a sprint; its work items return to the backlog."
+api: "DELETE /api/v1/projects/{projectId}/sprints/{sprintId}"
+---
+
+<Info>
+    Scope `sprints:write`. The key acts as the person who issued it and never goes beyond what that person may do in the space. The person needs the right to delete sprints, otherwise the call answers `403`. A project the person cannot open answers `404`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="projectId" type="string" required>
+    The project.
+</ParamField>
+
+<ParamField path="sprintId" type="string" required>
+    The sprint, a UUID. A sprint of another project answers `404`.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with `{ "data": { "success": true } }`. The work items of the sprint return to the backlog.
+
+<RequestExample>
+
+```bash cURL
+curl -X DELETE "https://your-collabase.ch/api/v1/projects/clx0proj01/sprints/7f1c2d1e-0000-4000-8000-000000000001" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>

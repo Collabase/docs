@@ -1,0 +1,70 @@
+---
+title: "Submit a portfolio report"
+description: "Send a draft report to its reviewer."
+api: "POST /api/v1/portfolios/{portfolioId}/reports/{reportId}/submit"
+---
+
+<Info>
+    Scope `portfolios:write`. The key acts as the person who issued it. A guest or a service account sees no portfolio and gets `404`; rows come only from projects the person may open, and money only where they may see costs. While the portfolios module is off every call answers `404`. Needs the right to manage the portfolio.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="portfolioId" type="string" required>
+    The `id` of the portfolio, as returned by [List portfolios](/api/portfolios/list-portfolios).
+</ParamField>
+
+<ParamField path="reportId" type="string" required>
+    The `id` of the report.
+</ParamField>
+
+## Response {#response}
+
+There is no body. Only a draft can be submitted.
+
+<ResponseField name="data" type="object" required>
+    The report: `id`, `portfolioId`, `year`, `month`, `revision`, `status` (`DRAFT`, `SUBMITTED`, `APPROVED` or `REJECTED`), `health`, `healthOverridden`, `managementAttention`, `sections`, `authorId`, `reviewerId`, `reviewedAt`, `reviewComment`, `submittedAt`, `approvedAt`, `figures` and `figuresFrozen`. The figures are narrowed to the projects and money the reader may see.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/portfolios/clx0port001/reports/clx0prep001/submit" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "id": "clx0prep001",
+        "year": 2026,
+        "month": 11,
+        "revision": 1,
+        "status": "SUBMITTED",
+        "health": "ON_TRACK",
+        "healthOverridden": false,
+        "managementAttention": false,
+        "supersedesId": null,
+        "supersededById": null,
+        "submittedAt": "2026-12-02T08:00:00.000Z",
+        "approvedAt": null,
+        "updatedAt": "2026-12-01T09:00:00.000Z",
+        "portfolioId": "clx0port001",
+        "sections": {},
+        "authorId": "clx0user01",
+        "reviewerId": null,
+        "reviewedAt": null,
+        "reviewComment": null,
+        "createdAt": "2026-12-01T09:00:00.000Z",
+        "figures": null,
+        "figuresFrozen": false,
+        "canViewCosts": true
+    }
+}
+```
+
+</ResponseExample>

@@ -1,0 +1,69 @@
+---
+title: "Add records to a list"
+description: "Add CRM records to a list as entries."
+api: "POST /api/v1/crm/lists/{id}/entries"
+---
+
+<Info>
+  Scope `crm:write`. The owner of the list, and people it is shared with for editing, add entries. The token owner follows the CRM roles. A list another person keeps private answers `404`. A body with an unknown property answers `422`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="id" type="string" required>
+  The list.
+</ParamField>
+
+
+
+## Body parameters {#body}
+
+<ParamField body="recordIds" type="string[]" required>
+  The records, from 1 to 500. Records the token owner may not read, records of another type and, in a dynamic list, records that do not match its query are skipped.
+</ParamField>
+
+## Response {#response}
+
+Status `201`. A dynamic list gets its entry for a record only when needed: here, before the first value is set.
+
+<ResponseField name="data.added" type="integer" required>
+  The entries created.
+</ResponseField>
+
+<ResponseField name="data.skipped" type="integer" required>
+  The records that were not added.
+</ResponseField>
+
+<ResponseField name="data.entries" type="object[]" required>
+  The entries of the requested records, new and existing: `entryId` and `recordId`. Use `entryId` to [set values](/api/crm/set-entry-values) right away.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/crm/lists/cm3list001/entries" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"recordIds":["cm3rec0001"]}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 201
+{
+  "data": {
+    "added": 1,
+    "skipped": 0,
+    "entries": [
+      {
+        "entryId": "cm3entry01",
+        "recordId": "cm3rec0001"
+      }
+    ]
+  }
+}
+```
+
+</ResponseExample>

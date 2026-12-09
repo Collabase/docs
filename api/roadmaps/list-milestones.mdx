@@ -1,0 +1,53 @@
+---
+title: "List the milestones of a roadmap"
+description: "The milestones of a roadmap by date."
+api: "GET /api/v1/roadmaps/{roadmapId}/milestones"
+---
+
+<Info>
+    Scope `roadmaps:read`. The key acts as the person who issued it: a roadmap they cannot open answers `404 NOT_FOUND`, whatever the id, and an id that belongs to another roadmap never opens anything. A parameter the route does not know answers `422`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="roadmapId" type="string" required>
+    The ID of the roadmap.
+</ParamField>
+
+## Response {#response}
+
+At most 50 milestones, by date. The route takes no query parameters.
+
+<ResponseField name="data.items" type="object[]" required>
+    `id`, `roadmapId`, `name`, `date`, `color` and `updatedAt` of each milestone.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/roadmaps/clx0road01/milestones" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "items": [
+            {
+                "id": "clx0mile01",
+                "roadmapId": "clx0road01",
+                "name": "Go live",
+                "date": "2027-03-31",
+                "color": "amber",
+                "updatedAt": "2026-12-01T09:00:00.000Z"
+            }
+        ]
+    }
+}
+```
+
+</ResponseExample>

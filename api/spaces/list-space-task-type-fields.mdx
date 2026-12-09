@@ -1,0 +1,36 @@
+---
+title: "List fields of a space work item type"
+description: "The fields of one work item type of a space."
+api: "GET /api/v1/spaces/{spaceId}/task-types/{typeId}/fields"
+---
+
+<Info>
+    Scope `spaces:read`. The key acts as the person who issued it: the scope only narrows what that person may do, it never adds rights. A space the person cannot view answers `404`, as if it did not exist. Mail addresses are never part of an answer. It needs the right to view the space in the space. The call takes no query parameters; an unknown one answers `422`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="spaceId" type="string" required>
+    The `id` of the space, as returned by [List spaces](/api/spaces/list-spaces).
+</ParamField>
+
+<ParamField path="typeId" type="string" required>
+    The `id` of the work item type, as returned by [List space work item types](/api/spaces/list-space-task-types).
+</ParamField>
+
+## Response {#response}
+
+A type of another space answers `404`.
+
+<ResponseField name="data.items" type="object[]" required>
+    One entry per field, with `isRequired` and `isHidden`.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/spaces/clx0space01/task-types/clx0tt00001/fields" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>

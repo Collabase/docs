@@ -1,0 +1,65 @@
+---
+title: "Update a milestone"
+description: "Change a subset of the fields of a milestone."
+api: "PATCH /api/v1/roadmaps/{roadmapId}/milestones/{milestoneId}"
+---
+
+<Info>
+    Scope `roadmaps:write`. The person needs the edit level on the roadmap: a roadmap they cannot open answers `404 NOT_FOUND`, one they may only view answers `403` on every change, and an id that belongs to another roadmap never opens anything. A body with a field the route does not know, or a value that does not fit, answers `422`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="roadmapId" type="string" required>
+    The ID of the roadmap.
+</ParamField>
+
+<ParamField path="milestoneId" type="string" required>
+    The ID of the milestone. It must belong to the roadmap.
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="name" type="string">
+    1 to 120 characters.
+</ParamField>
+
+<ParamField body="date" type="string">
+    A calendar day as `YYYY-MM-DD`.
+</ParamField>
+
+<ParamField body="color" type="string">
+    A colour name.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with the milestone as in [Add a milestone](/api/roadmaps/create-milestone). Send at least one field.
+
+<RequestExample>
+
+```bash cURL
+curl -X PATCH "https://your-collabase.ch/api/v1/roadmaps/clx0road01/milestones/clx0mile01" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{ "date": "2027-04-15" }'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "id": "clx0mile01",
+        "roadmapId": "clx0road01",
+        "name": "Go live",
+        "date": "2027-04-15",
+        "color": "amber",
+        "updatedAt": "2026-12-02T09:00:00.000Z"
+    }
+}
+```
+
+</ResponseExample>

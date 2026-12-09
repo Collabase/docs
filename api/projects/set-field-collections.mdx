@@ -1,0 +1,38 @@
+---
+title: "Set project field collections"
+description: "Set the field collections a project uses."
+api: "PATCH /api/v1/projects/{projectId}/field-collections"
+---
+
+<Info>
+    Scope `projects:write`. The person who issued the key needs the right to manage custom fields. A project that follows a template answers `409 PROJECT_LOCKED_BY_TEMPLATE` on a change to a part the template owns: detach it first. A project the person cannot open answers `404`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="projectId" type="string" required>
+    The project.
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="collectionIds" type="string[]" required>
+    The collections the project uses, up to 200.
+</ParamField>
+
+No other field is accepted.
+
+## Response {#response}
+
+Status `200` with `{ "data": { "success": true } }`.
+
+<RequestExample>
+
+```bash cURL
+curl -X PATCH "https://your-collabase.ch/api/v1/projects/clx0proj01/field-collections" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{ "collectionIds": ["clx0coll01"] }'
+```
+
+</RequestExample>

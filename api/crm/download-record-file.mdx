@@ -1,0 +1,48 @@
+---
+title: "Download a record file"
+description: "Read a file attached to a CRM record."
+api: "GET /api/v1/crm/files/{fileId}"
+---
+
+<Info>
+  Scope `crm:read`. The token owner needs the right to read the record the file belongs to; otherwise the answer is `404`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="fileId" type="string" required>
+  The `id` of the file, as returned when it was attached or listed with [List the files of a record](/api/crm/list-record-files).
+</ParamField>
+
+## Query parameters {#query}
+
+<ParamField query="download" type="boolean">
+  `true` sends the file as a download.
+</ParamField>
+
+
+## Response {#response}
+
+Status `200` with the file itself, not wrapped in the response envelope. A type a browser would run, and any call with `download=true`, are sent as a download (`application/octet-stream` with a `Content-Disposition` header); other types are served inline with their stored type. The answer is never cached by a proxy.
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/crm/files/cm3file001?download=true" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 404
+{
+  "error": {
+    "code": "CRM_NOT_FOUND",
+    "message": "CRM record not found"
+  }
+}
+```
+
+</ResponseExample>

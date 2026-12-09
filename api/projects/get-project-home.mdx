@@ -1,0 +1,30 @@
+---
+title: "Get the project home"
+description: "The project home as the person who issued the key sees it."
+api: "GET /api/v1/projects/{projectId}/home-dashboard"
+---
+
+<Info>
+    Scope `projects:read`. The call returns only what the person who issued the key may see. A project the person cannot open answers `404`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="projectId" type="string" required>
+    The project.
+</ParamField>
+
+The call takes no query parameters; an unknown one answers `422`.
+
+## Response {#response}
+
+The home of the project, including `canManage`, which says whether the person may design it. A project without a home gets the standard one on the first read.
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/projects/clx0proj01/home-dashboard" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>

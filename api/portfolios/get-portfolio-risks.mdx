@@ -1,0 +1,73 @@
+---
+title: "Get the risks of a portfolio"
+description: "Read the programme risks and the risk figures of the projects."
+api: "GET /api/v1/portfolios/{portfolioId}/risks"
+---
+
+<Info>
+    Scope `portfolios:read`. The key acts as the person who issued it. A guest or a service account sees no portfolio and gets `404`; rows come only from projects the person may open, and money only where they may see costs. While the portfolios module is off every call answers `404`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="portfolioId" type="string" required>
+    The `id` of the portfolio, as returned by [List portfolios](/api/portfolios/list-portfolios).
+</ParamField>
+
+## Response {#response}
+
+The call takes no parameters.
+
+<ResponseField name="data.riskSpace" type="object | null" required>
+    The risk space with `id`, `name` and `slug`.
+</ResponseField>
+
+<ResponseField name="data.state" type="string" required>
+    `ok`, or the reason no programme risks are listed: `no_space` (nothing chosen), `not_configured` or `no_access` (the reader may not see the space).
+</ResponseField>
+
+<ResponseField name="data.programRisks" type="object[]" required>
+    The programme risks of the risk space.
+</ResponseField>
+
+<ResponseField name="data.canManage" type="boolean" required>
+    Whether the person may choose the risk space.
+</ResponseField>
+
+<ResponseField name="data.canCreate" type="boolean" required>
+    Whether the person may file a risk.
+</ResponseField>
+
+<ResponseField name="data.projectRisks" type="object" required>
+    The risk figures of the projects, apart from the programme risks.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/portfolios/clx0port001/risks" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "riskSpace": {
+            "id": "clx0space02",
+            "name": "Risks",
+            "slug": "risks"
+        },
+        "state": "ok",
+        "programRisks": [],
+        "canManage": true,
+        "canCreate": true,
+        "projectRisks": {}
+    }
+}
+```
+
+</ResponseExample>

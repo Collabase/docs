@@ -1,0 +1,69 @@
+---
+title: "List portal access"
+description: "The organizations and customers with portal access to a service project."
+api: "GET /api/v1/projects/{projectId}/service/access"
+---
+
+<Info>
+  Scope `service:read`. The call needs the right to change the project settings and an internal person. Without the Service Management app, for an unknown project, for a project that is no service project and for one the person cannot reach, the call answers `404`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="projectId" type="string" required>
+  The `id` of the service project.
+</ParamField>
+
+## Query parameters {#query}
+
+<ParamField query="q" type="string">
+  Narrows the list by a search text of at most 200 characters.
+</ParamField>
+
+<ParamField query="cursor" type="string">
+  The `nextCursor` of the previous page.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with 50 entries per page. A body or query parameter the call does not know answers `422`.
+
+<ResponseField name="data.items" type="object[]" required>
+  `id`, `kind` (`organization` or `customer`), `targetId`, `name`, `email`, `customerCount` and `openTickets`.
+</ResponseField>
+
+<ResponseField name="data.nextCursor" type="string | null" required>
+  Pass it as `cursor` for the next page. `null` on the last page.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/projects/clx0proj01/service/access" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "items": [
+            {
+                "id": "clx0acc001",
+                "kind": "organization",
+                "targetId": "clx0org001",
+                "name": "Example AG",
+                "email": null,
+                "customerCount": 3,
+                "openTickets": 2
+            }
+        ],
+        "nextCursor": null
+    }
+}
+```
+
+</ResponseExample>

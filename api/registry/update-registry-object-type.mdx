@@ -1,0 +1,90 @@
+---
+title: "Update a registry object type"
+description: "Change an object type and add or remove one field in the same call."
+api: "PATCH /api/v1/registry/schemas/{schemaId}/object-types/{typeId}"
+---
+
+<Info>
+    Scope `registry:write`. The key acts as the person who issued it. The scope only narrows what that person may do. A schema the person may not open answers `404`; a missing role answers `403`. Unknown fields answer `422`. Changing the structure needs the editor role in the schema. Links between types are made as [relations](/api/registry/create-registry-relation).
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="schemaId" type="string" required>
+    The `id` of the schema, as returned by [List registry schemas](/api/registry/list-schemas).
+</ParamField>
+
+<ParamField path="typeId" type="string" required>
+    The `id` of the object type, as returned by [Get registry schema](/api/registry/get-schema).
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="name" type="string">
+    Name, 1 to 500 characters.
+</ParamField>
+
+<ParamField body="icon" type="string">
+    Emoji or icon id.
+</ParamField>
+
+<ParamField body="color" type="string">
+    Colour.
+</ParamField>
+
+<ParamField body="description" type="string">
+    Description of the type.
+</ParamField>
+
+<ParamField body="keyPrefix" type="string">
+    1 to 10 letters or digits. A prefix another type uses answers `409`.
+</ParamField>
+
+<ParamField body="addField" type="object">
+    A field to add: `name` and `type` (required), optional `description`, `options` (up to 100 entries of `label` and `value`), `isRequired`, `isUnique` and `isLabel`. The type `OBJECT_RELATION` is not accepted here.
+</ParamField>
+
+<ParamField body="removeFieldId" type="string">
+    The `customFieldId` of a field to remove. A field the type does not carry answers `404`.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with the changed object type: `id`, `name`, `icon`, `color`, `keyPrefix`, `objectCount` and `attributes` (`customFieldId`, `name`, `type`, `isLabel`, `isRequired`). Send at least one field; an empty body answers `422`.
+
+<RequestExample>
+
+```bash cURL
+curl -X PATCH "https://your-collabase.ch/api/v1/registry/schemas/clx0schema1/object-types/clx0type01" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"addField": {"name": "Serial number", "type": "TEXT", "isRequired": true}}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "id": "clx0type01",
+        "name": "Laptop",
+        "icon": null,
+        "color": "#6366f1",
+        "keyPrefix": "LAP",
+        "objectCount": 12,
+        "attributes": [
+            {
+                "customFieldId": "clx0field01",
+                "name": "Serial number",
+                "type": "TEXT",
+                "isLabel": false,
+                "isRequired": true
+            }
+        ]
+    }
+}
+```
+
+</ResponseExample>

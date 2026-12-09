@@ -1,0 +1,66 @@
+---
+title: "Update a project milestone"
+description: "Change the fields or the status of a milestone."
+api: "PATCH /api/v1/projects/{projectId}/milestones/{milestoneId}"
+---
+
+<Info>
+    Scope `projects:write`. The person who issued the key needs the right to manage the project settings. The module gate that switches the project phases also switches the milestones: while it is off, the call answers `404`. A project that follows a template answers `409 PROJECT_LOCKED_BY_TEMPLATE`: detach it first. A project the person cannot open answers `404`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="projectId" type="string" required>
+    The project.
+</ParamField>
+
+<ParamField path="milestoneId" type="string" required>
+    The milestone. An unknown milestone answers `404`.
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="name" type="string">
+    1 to 200 characters.
+</ParamField>
+
+<ParamField body="dueDate" type="string">
+    An ISO 8601 date.
+</ParamField>
+
+<ParamField body="description" type="string | null">
+    Up to 2000 characters.
+</ParamField>
+
+<ParamField body="phaseId" type="string | null">
+    A phase of this project. A phase of another project answers `422`.
+</ParamField>
+
+<ParamField body="ownerId" type="string | null">
+    A person with access to the space. Anyone else answers `422`.
+</ParamField>
+
+<ParamField body="order" type="number">
+    The position among milestones with the same date.
+</ParamField>
+
+<ParamField body="status" type="string">
+    `OPEN`, `AT_RISK`, `REACHED` or `MISSED`.
+</ParamField>
+
+All fields are optional; no other field is accepted.
+
+## Response {#response}
+
+Status `200` with the milestone in the shape of an entry of [List milestones](/api/projects/list-milestones). A milestone led by a work item cannot be set to or taken from `REACHED` by hand and answers `409`: finish or reopen its work item instead.
+
+<RequestExample>
+
+```bash cURL
+curl -X PATCH "https://your-collabase.ch/api/v1/projects/clx0proj01/milestones/clx0mile01" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{ "status": "AT_RISK" }'
+```
+
+</RequestExample>

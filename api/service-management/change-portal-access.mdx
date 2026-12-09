@@ -1,0 +1,58 @@
+---
+title: "Grant or revoke portal access"
+description: "Let organizations and customers into the portal of a service project, or take them out."
+api: "PUT /api/v1/projects/{projectId}/service/access"
+---
+
+<Info>
+  Scope `service:admin`, which an app never holds: an app is refused with `403`. The call needs the right to change the project settings. Without the Service Management app, for an unknown project, for a project that is no service project and for one the person cannot reach, the call answers `404`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="projectId" type="string" required>
+  The `id` of the service project.
+</ParamField>
+
+## Body parameters {#body}
+
+Name at least one organization or customer. A body or query parameter the call does not know answers `422`.
+
+<ParamField body="op" type="string" required>
+  `grant` or `revoke`.
+</ParamField>
+
+<ParamField body="organizationIds" type="string[]">
+  Organizations to let in or take out, at most 500.
+</ParamField>
+
+<ParamField body="userIds" type="string[]">
+  Customers to let in or take out, at most 500.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with `{ "data": { "success": true } }`. An unknown id answers `422`, and so does a request that names nobody.
+
+<RequestExample>
+
+```bash cURL
+curl -X PUT "https://your-collabase.ch/api/v1/projects/clx0proj01/service/access" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"op": "grant", "organizationIds": ["clx0org001"]}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "success": true
+    }
+}
+```
+
+</ResponseExample>

@@ -1,0 +1,109 @@
+---
+title: "Change a time entry"
+description: "Change the span, the booking target or the billing of a time entry."
+api: "PATCH /api/v1/time-entries/{id}"
+---
+
+<Info>
+    Scope `time:write`. A time entry books a span of time on a work item, a project or a team. The rights are those of the app: the token owner books on work items and projects they may book on, and a locked timesheet period refuses a change with `403`. The owner may change an entry while the period is open; a reviewer with the right to edit any entry may also change a locked one.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="id" type="string" required>
+    The `id` of the time entry.
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="startTime" type="string">
+    ISO 8601 start.
+</ParamField>
+
+<ParamField body="endTime" type="string">
+    ISO 8601 end.
+</ParamField>
+
+<ParamField body="taskId" type="string | null">
+    Work item the time belongs to.
+</ParamField>
+
+<ParamField body="projectId" type="string | null">
+    Project, when there is no work item.
+</ParamField>
+
+<ParamField body="teamId" type="string | null">
+    Team the time is booked for.
+</ParamField>
+
+<ParamField body="accountId" type="string | null">
+    Time account, as returned by [List time accounts](/api/time/list-time-accounts).
+</ParamField>
+
+<ParamField body="description" type="string | null">
+    Up to 2,000 characters.
+</ParamField>
+
+<ParamField body="attributeValues" type="object[]">
+    Values of the extra fields of a time entry, each with `attributeId` and `value`. The fields are listed by [List worklog attributes](/api/time/list-worklog-attributes). A required field without a value answers `422`.
+</ParamField>
+
+<ParamField body="billable" type="boolean">
+    Whether the time is billable. Leaving it out sets `true`, see the note below.
+</ParamField>
+
+<ParamField body="billablePercent" type="number">
+    Share that is billable. Leaving it out sets `100`, see the note below.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with the entry after the change. `userId` and `teamId` are accepted but never change an existing entry: the owner and the team of an entry stay as booked. A change of `attributeValues` replaces all extra field values of the entry. Unknown fields in the body answer `422`.
+
+<Warning>
+    The fields `billable` and `billablePercent` carry the defaults of the booking (`true` and `100`) even in a change. A change that leaves them out sets them to these values, so send both whenever the entry is billed in part or not at all.
+</Warning>
+
+<ResponseField name="data" type="object" required>
+    The time entry: `id`, `startTime`, `endTime`, `duration` in minutes, `billable`, `billablePercent`, `description`, the ids of user, work item, project, team and account, the related `Project`, `ProjectTask` and `TimeAccount`, and the `WorklogAttributeValue` list.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X PATCH "https://your-collabase.ch/api/v1/time-entries/clx0time001" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"description": "Login review", "billable": true, "billablePercent": 100}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "id": "clx0time001",
+        "startTime": "2026-12-08T09:00:00.000Z",
+        "endTime": "2026-12-08T10:30:00.000Z",
+        "duration": 90,
+        "billable": true,
+        "billablePercent": 100,
+        "description": "Login review",
+        "userId": "clx0user01",
+        "taskId": "clx0task001",
+        "projectId": null,
+        "teamId": null,
+        "accountId": null,
+        "ProjectTask": {
+            "id": "clx0task001",
+            "key": "WEB-41",
+            "title": "Check login flow"
+        },
+        "WorklogAttributeValue": []
+    }
+}
+```
+
+</ResponseExample>

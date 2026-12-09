@@ -1,0 +1,97 @@
+---
+title: "List work calendars"
+description: "The work calendars with their usage and the holiday schemes to choose from."
+api: "GET /api/v1/service-management/calendars"
+---
+
+<Info>
+  Scope `service:read`. The call follows the rights of the person who issued the key. Without the Service Management app the call answers `404`, so the app does not reveal itself.
+</Info>
+
+## Response {#response}
+
+Status `200`.
+
+<ResponseField name="data.calendars" type="object[]" required>
+  `id`, `name`, `timeZone`, `weekHours`, `holidaySchemeId`, `holidaySchemeName`, `isAlwaysOn` and `goalCount`, the number of SLA goals that use the calendar.
+</ResponseField>
+
+<ResponseField name="data.holidaySchemes" type="object[]" required>
+  The holiday schemes to choose from: `id` and `name`.
+</ResponseField>
+
+<ResponseField name="data.canManage" type="boolean" required>
+  Whether the person may create calendars.
+</ResponseField>
+
+<ResponseField name="data.canChange" type="boolean" required>
+  Whether the person may change or delete calendars.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/service-management/calendars" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "calendars": [
+            {
+                "id": "clx0cal001",
+                "name": "Office hours",
+                "timeZone": "Europe/Zurich",
+                "weekHours": [
+                    [],
+                    [
+                        {
+                            "startMinute": 480,
+                            "endMinute": 1020
+                        }
+                    ],
+                    [
+                        {
+                            "startMinute": 480,
+                            "endMinute": 1020
+                        }
+                    ],
+                    [
+                        {
+                            "startMinute": 480,
+                            "endMinute": 1020
+                        }
+                    ],
+                    [
+                        {
+                            "startMinute": 480,
+                            "endMinute": 1020
+                        }
+                    ],
+                    [
+                        {
+                            "startMinute": 480,
+                            "endMinute": 1020
+                        }
+                    ],
+                    []
+                ],
+                "holidaySchemeId": null,
+                "holidaySchemeName": null,
+                "isAlwaysOn": false,
+                "goalCount": 1
+            }
+        ],
+        "holidaySchemes": [],
+        "canManage": true,
+        "canChange": false
+    }
+}
+```
+
+</ResponseExample>

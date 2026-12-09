@@ -1,0 +1,48 @@
+---
+title: "Remove a page link"
+description: "Remove the link between a page and a work item."
+api: "DELETE /api/v1/tasks/{taskId}/page-links/{linkId}"
+---
+
+<Info>
+    Scope `tasks:write`. The key acts as the person who issued it, with that person's rights. A work item the person may not open answers `404`. Needs the right to link work items in the Space.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="taskId" type="string" required>
+    The `id` of the work item.
+</ParamField>
+
+<ParamField path="linkId" type="string" required>
+    The `id` of the page link. A link that does not belong to the work item answers `404`.
+</ParamField>
+
+## Response {#response}
+
+The page itself is not touched.
+
+<ResponseField name="data.id" type="string" required>
+    The id of the removed link.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X DELETE "https://your-collabase.ch/api/v1/tasks/clx0task001/page-links/clx0plink01" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "id": "clx0plink01"
+    }
+}
+```
+
+</ResponseExample>

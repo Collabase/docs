@@ -1,0 +1,71 @@
+---
+title: "Make a public link"
+description: "Make the public link of a dashboard, replacing an earlier one."
+api: "POST /api/v1/dashboards/{id}/public-link"
+---
+
+<Info>
+    Scope `dashboards:write`. Only the owner of the dashboard may, and never an app: an app token answers `403 NOT_AVAILABLE_TO_APPS`. Public links can be switched off for the instance, which answers `403 LINKS_DISABLED`. The key also needs the scope of every gadget on the dashboard, so it cannot publish what it may not read.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="id" type="string" required>
+    The ID of the dashboard.
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="confirmed" type="boolean" required>
+    Must be `true`, because anyone with the address sees the data as the owner does.
+</ParamField>
+
+<ParamField body="expiresInDays" type="integer">
+    How long the link lasts: `1`, `7`, `14`, `30` or `90`. Default `14`.
+</ParamField>
+
+## Response {#response}
+
+Status `201`. The answer is the only one that carries the address.
+
+<ResponseField name="data.url" type="string" required>
+    The public address. It is shown once and cannot be read again.
+</ResponseField>
+
+<ResponseField name="data.expiresAt" type="string" required>
+    When the link expires, ISO 8601.
+</ResponseField>
+
+<ResponseField name="data.status" type="string" required>
+    `PENDING`, `READY` or `FAILED`.
+</ResponseField>
+
+<ResponseField name="data.snapshotAt" type="string | null" required>
+    When the data behind the link was taken, `null` while there is none.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/dashboards/clx0xxxx01/public-link" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{ "expiresInDays": 7, "confirmed": true }'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 201
+{
+    "data": {
+        "url": "https://your-collabase.ch/share/d/Xk3...",
+        "expiresAt": "2026-12-08T09:00:00.000Z",
+        "status": "PENDING",
+        "snapshotAt": null
+    }
+}
+```
+
+</ResponseExample>

@@ -1,0 +1,59 @@
+---
+title: "Get the SLA fulfilment"
+description: "How many service level goals of the last days were met and missed."
+api: "GET /api/v1/service-management/gadgets/sla"
+---
+
+<Info>
+  Scope `service:read`. The call reads only the service projects the person may open. Without the Service Management app the call answers `404`, so the app does not reveal itself.
+</Info>
+
+## Query parameters {#query}
+
+<ParamField query="spaceSlug" type="string">
+  Limits the figures to one space.
+</ParamField>
+
+## Response {#response}
+
+Status `200`. A body or query parameter the call does not know answers `422`.
+
+<ResponseField name="data.windowDays" type="integer" required>
+  The number of days the figures cover.
+</ResponseField>
+
+<ResponseField name="data.met" type="integer" required>
+  Goals that ended in the window and were met.
+</ResponseField>
+
+<ResponseField name="data.breached" type="integer" required>
+  Goals that ended in the window and were missed.
+</ResponseField>
+
+<ResponseField name="data.percent" type="integer | null" required>
+  Whole percent met. `null` while no goal has ended in the window.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/service-management/gadgets/sla" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "windowDays": 30,
+        "met": 42,
+        "breached": 3,
+        "percent": 93
+    }
+}
+```
+
+</ResponseExample>

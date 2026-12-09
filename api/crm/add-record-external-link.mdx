@@ -1,0 +1,83 @@
+---
+title: "Attach a link to a record"
+description: "Attach a project, page or registry object to a CRM record."
+api: "POST /api/v1/crm/records/{id}/external-links"
+---
+
+<Info>
+  Scope `crm:write`. The token owner needs the right to change records of the type and to open the target. A hidden target answers `404`, like a missing one.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="id" type="string" required>
+  The record.
+</ParamField>
+
+
+
+## Body parameters {#body}
+
+<ParamField body="kind" type="string" required>
+  `PROJECT`, `PAGE` or `REGISTRY_OBJECT`. Find targets with [Find link targets](/api/crm/search-link-targets). A work item is only created from a record, with [Create a work item from a record](/api/crm/create-work-item-from-record).
+</ParamField>
+
+<ParamField body="externalId" type="string" required>
+  The id of the target.
+</ParamField>
+
+## Response {#response}
+
+Status `201` with the link. Attaching the same target again returns the existing link. A record holds up to 100 links; one more answers `422`. If the app of that kind is not available to the token owner the answer is `403`.
+
+<ResponseField name="data.id" type="string" required>
+  The link.
+</ResponseField>
+
+<ResponseField name="data.kind" type="string" required>
+  The kind of the target.
+</ResponseField>
+
+<ResponseField name="data.externalId" type="string" required>
+  The id of the target.
+</ResponseField>
+
+<ResponseField name="data.isAccessible" type="boolean" required>
+  Whether the token owner may open the target.
+</ResponseField>
+
+<ResponseField name="data.label" type="string | null" required>
+  The name of the target.
+</ResponseField>
+
+<ResponseField name="data.href" type="string | null" required>
+  The in-app address of the target.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/crm/records/cm3rec0001/external-links" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"kind":"PROJECT","externalId":"clx0proj02"}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 201
+{
+  "data": {
+    "id": "cm3link001",
+    "kind": "PROJECT",
+    "externalId": "clx0proj02",
+    "isAccessible": true,
+    "label": "Website relaunch",
+    "href": "/projects/website-relaunch"
+  }
+}
+```
+
+</ResponseExample>

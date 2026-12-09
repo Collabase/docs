@@ -1,0 +1,61 @@
+---
+title: "Get the meeting of a note page"
+description: "Find the meeting whose note a page is."
+api: "GET /api/v1/meetings/notes/by-page"
+---
+
+<Info>
+  Scope `meetings:read`. A page that is no meeting note and a meeting the token owner may not see both answer `404`. Query parameters that are not listed answer `422`.
+</Info>
+
+
+## Query parameters {#query}
+
+<ParamField query="pageId" type="string" required>
+  The page.
+</ParamField>
+
+
+## Response {#response}
+
+Status `200`.
+
+<ResponseField name="data.meetingId" type="string" required>
+  The meeting.
+</ResponseField>
+
+<ResponseField name="data.meetingTitle" type="string" required>
+  Its title.
+</ResponseField>
+
+<ResponseField name="data.state" type="string" required>
+  The state of the note, such as `DRAFT` or `PUBLISHED`.
+</ResponseField>
+
+<ResponseField name="data.canPublish" type="boolean" required>
+  Whether the token owner may publish the note: an organizer, while the note is a draft.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/meetings/notes/by-page?pageId=cm3page0001" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "data": {
+    "meetingId": "cm2meet0001abcd",
+    "meetingTitle": "Weekly sync",
+    "state": "DRAFT",
+    "canPublish": true
+  }
+}
+```
+
+</ResponseExample>

@@ -1,0 +1,58 @@
+---
+title: "List portfolios"
+description: "List the portfolios of the structure, a parent before its children."
+api: "GET /api/v1/portfolios"
+---
+
+<Info>
+    Scope `portfolios:read`. The key acts as the person who issued it. A guest or a service account sees no portfolio and gets `404`; rows come only from projects the person may open, and money only where they may see costs. While the portfolios module is off every call answers `404`.
+</Info>
+
+## Response {#response}
+
+Ordered by name, at most 500. The list takes no parameters.
+
+<ResponseField name="data.items" type="object[]" required>
+    The portfolios with `id`, `name`, `parentId`, `ownerId`, `startDate`, `endDate`, `budgetAmount`, `currency` and `directProjectCount`. `budgetAmount` is left out unless the person holds the finance view right in a space.
+</ResponseField>
+
+<ResponseField name="data.truncated" type="boolean" required>
+    `true` when the list was cut at the upper bound.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/portfolios" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "items": [
+            {
+                "id": "clx0port001",
+                "name": "Digital",
+                "description": null,
+                "icon": "📁",
+                "parentId": null,
+                "ownerId": "clx0user01",
+                "ownerName": "Anna Muster",
+                "startDate": null,
+                "endDate": null,
+                "budgetAmount": 500000,
+                "currency": "CHF",
+                "directProjectCount": 4
+            }
+        ],
+        "truncated": false
+    }
+}
+```
+
+</ResponseExample>

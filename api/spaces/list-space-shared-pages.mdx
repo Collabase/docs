@@ -1,0 +1,32 @@
+---
+title: "List pages shared with me"
+description: "The pages of a space that are shared with the guest behind the key."
+api: "GET /api/v1/spaces/{spaceId}/shared-pages"
+---
+
+<Info>
+    Scope `docs:read`. The key acts as the person who issued it, who must be a guest of the space. Anyone who is not a guest answers `404`. The call takes no query parameters; an unknown one answers `422`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="spaceId" type="string" required>
+    The `id` of the space, as returned by [List spaces](/api/spaces/list-spaces).
+</ParamField>
+
+## Response {#response}
+
+The pages shared with the guest.
+
+<ResponseField name="data.items" type="object[]" required>
+    One entry per page: `id`, `title`, `icon` and `type`.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/spaces/clx0space01/shared-pages" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>

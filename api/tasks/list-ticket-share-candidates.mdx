@@ -1,0 +1,56 @@
+---
+title: "List who a ticket can be shared with"
+description: "Read the customers of the requester's organization a ticket can be shared with."
+api: "GET /api/v1/tasks/{taskId}/shares"
+---
+
+<Info>
+    Scope `tasks:read`. The key acts as the person who issued it, with that person's rights. A work item the person may not open answers `404`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="taskId" type="string" required>
+    The `id` of the work item.
+</ParamField>
+
+## Query parameters {#query}
+
+<ParamField query="q" type="string">
+    Narrows the customers by name.
+</ParamField>
+
+## Response {#response}
+
+A ticket without a requester organization answers an empty list. Customers the ticket is already shared with are part of the list.
+
+<ResponseField name="data.items" type="object[]" required>
+    The customers: `id`, `name` and `image`.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/tasks/clx0task001/shares?q=anna" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "items": [
+            {
+                "id": "clx0user01",
+                "name": "Anna Muster",
+                "image": null
+            }
+        ]
+    }
+}
+```
+
+</ResponseExample>

@@ -1,0 +1,42 @@
+---
+title: "Delete a record file"
+description: "Remove a file from a CRM record together with its stored object."
+api: "DELETE /api/v1/crm/files/{fileId}"
+---
+
+<Info>
+  Scope `crm:write`. The token owner needs the right to change records of the type. A person who may read the record but not change it gets `403`; a file of a record they may not read answers `404`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="fileId" type="string" required>
+  The file.
+</ParamField>
+
+
+
+## Response {#response}
+
+Status `200` with `{ "data": { "success": true } }`. The file, its entry in the timeline of the record and its stored object, including a cached preview, are removed.
+
+<RequestExample>
+
+```bash cURL
+curl -X DELETE "https://your-collabase.ch/api/v1/crm/files/cm3file001" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "data": {
+    "success": true
+  }
+}
+```
+
+</ResponseExample>

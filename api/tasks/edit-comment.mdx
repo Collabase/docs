@@ -1,0 +1,67 @@
+---
+title: "Edit a comment"
+description: "Replace the text of a comment of a work item."
+api: "PATCH /api/v1/tasks/{taskId}/comments/{commentId}"
+---
+
+<Info>
+    Scope `comments:write`. The key acts as the person who issued it. A work item the person may not open answers `404`, and so does a comment that does not belong to it. Editing someone else's comment needs the matching permission in the Space; otherwise the answer is `403`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="taskId" type="string" required>
+    The `id` of the work item.
+</ParamField>
+
+<ParamField path="commentId" type="string" required>
+    The `id` of the comment. A comment that does not belong to the work item answers `404`.
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="body" type="string" required>
+    The new text, plain text of 1 to 20,000 characters. Lines become paragraphs.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with the changed comment, in the shape of the comments of the work item. The text replaces the old one. Unknown fields in the body answer `422`.
+
+<ResponseField name="data" type="object" required>
+    The comment after the change.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X PATCH "https://your-collabase.ch/api/v1/tasks/clx0task001/comments/clx0comment1" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"body": "Reviewed, ready to ship."}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "id": "clx0comment1",
+        "taskId": "clx0task001",
+        "content": [
+            {
+                "type": "p",
+                "children": [
+                    {
+                        "text": "Reviewed, ready to ship."
+                    }
+                ]
+            }
+        ]
+    }
+}
+```
+
+</ResponseExample>

@@ -1,0 +1,78 @@
+---
+title: "Get a task"
+description: "Read one CRM task of a record the token owner may read."
+api: "GET /api/v1/crm/tasks/{id}"
+---
+
+<Info>
+  Scope `crm:read`. A task of a record the token owner may not read answers `404`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="id" type="string" required>
+  The task.
+</ParamField>
+
+
+
+## Response {#response}
+
+Status `200` with the task.
+
+<ResponseField name="data" type="object" required>
+  `id`, `title`, `description`, `status`, `dueDate`, `creatorId`, `createdAt`, `updatedAt`, `canChange` and `canDelete`.
+</ResponseField>
+
+<ResponseField name="data.assignees" type="object[]" required>
+  `id`, `name` and `image` of each assignee.
+</ResponseField>
+
+<ResponseField name="data.targets" type="object[]" required>
+  The records the task is on: `recordId`, `accessible`, `title` and `typeKey`. A record the token owner may not read has `accessible: false` and no title.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/crm/tasks/cm3task001" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "data": {
+    "id": "cm3task001",
+    "title": "Send the offer",
+    "description": "",
+    "status": "OPEN",
+    "dueDate": "2026-12-11",
+    "creatorId": "cm1user001",
+    "createdAt": "2026-12-08T14:10:00.000Z",
+    "updatedAt": "2026-12-08T14:10:00.000Z",
+    "assignees": [
+      {
+        "id": "cm1user001",
+        "name": "Anna Muster",
+        "image": null
+      }
+    ],
+    "targets": [
+      {
+        "recordId": "cm3rec0001",
+        "accessible": true,
+        "title": "Beispiel AG",
+        "typeKey": "company"
+      }
+    ],
+    "canChange": true,
+    "canDelete": true
+  }
+}
+```
+
+</ResponseExample>

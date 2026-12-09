@@ -1,0 +1,51 @@
+---
+title: "Find where a moved key points"
+description: "Resolve a work item key that once lived in a project to its current place."
+api: "GET /api/v1/tasks/moved"
+---
+
+<Info>
+    Scope `tasks:read`. The key acts as the person who issued it. A key that never moved, and a destination the person may not see, answer `null`, so nothing is revealed.
+</Info>
+
+## Query parameters {#query}
+
+<ParamField query="projectId" type="string" required>
+    The project the key was issued in.
+</ParamField>
+
+<ParamField query="key" type="string" required>
+    The old key, for example `WEB-12`.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with the new place, or `null`.
+
+<ResponseField name="data" type="object | null" required>
+    `taskId`, the current `key`, `projectSlug` and `spaceSlug`. `null` when the key never moved or the person may not see the destination.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/tasks/moved?projectId=clx0proj01&key=WEB-12" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "taskId": "clx0task001",
+        "key": "OPS-7",
+        "projectSlug": "operations",
+        "spaceSlug": "company"
+    }
+}
+```
+
+</ResponseExample>

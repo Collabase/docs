@@ -1,0 +1,66 @@
+---
+title: "List the meetings a work item or page was discussed in"
+description: "Read the meetings in which a work item or a page was linked to an agenda item."
+api: "GET /api/v1/meetings/references"
+---
+
+<Info>
+  Scope `meetings:read`. Only meetings the token owner may read are listed. Query parameters that are not listed answer `422`.
+</Info>
+
+
+## Query parameters {#query}
+
+<ParamField query="taskId" type="string">
+  The work item. Give exactly one of `taskId` and `pageId`; any other combination answers `422`.
+</ParamField>
+
+<ParamField query="pageId" type="string">
+  The page.
+</ParamField>
+
+
+## Response {#response}
+
+Status `200`.
+
+<ResponseField name="data.meetings" type="object[]" required>
+  One entry per meeting: `meetingId`, `title`, `startsAt`, `status`, `items` (the titles of the agenda items it was linked to) and `decisions` (`id`, `title` and `status`, one of `VALID`, `SUPERSEDED` and `REVOKED`, of the decisions taken on those items).
+</ResponseField>
+
+<ResponseField name="data.timezone" type="string" required>
+  The time zone of the token owner's profile, in which times are read.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/meetings/references?taskId=clx0task001" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "data": {
+    "meetings": [
+      {
+        "meetingId": "cm2meet0001abcd",
+        "title": "Weekly sync",
+        "startsAt": "2026-12-15T09:00:00.000Z",
+        "status": "CLOSED",
+        "items": [
+          "Offer Beispiel AG"
+        ],
+        "decisions": []
+      }
+    ],
+    "timezone": "Europe/Zurich"
+  }
+}
+```
+
+</ResponseExample>

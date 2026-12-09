@@ -1,0 +1,54 @@
+---
+title: "List baselines"
+description: "The frozen plans of a project, newest first and without their rows."
+api: "GET /api/v1/projects/{projectId}/baselines"
+---
+
+<Info>
+    Scope `projects:read`. The key acts as the person who issued it. A project the person cannot open answers `404`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="projectId" type="string" required>
+    The project.
+</ParamField>
+
+The list is bounded and takes no query parameters; an unknown one answers `422`.
+
+## Response {#response}
+
+<ResponseField name="data.items" type="object[]" required>
+    One entry per baseline, newest first: `id`, `name`, `description` (or `null`), `isActive`, `capturedAt` (ISO 8601), `capturedBy` (`id` and `name`, or `null`) and `taskCount`. The frozen rows are not part of the list.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/projects/clx0proj01/baselines" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "items": [
+            {
+                "id": "clx0base01",
+                "name": "Kickoff plan",
+                "description": null,
+                "isActive": true,
+                "capturedAt": "2026-11-05T09:00:00.000Z",
+                "capturedBy": { "id": "clx0user01", "name": "Anna Keller" },
+                "taskCount": 42
+            }
+        ]
+    }
+}
+```
+
+</ResponseExample>

@@ -1,0 +1,46 @@
+---
+title: "Move work items in or out of a sprint"
+description: "Put work items into a sprint or take them out."
+api: "PATCH /api/v1/projects/{projectId}/sprints/{sprintId}/tasks"
+---
+
+<Info>
+    Scope `sprints:write`. The key acts as the person who issued it and never goes beyond what that person may do in the space. The person needs the right to manage the sprint scope, otherwise the call answers `403`. A project the person cannot open answers `404`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="projectId" type="string" required>
+    The project.
+</ParamField>
+
+<ParamField path="sprintId" type="string" required>
+    The sprint, a UUID. A sprint of another project answers `404`.
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="taskIds" type="string[]" required>
+    1 to 100 work item ids (UUIDs) of this project.
+</ParamField>
+
+<ParamField body="action" type="string" required>
+    `assign` or `unassign`.
+</ParamField>
+
+No other field is accepted.
+
+## Response {#response}
+
+Status `200` with `{ "data": { "updated": 3 } }`, the number of work items moved. Every move lands in the audit log and in the scope log.
+
+<RequestExample>
+
+```bash cURL
+curl -X PATCH "https://your-collabase.ch/api/v1/projects/clx0proj01/sprints/7f1c2d1e-0000-4000-8000-000000000001/tasks" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{ "taskIds": ["9a1b2c3d-0000-4000-8000-000000000011"], "action": "assign" }'
+```
+
+</RequestExample>

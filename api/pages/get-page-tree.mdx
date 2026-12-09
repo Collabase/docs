@@ -1,0 +1,65 @@
+---
+title: "Get the page tree of a space"
+description: "The pages of one space the owner of the key may open, as a flat list in sidebar order."
+api: "GET /api/v1/pages/tree"
+---
+
+<Info>
+    Scope `docs:read`. The key acts as the person who issued it. A space that does not exist answers `404`. Unknown fields answer `422`.
+</Info>
+
+## Query parameters {#query}
+
+<ParamField query="spaceId" type="string" required>
+    The `id` of the space.
+</ParamField>
+
+## Response {#response}
+
+Build the nesting from `parentId`. The list holds at most 2,000 nodes; when `truncated` is `true` the space has more. Use [List pages](/api/pages/list-pages) with `parentId` to page through the children of one page.
+
+<ResponseField name="data.spaceId" type="string" required>
+    The `id` of the space.
+</ResponseField>
+
+<ResponseField name="data.items" type="object[]" required>
+    One entry per page: `id`, `title`, `parentId`, `order`, `icon`, `type`, `status` and `isRestricted`.
+</ResponseField>
+
+<ResponseField name="data.truncated" type="boolean" required>
+    `true` when the space has more pages than the list holds.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/pages/tree?spaceId=clx0space01" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "spaceId": "clx0space01",
+        "items": [
+            {
+                "id": "clx0page01",
+                "title": "Release plan",
+                "parentId": null,
+                "order": 0,
+                "icon": null,
+                "type": "STANDARD",
+                "status": "PUBLISHED",
+                "isRestricted": false
+            }
+        ],
+        "truncated": false
+    }
+}
+```
+
+</ResponseExample>

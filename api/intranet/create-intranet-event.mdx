@@ -1,0 +1,79 @@
+---
+title: "Create an intranet event"
+description: "Create an event that appears on the intranet."
+api: "POST /api/v1/intranet/events"
+---
+
+<Info>
+  Scope `intranet:write`. The person who issued the token needs the Intranet admin role. Without it, or without the Intranet app, the call answers `404 NOT_FOUND`, as if the intranet did not exist.
+</Info>
+
+## Body parameters {#body}
+
+Unknown fields answer `422 VALIDATION_ERROR`.
+
+<ParamField body="title" type="string" required>
+  1 to 200 characters.
+</ParamField>
+
+<ParamField body="date" type="string" required>
+  Start, ISO 8601.
+</ParamField>
+
+<ParamField body="endDate" type="string | null">
+  End, ISO 8601. It must not be before `date`.
+</ParamField>
+
+<ParamField body="description" type="string | null">
+  At most 5000 characters.
+</ParamField>
+
+<ParamField body="imageUrl" type="string | null">
+  An in-app path or a `http(s)` address.
+</ParamField>
+
+<ParamField body="location" type="string | null">
+  At most 300 characters.
+</ParamField>
+
+<ParamField body="isAllDay" type="boolean">
+  Whether the event lasts all day.
+</ParamField>
+
+## Response {#response}
+
+Status `201` with the new event.
+
+<ResponseField name="data" type="object" required>
+  `id`, `title`, `description`, `imageUrl`, `date`, `endDate`, `location` and `isAllDay`. Dates are ISO 8601.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/intranet/events" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"title": "Summer party", "date": "2026-07-03T16:00:00Z", "location": "Rooftop"}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 201
+{
+    "data": {
+        "id": "clx0event01",
+        "title": "Summer party",
+        "description": null,
+        "imageUrl": null,
+        "date": "2026-07-03T16:00:00.000Z",
+        "endDate": null,
+        "location": "Rooftop",
+        "isAllDay": false
+    }
+}
+```
+
+</ResponseExample>

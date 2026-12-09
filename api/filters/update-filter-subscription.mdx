@@ -1,0 +1,75 @@
+---
+title: "Update a subscription"
+description: "Change the frequency, weekday, hour or time zone of a subscription."
+api: "PATCH /api/v1/search/subscriptions/{id}"
+---
+
+<Info>
+    Scope `me:write`, which apps never hold. A subscription that is not the person's to see, or a group's the person does not manage, answers `404 NOT_FOUND`. It is never available to an app: an app token answers `403 NOT_AVAILABLE_TO_APPS`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="id" type="string" required>
+    The ID of the subscription.
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="frequency" type="string">
+    `DAILY` or `WEEKLY`.
+</ParamField>
+
+<ParamField body="weekday" type="integer | null">
+    `1` to `7`; `null` for a daily subscription.
+</ParamField>
+
+<ParamField body="hour" type="integer">
+    `0` to `23`.
+</ParamField>
+
+<ParamField body="timezone" type="string">
+    A time zone name.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with the subscription: `id`, `filterId`, `groupId`, `groupName`, `frequency` (`DAILY` or `WEEKLY`), `weekday`, `hour`, `timezone`, `nextRunAt`, `lastRunAt`, `lastStatus` and `isExcluded`. A weekly subscription must end up with a weekday and a daily one without; otherwise the answer is `422`.
+
+| Status | Code | When |
+|---|---|---|
+| `403` | `FORBIDDEN` | The person may not change this audience. |
+
+<RequestExample>
+
+```bash cURL
+curl -X PATCH "https://your-collabase.ch/api/v1/search/subscriptions/clx0xxxx01" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{ "hour": 8 }'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "id": "clx0subs01",
+        "filterId": "clx0filt01",
+        "groupId": null,
+        "groupName": null,
+        "frequency": "WEEKLY",
+        "weekday": 1,
+        "hour": 8,
+        "timezone": "Europe/Zurich",
+        "nextRunAt": "2026-12-14T06:00:00.000Z",
+        "lastRunAt": null,
+        "lastStatus": null,
+        "isExcluded": false
+    }
+}
+```
+
+</ResponseExample>

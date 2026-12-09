@@ -1,0 +1,46 @@
+---
+title: "Remove a cost of a work item"
+description: "Remove a one-off cost of a work item."
+api: "DELETE /api/v1/tasks/{taskId}/costs/{costId}"
+---
+
+<Info>
+    Scope `finance:write`. Seeing a work item is not seeing its money. A work item the person may not open answers `404`. While the costs module is off every route answers `404`. Removing needs the right to manage the project budget, otherwise the answer is `403`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="taskId" type="string" required>
+    The `id` of the work item.
+</ParamField>
+
+<ParamField path="costId" type="string" required>
+    The `id` of the cost. A cost that does not belong to the work item answers `404`.
+</ParamField>
+
+## Response {#response}
+
+<ResponseField name="data.success" type="boolean" required>
+    `true` once the cost is removed.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X DELETE "https://your-collabase.ch/api/v1/tasks/clx0task001/costs/clx0cost001" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "success": true
+    }
+}
+```
+
+</ResponseExample>

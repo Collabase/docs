@@ -1,0 +1,55 @@
+---
+title: "See where a connection is used"
+description: "The published flows that use a connection."
+api: "GET /api/v1/automation/connections/{connectionId}/usage"
+---
+
+<Info>
+    Scope `automation:read`. The key acts as the person who issued it, with their role in the workspace, and never does more than that person may. A workspace, flow or run the person cannot see answers `404 NOT_FOUND`. A parameter or body the route does not know answers `422`. Whoever may change the connection may see its usage.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="connectionId" type="string" required>
+    The ID of the connection.
+</ParamField>
+
+## Response {#response}
+
+Status `200`.
+
+<ResponseField name="data.total" type="integer" required>
+    How many published flows use the connection.
+</ResponseField>
+
+<ResponseField name="data.flows" type="object[]" required>
+    `id`, `name` and `workspaceName` of each flow.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/automation/connections/clx0conn01/usage" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "total": 1,
+        "flows": [
+            {
+                "id": "clx0flow01",
+                "name": "Invoice approval",
+                "workspaceName": "Finance"
+            }
+        ]
+    }
+}
+```
+
+</ResponseExample>

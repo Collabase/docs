@@ -1,0 +1,44 @@
+---
+title: "Remove a project share"
+description: "Take a share of a project away."
+api: "DELETE /api/v1/capacity/allocations/{allocationId}"
+---
+
+<Info>
+    Scope `capacity:write`. The planner right of the person applies: without it the call answers `403`. While the portfolios module is off every call answers `404`. Needs the right to manage the project settings.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="allocationId" type="string" required>
+    The `id` of the share.
+</ParamField>
+
+## Response {#response}
+
+An unknown share answers `404`.
+
+<ResponseField name="data.id" type="string" required>
+    The id of the removed share.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X DELETE "https://your-collabase.ch/api/v1/capacity/allocations/clx0alloc01" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "id": "clx0alloc01"
+    }
+}
+```
+
+</ResponseExample>

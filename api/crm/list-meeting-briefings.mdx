@@ -1,0 +1,59 @@
+---
+title: "List meeting briefings of a company"
+description: "Read what is known for the next meetings of a CRM company."
+api: "GET /api/v1/crm/meeting-briefings"
+---
+
+<Info>
+  Scope `crm:read`; the token also needs `meetings:read`. A link appears only when the token owner may open the meeting and read the record; everything else is left out, never named. Query parameters that are not listed answer `422`.
+</Info>
+
+
+## Query parameters {#query}
+
+<ParamField query="recordId" type="string" required>
+  The company. The token owner needs the right to read it.
+</ParamField>
+
+
+## Response {#response}
+
+Status `200` with a list of the upcoming planned meetings that are linked to the company, soonest first. A record that is not a company, and a token owner without the Meetings app, get an empty list.
+
+<ResponseField name="data" type="object[]" required>
+  One entry per meeting: `meetingId`, `title`, `startsAt`, `overview` and `sources`. `overview` is the written briefing and only the organizer gets it; for everyone else it is `null`, as it is while none is ready. `sources` lists what the CRM knows about the meeting in the token owner's own rights, as blocks with a `title` and `lines`.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/crm/meeting-briefings?recordId=cm3rec0001" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "data": [
+    {
+      "meetingId": "cm2meet0001abcd",
+      "title": "Kick-off Beispiel AG",
+      "startsAt": "2026-12-15T09:00:00.000Z",
+      "overview": null,
+      "sources": [
+        {
+          "title": "Open opportunities",
+          "lines": [
+            "Rollout 2027, CHF 120,000, stage Proposal"
+          ]
+        }
+      ]
+    }
+  ]
+}
+```
+
+</ResponseExample>

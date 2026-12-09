@@ -1,0 +1,51 @@
+---
+title: "List timesheet periods"
+description: "List the timesheet periods of the person behind the key, newest month first."
+api: "GET /api/v1/timesheet-periods"
+---
+
+<Info>
+    Scope `time:read`. A timesheet period is one month of the person who issued the key.
+</Info>
+
+## Response {#response}
+
+The list takes no parameters.
+
+<ResponseField name="data.items" type="object[]" required>
+    The periods, newest month first, each with its status and the total minutes.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/timesheet-periods" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "items": [
+            {
+                "id": "clx0per0001",
+                "userId": "clx0user01",
+                "year": 2026,
+                "month": 12,
+                "status": "DRAFT",
+                "submittedAt": null,
+                "reviewedAt": null,
+                "reviewerId": null,
+                "comment": null,
+                "totalMinutes": 1260
+            }
+        ]
+    }
+}
+```
+
+</ResponseExample>

@@ -1,0 +1,68 @@
+---
+title: "Get the analytics of the workspaces"
+description: "Key figures of the workspaces the person administers."
+api: "GET /api/v1/automation/analytics"
+---
+
+<Info>
+    Scope `automation:admin`, which an app never holds: an app answers `403` whatever it was granted. The figures cover the workspaces the person administers. A parameter the route does not know answers `422`.
+</Info>
+
+## Query parameters {#query}
+
+<ParamField query="workspaceId" type="string">
+    Only this workspace, for its admin. Without it every workspace the person administers counts.
+</ParamField>
+
+<ParamField query="from" type="string">
+    Start of the period, ISO 8601. Default 30 days before `to`.
+</ParamField>
+
+<ParamField query="to" type="string">
+    End of the period, ISO 8601. Default now.
+</ParamField>
+
+## Response {#response}
+
+Status `200`. The period is at most 366 days.
+
+<ResponseField name="data.from, data.to" type="string" required>
+    The period the figures cover.
+</ResponseField>
+
+<ResponseField name="data.workspaceCount, data.activeFlows" type="integer" required>
+    How many workspaces and enabled flows the figures cover.
+</ResponseField>
+
+<ResponseField name="data.runsSucceeded, data.runsFailed" type="integer" required>
+    Runs in the period by result.
+</ResponseField>
+
+<ResponseField name="data.averageDurationMs" type="number" required>
+    The average run duration in milliseconds.
+</ResponseField>
+
+<ResponseField name="data.agentSteps, data.aiTokens" type="integer" required>
+    Agent steps and AI tokens used.
+</ResponseField>
+
+<ResponseField name="data.series" type="object[]" required>
+    The figures per day.
+</ResponseField>
+
+<ResponseField name="data.topPlugs" type="object[]" required>
+    `plugName` and `runs` of the most used plugs.
+</ResponseField>
+
+<ResponseField name="data.builders" type="object[]" required>
+    `userId`, `name`, `versionsSaved` and `flowsPublished` of the people who built flows.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/automation/analytics?from=2026-11-01T00:00:00Z&to=2026-12-01T00:00:00Z" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>

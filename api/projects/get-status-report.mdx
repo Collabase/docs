@@ -1,0 +1,50 @@
+---
+title: "Get a status report"
+description: "One status report with its sections and figures."
+api: "GET /api/v1/projects/{projectId}/status-reports/{reportId}"
+---
+
+<Info>
+    Scope `projects:read`. The key acts as the person who issued it. While the status report feature is off, the call answers `404`. A project the person cannot open answers `404`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="projectId" type="string" required>
+    The project.
+</ParamField>
+
+<ParamField path="reportId" type="string" required>
+    The report. An unknown report answers `404`.
+</ParamField>
+
+The call takes no query parameters; an unknown one answers `422`.
+
+## Response {#response}
+
+The fields of an entry of [List status reports](/api/projects/list-status-reports) (without `isCurrent`), plus:
+
+<ResponseField name="data.sections" type="object" required>
+    The report texts: `overview`, `objectiveAssessment`, `results`, `effort`, `costs`, `schedule`, `problemsMeasures`, `risks`, `outlook` and `managementAttentionReason`.
+</ResponseField>
+
+<ResponseField name="data.figures" type="object | null" required>
+    The figures of the report. Frozen once the report is approved and live before; `figuresFrozen` tells which. Cost figures are left out for a person who may not see costs (`canViewCosts`).
+</ResponseField>
+
+<ResponseField name="data.reviewerName" type="string | null" required>
+    The reviewer; `reviewedAt` and `reviewComment` hold the decision.
+</ResponseField>
+
+<ResponseField name="data.projectId" type="string" required>
+    The project; `createdAt` holds when the report was opened.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/projects/clx0proj01/status-reports/clx0rept01" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>

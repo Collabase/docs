@@ -1,0 +1,62 @@
+---
+title: "Move work items to another type"
+description: "Move every work item of an offered type to another type and stop offering the first."
+api: "POST /api/v1/projects/{projectId}/task-types/{taskTypeId}/rehome"
+---
+
+<Info>
+    Scope `projects:admin`, which apps never receive. The person who issued the key needs the right to manage the project settings. A project that follows a template answers `409 PROJECT_LOCKED_BY_TEMPLATE` on a change to a part the template owns: detach it first. A project the person cannot open answers `404`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="projectId" type="string" required>
+    The project.
+</ParamField>
+
+<ParamField path="taskTypeId" type="string" required>
+    The type the work items move away from. A type the project does not offer answers `404`.
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="targetTaskTypeId" type="string" required>
+    The type they move to. It must differ from the first (`422 TASK_TYPE_REHOME_SAME`), be offered by the project and not be phased out (`422 TASK_TYPE_REHOME_TARGET_INVALID`).
+</ParamField>
+
+No other field is accepted.
+
+## Response {#response}
+
+Status `200`.
+
+<ResponseField name="data.moved" type="number" required>
+    The number of work items moved, archived items and sub-items included.
+</ResponseField>
+
+<ResponseField name="data.removed" type="boolean" required>
+    Whether the first type is no longer offered.
+</ResponseField>
+
+The status of a moved item follows the workflow of the target: the same status when the target has it, otherwise the first of the same category, otherwise the first of the workflow. Everything runs in one transaction.
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/projects/clx0proj01/task-types/clx0type01/rehome" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{ "targetTaskTypeId": "clx0type02" }'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": { "moved": 12, "removed": true }
+}
+```
+
+</ResponseExample>

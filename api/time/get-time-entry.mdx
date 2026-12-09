@@ -1,0 +1,59 @@
+---
+title: "Get a time entry"
+description: "Read one of the token owner's own time entries."
+api: "GET /api/v1/time-entries/{id}"
+---
+
+<Info>
+    Scope `time:read`. A time entry books a span of time on a work item, a project or a team. The rights are those of the app: the token owner books on work items and projects they may book on, and a locked timesheet period refuses a change with `403`. An entry of another person answers `404`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="id" type="string" required>
+    The `id` of the time entry.
+</ParamField>
+
+## Response {#response}
+
+<ResponseField name="data" type="object" required>
+    The time entry: `id`, `startTime`, `endTime`, `duration` in minutes, `billable`, `billablePercent`, `description`, the ids of user, work item, project, team and account, the related `Project`, `ProjectTask` and `TimeAccount`, and the `WorklogAttributeValue` list.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/time-entries/clx0time001" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "id": "clx0time001",
+        "startTime": "2026-12-08T09:00:00.000Z",
+        "endTime": "2026-12-08T10:30:00.000Z",
+        "duration": 90,
+        "billable": true,
+        "billablePercent": 100,
+        "description": null,
+        "userId": "clx0user01",
+        "taskId": "clx0task001",
+        "projectId": null,
+        "teamId": null,
+        "accountId": null,
+        "ProjectTask": {
+            "id": "clx0task001",
+            "key": "WEB-41",
+            "title": "Check login flow"
+        },
+        "WorklogAttributeValue": []
+    }
+}
+```
+
+</ResponseExample>

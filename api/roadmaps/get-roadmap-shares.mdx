@@ -1,0 +1,56 @@
+---
+title: "Get who a roadmap is shared with"
+description: "The shares of a roadmap and the level of the person."
+api: "GET /api/v1/roadmaps/{roadmapId}/shares"
+---
+
+<Info>
+    Scope `roadmaps:admin`, which an app never holds: an app answers `403` whatever it was granted. A roadmap the person cannot open answers `404 NOT_FOUND`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="roadmapId" type="string" required>
+    The ID of the roadmap.
+</ParamField>
+
+## Response {#response}
+
+The route takes no query parameters.
+
+<ResponseField name="data.shares" type="object[]" required>
+    `kind` (`USER`, `GROUP`, `SPACE`, `PROJECT` or `ALL`), `targetId`, `level` (`VIEW` or `EDIT`) and `label` of each share.
+</ResponseField>
+
+<ResponseField name="data.level" type="string" required>
+    `EDIT` or `VIEW`, the level of the person.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/roadmaps/clx0road01/shares" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "shares": [
+            {
+                "kind": "USER",
+                "targetId": "clx0user02",
+                "level": "EDIT",
+                "label": "Grace Example"
+            }
+        ],
+        "level": "EDIT"
+    }
+}
+```
+
+</ResponseExample>

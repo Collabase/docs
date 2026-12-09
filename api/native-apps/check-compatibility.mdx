@@ -1,0 +1,56 @@
+---
+title: "Check compatibility"
+description: "Ask the server whether it works with an app, before the sign-in."
+api: "GET /api/v1/handshake"
+---
+
+<Info>
+  The call needs no token. It is limited per IP address like the other open API calls and answers `500` when the server cannot read its settings, never `allowed: true`.
+</Info>
+
+## Response {#response}
+
+Status `200`. The app compares the versions itself (`MAJOR.MINOR.PATCH`): it shows a message when `serverVersion` is older than the app needs, when the app is older than `minVersion`, or when `allowed` is `false`.
+
+<ResponseField name="data.serverVersion" type="string" required>
+  The version of the server, the same one the login page shows in its footer.
+</ResponseField>
+
+<ResponseField name="data.clients.ios.minVersion" type="string" required>
+  The oldest Collabase iOS app version this server expects.
+</ResponseField>
+
+<ResponseField name="data.clients.ios.allowed" type="boolean" required>
+  `false` when an administrator switched the Collabase mobile apps off. The value changes at once.
+</ResponseField>
+
+<ResponseField name="data.capabilities" type="string[]" required>
+  Names of optional functions this server offers. Empty for now.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/handshake"
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "serverVersion": "1.3.0",
+        "clients": {
+            "ios": {
+                "minVersion": "1.0.0",
+                "allowed": true
+            }
+        },
+        "capabilities": []
+    }
+}
+```
+
+</ResponseExample>

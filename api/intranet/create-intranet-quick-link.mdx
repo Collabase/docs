@@ -1,0 +1,79 @@
+---
+title: "Create a quick link"
+description: "Add a quick link to the intranet."
+api: "POST /api/v1/intranet/quick-links"
+---
+
+<Info>
+  Scope `intranet:write`. The person who issued the token needs the Intranet admin role. Without it, or without the Intranet app, the call answers `404 NOT_FOUND`, as if the intranet did not exist.
+</Info>
+
+## Body parameters {#body}
+
+Unknown fields answer `422 VALIDATION_ERROR`.
+
+<ParamField body="title" type="string" required>
+  1 to 200 characters.
+</ParamField>
+
+<ParamField body="url" type="string" required>
+  An in-app path such as `/pages` or a `http(s)` address.
+</ParamField>
+
+<ParamField body="icon" type="string | null">
+  At most 100 characters.
+</ParamField>
+
+<ParamField body="imageUrl" type="string | null">
+  An in-app path or a `http(s)` address.
+</ParamField>
+
+<ParamField body="description" type="string | null">
+  At most 500 characters.
+</ParamField>
+
+<ParamField body="order" type="integer">
+  Position, 0 to 10000.
+</ParamField>
+
+<ParamField body="openInNew" type="boolean">
+  Whether the link opens in a new tab.
+</ParamField>
+
+## Response {#response}
+
+Status `201` with the new link.
+
+<ResponseField name="data" type="object" required>
+  `id`, `title`, `url`, `icon`, `imageUrl`, `description`, `order` and `openInNew`.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/intranet/quick-links" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"title": "Time sheet", "url": "/time"}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 201
+{
+    "data": {
+        "id": "clx0link01",
+        "title": "Time sheet",
+        "url": "/time",
+        "icon": null,
+        "imageUrl": null,
+        "description": null,
+        "order": 0,
+        "openInNew": false
+    }
+}
+```
+
+</ResponseExample>

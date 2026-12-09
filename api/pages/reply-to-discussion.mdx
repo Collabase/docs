@@ -1,0 +1,44 @@
+---
+title: "Reply to a discussion"
+description: "Add a reply to an inline comment thread."
+api: "POST /api/v1/pages/{id}/discussions/{threadId}/replies"
+---
+
+<Info>
+    Reading needs `docs:read`, every other call `docs:write`. The key acts as the person who issued it. A page the owner may not open answers `404`. Starting a thread, replying and resolving need the comment right in the space (`403` without it). Unknown fields answer `422`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="id" type="string" required>
+    The `id` of the page, as returned by [List pages](/api/pages/list-pages).
+</ParamField>
+
+<ParamField path="threadId" type="string" required>
+    The `id` of the thread, as returned by [List discussions](/api/pages/list-discussions).
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="content" type="array" required>
+    The reply as Plate JSON, at most 64 KB.
+</ParamField>
+
+<ParamField body="id" type="string">
+    A token of 8 to 64 characters that you choose. Sending the same `id` again returns the stored reply and writes nothing.
+</ParamField>
+
+## Response {#response}
+
+Status `201` with the reply.
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/pages/clx0page01/discussions/thread-0001/replies" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"content": [{"type": "p", "children": [{"text": "Yes, it is final."}]}]}'
+```
+
+</RequestExample>

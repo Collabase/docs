@@ -1,0 +1,48 @@
+---
+title: "Get the project profile"
+description: "The field definitions, values, dates and people of the project profile."
+api: "GET /api/v1/projects/{projectId}/profile"
+---
+
+<Info>
+    Scope `projects:read`. The person who issued the key needs the right to see the project's work items. A project the person cannot open answers `404`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="projectId" type="string" required>
+    The project.
+</ParamField>
+
+The call takes no query parameters; an unknown one answers `422`.
+
+## Response {#response}
+
+<ResponseField name="data.definitions" type="object[]" required>
+    The field definitions of the profile.
+</ResponseField>
+
+<ResponseField name="data.customFields" type="object" required>
+    The value of each field; sponsor and lead sit under the keys of their system fields.
+</ResponseField>
+
+<ResponseField name="data.startDate" type="string | null" required>
+    `YYYY-MM-DD` or `null`; `dueDate` likewise.
+</ResponseField>
+
+<ResponseField name="data.approach" type="string | null" required>
+    `classic` or `agile` when the template stands for a HERMES approach, otherwise `null`.
+</ResponseField>
+
+<ResponseField name="data.people" type="object[]" required>
+    Everyone the profile names: `id`, `name` and `image`.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/projects/clx0proj01/profile" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>

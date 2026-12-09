@@ -1,0 +1,65 @@
+---
+title: "Adopt a scenario"
+description: "Write the chosen overrides of a scenario into the roadmap, all or nothing."
+api: "POST /api/v1/roadmaps/{roadmapId}/scenarios/{scenarioId}/adopt"
+---
+
+<Info>
+    Scope `roadmaps:write`. The person needs the edit level on the roadmap: a roadmap they cannot open answers `404 NOT_FOUND`, one they may only view answers `403` on every change, and an id that belongs to another roadmap never opens anything. A body with a field the route does not know, or a value that does not fit, answers `422`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="roadmapId" type="string" required>
+    The ID of the roadmap.
+</ParamField>
+
+<ParamField path="scenarioId" type="string" required>
+    The ID of the scenario. It must belong to the roadmap.
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="changeIds" type="string[]" required>
+    The IDs of the overrides to adopt, from 1 to 500. Check them first with [Review a scenario](/api/roadmaps/review-scenario).
+</ParamField>
+
+<ParamField body="acceptBaseChanged" type="boolean">
+    Also adopt overrides whose base value has changed in the live plan since the scenario recorded them.
+</ParamField>
+
+## Response {#response}
+
+Status `200`. The overrides are written in one transaction.
+
+<ResponseField name="data.adopted" type="integer" required>
+    How many overrides were written.
+</ResponseField>
+
+<ResponseField name="data.skipped" type="integer" required>
+    How many were left out.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/roadmaps/clx0road01/scenarios/clx0scen01/adopt" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{ "changeIds": ["clx0chan01"] }'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "adopted": 1,
+        "skipped": 0
+    }
+}
+```
+
+</ResponseExample>

@@ -1,0 +1,54 @@
+---
+title: "Check guest access before a move"
+description: "How many projects' guests would read a page after it moves to another place."
+api: "GET /api/v1/pages/{id}/guest-share/move-warning"
+---
+
+<Info>
+    Scope `docs:admin`. Apps never receive an admin scope, so only the token of a person can call this. The key acts as the person who issued it. A page the owner may not open answers `404`. The owner needs the right to edit the page (`403` without it). Unknown fields answer `422`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="id" type="string" required>
+    The `id` of the page, as returned by [List pages](/api/pages/list-pages).
+</ParamField>
+
+## Query parameters {#query}
+
+<ParamField query="spaceId" type="string" required>
+    The `id` of the space the page would move to.
+</ParamField>
+
+<ParamField query="parentId" type="string">
+    The `id` of the page it would move under. Leave it out for the top level of the space.
+</ParamField>
+
+## Response {#response}
+
+Nothing is moved.
+
+<ResponseField name="data.projects" type="number" required>
+    The number of projects whose guests would read the page after the move.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/pages/clx0page01/guest-share/move-warning?spaceId=clx0space02&parentId=clx0page09" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "projects": 1
+    }
+}
+```
+
+</ResponseExample>

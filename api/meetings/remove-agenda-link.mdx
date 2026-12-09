@@ -1,0 +1,50 @@
+---
+title: "Remove a link from an agenda item"
+description: "Remove the link of a work item or page from an agenda item; the target stays."
+api: "DELETE /api/v1/meetings/{meetingId}/links/{linkId}"
+---
+
+<Info>
+  Scope `meetings:write`. The rights are those of the app: organizers and co-organizers manage a meeting, participants only what the meeting lets them. A meeting the token owner may not see answers `404`. A body with unknown fields answers `422`. Needs the right to edit the agenda. The meeting must not be closed or cancelled (`409 MEETING_NOT_WRITABLE`).
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="meetingId" type="string" required>
+  The meeting.
+</ParamField>
+
+<ParamField path="linkId" type="string" required>
+  The link.
+</ParamField>
+
+
+
+## Response {#response}
+
+Status `200` with the id of the link. The work item or page stays. An unknown link answers `404`.
+
+<ResponseField name="data.id" type="string" required>
+  The removed link.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X DELETE "https://your-collabase.ch/api/v1/meetings/cm2meet0001abcd/links/cm3link0001" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "data": {
+    "id": "cm3link0001"
+  }
+}
+```
+
+</ResponseExample>

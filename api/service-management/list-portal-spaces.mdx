@@ -1,0 +1,38 @@
+---
+title: "List spaces for the portal knowledge base"
+description: "The spaces the person may read, for choosing the knowledge base of a portal."
+api: "GET /api/v1/service-management/portal-spaces"
+---
+
+<Info>
+  Scope `service:read`. The call follows the rights of the person who issued the key. Without the Service Management app the call answers `404`, so the app does not reveal itself.
+</Info>
+
+## Response {#response}
+
+Status `200` with up to 500 spaces by name, each with `id`, `name` and `slug`.
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/service-management/portal-spaces" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": [
+        {
+            "id": "clx0space01",
+            "name": "Help centre",
+            "slug": "help"
+        }
+    ]
+}
+```
+
+</ResponseExample>

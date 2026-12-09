@@ -1,0 +1,78 @@
+---
+title: "Open a portfolio report"
+description: "Open the report of a period, or its next revision once the previous one is approved."
+api: "POST /api/v1/portfolios/{portfolioId}/reports"
+---
+
+<Info>
+    Scope `portfolios:write`. The key acts as the person who issued it. A guest or a service account sees no portfolio and gets `404`; rows come only from projects the person may open, and money only where they may see costs. While the portfolios module is off every call answers `404`. Needs the right to manage the portfolio.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="portfolioId" type="string" required>
+    The `id` of the portfolio, as returned by [List portfolios](/api/portfolios/list-portfolios).
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="year" type="integer" required>
+    The year of the period.
+</ParamField>
+
+<ParamField body="month" type="integer" required>
+    The month of the period, `1` to `12`.
+</ParamField>
+
+## Response {#response}
+
+Status `201` with the draft. The first report starts from the texts of the latest approved report before it; a correction is the next revision. A report of the period that is not approved yet answers `409` `REPORT_EXISTS`. Unknown fields in the body answer `422`.
+
+<ResponseField name="data" type="object" required>
+    The report: `id`, `portfolioId`, `year`, `month`, `revision`, `status` (`DRAFT`, `SUBMITTED`, `APPROVED` or `REJECTED`), `health`, `healthOverridden`, `managementAttention`, `sections`, `authorId`, `reviewerId`, `reviewedAt`, `reviewComment`, `submittedAt`, `approvedAt`, `figures` and `figuresFrozen`. The figures are narrowed to the projects and money the reader may see.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/portfolios/clx0port001/reports" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"year": 2026, "month": 11}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 201
+{
+    "data": {
+        "id": "clx0prep001",
+        "year": 2026,
+        "month": 11,
+        "revision": 1,
+        "status": "DRAFT",
+        "health": "ON_TRACK",
+        "healthOverridden": false,
+        "managementAttention": false,
+        "supersedesId": null,
+        "supersededById": null,
+        "submittedAt": null,
+        "approvedAt": null,
+        "updatedAt": "2026-12-01T09:00:00.000Z",
+        "portfolioId": "clx0port001",
+        "sections": {},
+        "authorId": "clx0user01",
+        "reviewerId": null,
+        "reviewedAt": null,
+        "reviewComment": null,
+        "createdAt": "2026-12-01T09:00:00.000Z",
+        "figures": null,
+        "figuresFrozen": false,
+        "canViewCosts": true
+    }
+}
+```
+
+</ResponseExample>

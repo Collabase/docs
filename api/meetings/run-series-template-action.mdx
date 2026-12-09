@@ -1,0 +1,54 @@
+---
+title: "Save, apply or dismiss the series template"
+description: "Work on the agenda template of a meeting series from one of its occurrences."
+api: "POST /api/v1/meetings/{meetingId}/series-template"
+---
+
+<Info>
+  Scope `meetings:write`. The token owner needs the right to edit the meeting; it must not be closed or cancelled (`409 MEETING_NOT_WRITABLE`). A meeting that belongs to no series answers `409`. A meeting the token owner may not see answers `404`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="meetingId" type="string" required>
+  The meeting.
+</ParamField>
+
+
+
+## Body parameters {#body}
+
+<ParamField body="action" type="string" required>
+  `save` stores the agenda of this occurrence as the series template, `apply` takes in the newer series template, `dismiss` keeps this occurrence as it is and stops offering the newer template.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with the id of the meeting. A body with other fields, or without `action`, answers `422`. A concurrent change of the series template answers `409 CONFLICT`.
+
+<ResponseField name="data.id" type="string" required>
+  The meeting.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/meetings/cm2meet0001abcd/series-template" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"action":"save"}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "data": {
+    "id": "cm2meet0001abcd"
+  }
+}
+```
+
+</ResponseExample>

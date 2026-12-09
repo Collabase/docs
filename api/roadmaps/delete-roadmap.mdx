@@ -1,0 +1,40 @@
+---
+title: "Delete a roadmap"
+description: "Move a roadmap to the deleted section."
+api: "DELETE /api/v1/roadmaps/{roadmapId}"
+---
+
+<Info>
+    Scope `roadmaps:admin`, which an app never holds: an app answers `403` whatever it was granted. A roadmap the person cannot open answers `404 NOT_FOUND`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="roadmapId" type="string" required>
+    The ID of the roadmap.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with `{ "data": { "success": true } }`. The roadmap stays restorable for 30 days; [restore it](/api/roadmaps/restore-roadmap) before then.
+
+<RequestExample>
+
+```bash cURL
+curl -X DELETE "https://your-collabase.ch/api/v1/roadmaps/clx0road01" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "success": true
+    }
+}
+```
+
+</ResponseExample>

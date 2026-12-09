@@ -1,0 +1,54 @@
+---
+title: "Rerate a space risk"
+description: "Change the probability and the impact of a risk."
+api: "PATCH /api/v1/spaces/{spaceId}/risks/{objectId}"
+---
+
+<Info>
+    Scope `spaces:admin`, which an app never receives, so the call is for personal keys. The key acts as the person who issued it. A space the person cannot view answers `404`. A body with an unknown field answers `422`. People are named by `id` only; no call looks a person up by mail address. It needs the right to edit any work item in the space. Risk calls answer `404` while the risk module is off. The binding is read from the space, never from the body.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="spaceId" type="string" required>
+    The `id` of the space, as returned by [List spaces](/api/spaces/list-spaces).
+</ParamField>
+
+<ParamField path="objectId" type="string" required>
+    The `id` of the risk, as returned by [Get space risk register](/api/spaces/get-space-risks).
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="probability" type="integer" required>
+    The probability, 1 to 3.
+</ParamField>
+
+<ParamField body="impact" type="integer" required>
+    The impact, 1 to 3.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with `{ "data": { "success": true } }`. An object that is no risk of the register answers `404`.
+
+<RequestExample>
+
+```bash cURL
+curl -X PATCH "https://your-collabase.ch/api/v1/spaces/clx0space01/risks/clx0risk001" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"probability": 3, "impact": 3}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "success": true
+}
+```
+
+</ResponseExample>

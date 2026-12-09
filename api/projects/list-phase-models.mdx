@@ -1,0 +1,57 @@
+---
+title: "List importable phase models"
+description: "The phase models a project can import, each with its phases and gates."
+api: "GET /api/v1/projects/{projectId}/phases/import"
+---
+
+<Info>
+    Scope `projects:read`. The person who issued the key needs the right to see the project's work items. The module gate that switches the project phases also switches this call: while it is off, it answers `404`. A project the person cannot open answers `404`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="projectId" type="string" required>
+    The project.
+</ParamField>
+
+The call takes no query parameters; an unknown one answers `422`.
+
+## Response {#response}
+
+<ResponseField name="data.items" type="object[]" required>
+    Up to 100 published templates that carry phases and that the space may use: `id`, `name`, `description`, `icon`, `isSystem`, `phaseCount` and `phases`, each with the `name` of the phase and the `gateName` that closes it (or `null`).
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/projects/clx0proj01/phases/import" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "items": [
+            {
+                "id": "clx0tmpl01",
+                "name": "Stage gate",
+                "description": null,
+                "icon": "milestone",
+                "isSystem": true,
+                "phaseCount": 2,
+                "phases": [
+                    { "name": "Initiation", "gateName": "Initiation gate" },
+                    { "name": "Delivery", "gateName": null }
+                ]
+            }
+        ]
+    }
+}
+```
+
+</ResponseExample>

@@ -1,0 +1,44 @@
+---
+title: "Delete a comment on a gadget"
+description: "Delete a comment. Its author or whoever may edit the dashboard may."
+api: "DELETE /api/v1/dashboards/gadgets/{gadgetId}/comments/{commentId}"
+---
+
+<Info>
+    Scope `dashboards:write`. The key acts as the person who issued it, on free dashboards only. A dashboard or gadget that person may not read, and the gadgets of a home, answer `404 NOT_FOUND`. Changing a dashboard also needs the right to edit it. Unknown fields answer `422 VALIDATION_ERROR`. The author of the comment or whoever may edit the dashboard may delete it.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="gadgetId" type="string" required>
+    The ID of the gadget.
+</ParamField>
+
+<ParamField path="commentId" type="string" required>
+    The ID of the comment. It must belong to the gadget.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with `{ "data": { "success": true } }`.
+
+<RequestExample>
+
+```bash cURL
+curl -X DELETE "https://your-collabase.ch/api/v1/dashboards/gadgets/clx0gadg01/comments/clx0comm01" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "success": true
+    }
+}
+```
+
+</ResponseExample>

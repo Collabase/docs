@@ -1,0 +1,70 @@
+---
+title: "List move targets"
+description: "List the projects the person may create work items in, one page at a time."
+api: "GET /api/v1/tasks/move-targets"
+---
+
+<Info>
+    Scope `tasks:read`. The key acts as the person who issued it. Only projects where that person may create work items are listed, so neither a move nor a batch offers a target it would refuse.
+</Info>
+
+## Query parameters {#query}
+
+<ParamField query="search" type="string">
+    Narrows the list by project name, up to 200 characters.
+</ParamField>
+
+<ParamField query="cursor" type="string">
+    The `nextCursor` of the previous page. Leave it out for the first page. A value the API did not hand out answers `400`.
+</ParamField>
+
+<ParamField query="take" type="integer">
+    Rows per page, at most `100`. Default `20`.
+</ParamField>
+
+## Response {#response}
+
+Projects across every Space the person can reach.
+
+<ResponseField name="data.items" type="object[]" required>
+    The projects the person may create work items in, by name: `id`, `name`, `slug`, `key`, `icon`, `spaceId` and the `Space` (`name`, `slug`).
+</ResponseField>
+
+<ResponseField name="data.nextCursor" type="string | null" required>
+    Pass it as `cursor` to read the next page. `null` on the last page.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/tasks/move-targets?search=web&take=2" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "items": [
+            {
+                "id": "clx0proj01",
+                "name": "Website relaunch",
+                "slug": "website-relaunch",
+                "key": "WEB",
+                "icon": "🌐",
+                "spaceId": "clx0space01",
+                "Space": {
+                    "name": "Company",
+                    "slug": "company"
+                }
+            }
+        ],
+        "nextCursor": null
+    }
+}
+```
+
+</ResponseExample>

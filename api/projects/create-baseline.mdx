@@ -1,0 +1,60 @@
+---
+title: "Create a baseline"
+description: "Freeze the dates of every work item and milestone of a project as a baseline."
+api: "POST /api/v1/projects/{projectId}/baselines"
+---
+
+<Info>
+    Scope `projects:write`. The person who issued the key needs the right to manage the project. A project the person cannot open answers `404`. The first baseline of a project becomes the active one.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="projectId" type="string" required>
+    The project.
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="name" type="string" required>
+    The name of the baseline, 1 to 120 characters.
+</ParamField>
+
+<ParamField body="description" type="string">
+    An optional description, up to 2000 characters.
+</ParamField>
+
+No other field is accepted.
+
+## Response {#response}
+
+Status `201` with the baseline in the shape of [List baselines](/api/projects/list-baselines). A project with too many items answers `400 BASELINE_TOO_LARGE`; one at its baseline limit answers `409 BASELINE_LIMIT_REACHED`.
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/projects/clx0proj01/baselines" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{ "name": "Kickoff plan" }'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 201
+{
+    "data": {
+        "id": "clx0base01",
+        "name": "Kickoff plan",
+        "description": null,
+        "isActive": true,
+        "capturedAt": "2026-11-05T09:00:00.000Z",
+        "capturedBy": { "id": "clx0user01", "name": "Anna Keller" },
+        "taskCount": 42
+    }
+}
+```
+
+</ResponseExample>

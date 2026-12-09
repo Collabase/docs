@@ -1,0 +1,61 @@
+---
+title: "Get the portfolio board"
+description: "Read the cards of a portfolio's projects by project and status category."
+api: "GET /api/v1/portfolios/board"
+---
+
+<Info>
+    Scope `portfolios:read`. The key acts as the person who issued it. A guest or a service account sees no portfolio and gets `404`; rows come only from projects the person may open, and money only where they may see costs. While the portfolios module is off every call answers `404`. Only cards from projects the person may open appear.
+</Info>
+
+## Query parameters {#query}
+
+<ParamField query="portfolioId" type="string" required>
+    The portfolio whose projects are shown.
+</ParamField>
+
+<ParamField query="cqlText" type="string">
+    A query that narrows the cards, up to 4,000 characters. A query that cannot run answers `422`.
+</ParamField>
+
+## Response {#response}
+
+<ResponseField name="data.columns" type="object[]" required>
+    The status categories as columns.
+</ResponseField>
+
+<ResponseField name="data.lanes" type="object[]" required>
+    One lane per project with its cards by category.
+</ResponseField>
+
+<ResponseField name="data.truncatedCells" type="object[]" required>
+    The cells that hold more cards than were returned.
+</ResponseField>
+
+<ResponseField name="data.truncated" type="boolean" required>
+    `true` when the work item cap or the query cap was hit and cards are missing beyond the listed cells.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/portfolios/board?portfolioId=clx0port001" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "columns": [],
+        "lanes": [],
+        "truncatedCells": [],
+        "truncated": false
+    }
+}
+```
+
+</ResponseExample>

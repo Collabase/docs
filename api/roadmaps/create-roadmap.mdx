@@ -1,0 +1,51 @@
+---
+title: "Create a roadmap"
+description: "Create a roadmap owned by the person behind the key."
+api: "POST /api/v1/roadmaps"
+---
+
+<Info>
+    Scope `roadmaps:write`. The roadmap is owned by the person who issued the key and starts with the default statuses, relation types and one lane. Guests and service accounts create none and answer `403`. A body with a field the route does not know answers `422`.
+</Info>
+
+## Body parameters {#body}
+
+<ParamField body="name" type="string" required>
+    1 to 120 characters.
+</ParamField>
+
+<ParamField body="description" type="string">
+    Up to 2000 characters.
+</ParamField>
+
+## Response {#response}
+
+Status `201` with the roadmap: `id`, `name`, `description`, `ownerId`, `createdAt` and `updatedAt`. Creating is not idempotent: two calls create two roadmaps.
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/roadmaps" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{ "name": "Product 2027" }'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 201
+{
+    "data": {
+        "id": "clx0road01",
+        "name": "Product 2027",
+        "description": null,
+        "ownerId": "clx0user01",
+        "createdAt": "2026-12-01T09:00:00.000Z",
+        "updatedAt": "2026-12-01T09:00:00.000Z"
+    }
+}
+```
+
+</ResponseExample>

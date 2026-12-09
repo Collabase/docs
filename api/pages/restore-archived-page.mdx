@@ -1,0 +1,40 @@
+---
+title: "Restore an archived page"
+description: "Take an archived page out of the archive."
+api: "POST /api/v1/pages/{id}/restore"
+---
+
+<Info>
+    Scope `docs:write`. The key acts as the person who issued it. A page the owner may not open answers `404`. It needs the archive right of the space (`403` without it).
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="id" type="string" required>
+    The `id` of the page, as returned by [List pages](/api/pages/list-pages).
+</ParamField>
+
+## Response {#response}
+
+Status `200` with `{ "data": { "success": true } }`.
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/pages/clx0page01/restore" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "success": true
+    }
+}
+```
+
+</ResponseExample>

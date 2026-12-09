@@ -1,0 +1,71 @@
+---
+title: "Override the health of a portfolio"
+description: "Override the light of a programme with a reason, or reset it."
+api: "PUT /api/v1/portfolios/{portfolioId}/health"
+---
+
+<Info>
+    Scope `portfolios:write`. The key acts as the person who issued it. A guest or a service account sees no portfolio and gets `404`; rows come only from projects the person may open, and money only where they may see costs. While the portfolios module is off every call answers `404`. Needs the right to manage the portfolio.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="portfolioId" type="string" required>
+    The `id` of the portfolio, as returned by [List portfolios](/api/portfolios/list-portfolios).
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="health" type="string | null" required>
+    `ON_TRACK`, `AT_RISK` or `OFF_TRACK`. `null` resets the override.
+</ParamField>
+
+<ParamField body="reason" type="string">
+    Why the light is overridden, 1 to the reason limit. Required with a light, otherwise the answer is `422` `REASON_REQUIRED`.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with the health after the change. Unknown fields in the body answer `422`.
+
+<ResponseField name="data.derived" type="string | null" required>
+    The worst light of the latest approved reports of every project below: `ON_TRACK`, `AT_RISK` or `OFF_TRACK`. `null` without any report.
+</ResponseField>
+
+<ResponseField name="data.override" type="object | null" required>
+    The manual override with `health`, `reason`, `byName` and `at`. `null` when there is none.
+</ResponseField>
+
+<ResponseField name="data.effective" type="string | null" required>
+    The light that counts: the override when set, otherwise the derived one.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X PUT "https://your-collabase.ch/api/v1/portfolios/clx0port001/health" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"health": "AT_RISK", "reason": "Supplier delay"}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "derived": "ON_TRACK",
+        "override": {
+            "health": "AT_RISK",
+            "reason": "Supplier delay",
+            "byName": "Anna Muster",
+            "at": "2026-12-09T08:00:00.000Z"
+        },
+        "effective": "AT_RISK"
+    }
+}
+```
+
+</ResponseExample>

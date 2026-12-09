@@ -1,0 +1,82 @@
+---
+title: "Share a list"
+description: "Share a CRM list with a person or a group, or change their right to edit."
+api: "POST /api/v1/crm/lists/{id}/shares"
+---
+
+<Info>
+  Scope `crm:write`. Only the owner of the list shares it. The token owner follows the CRM roles. A list another person keeps private answers `404`. A body with an unknown property answers `422`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="id" type="string" required>
+  The list.
+</ParamField>
+
+
+
+## Body parameters {#body}
+
+<ParamField body="userId" type="string">
+  The person. Give exactly one of `userId` and `groupId`. The owner cannot be named (`409`).
+</ParamField>
+
+<ParamField body="groupId" type="string">
+  The group.
+</ParamField>
+
+<ParamField body="canEdit" type="boolean" default="false">
+  Whether they may add and remove entries and set values.
+</ParamField>
+
+## Response {#response}
+
+Status `201` with the share. Sharing again with the same person or group changes their `canEdit`. The list becomes `SHARED`. A list holds up to 200 shares; one more answers `422`.
+
+<ResponseField name="data.id" type="string" required>
+  The share. Withdraw it with [Withdraw a list share](/api/crm/unshare-list).
+</ResponseField>
+
+<ResponseField name="data.userId" type="string | null" required>
+  The person, or `null` for a group.
+</ResponseField>
+
+<ResponseField name="data.groupId" type="string | null" required>
+  The group, or `null` for a person.
+</ResponseField>
+
+<ResponseField name="data.canEdit" type="boolean" required>
+  Whether they may edit.
+</ResponseField>
+
+<ResponseField name="data.name" type="string | null" required>
+  Their name.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/crm/lists/cm3list001/shares" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"groupId":"cm1group01","canEdit":true}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 201
+{
+  "data": {
+    "id": "cm3share001",
+    "userId": null,
+    "groupId": "cm1group01",
+    "canEdit": true,
+    "name": "Sales"
+  }
+}
+```
+
+</ResponseExample>

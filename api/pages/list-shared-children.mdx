@@ -1,0 +1,49 @@
+---
+title: "List the pages of a shared folder"
+description: "The pages directly inside a shared folder, for a guest who may read it."
+api: "GET /api/v1/pages/{id}/shared-children"
+---
+
+<Info>
+    Scope `docs:read`. The key acts as the person who issued it. Anything the caller may not read, including a page that does not exist, answers `404`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="id" type="string" required>
+    The `id` of the shared folder page.
+</ParamField>
+
+## Response {#response}
+
+`data` holds the pages directly inside the folder.
+
+<ResponseField name="data" type="object[]" required>
+    Each entry has `id`, `title`, `icon` and `type`.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/pages/clx0page01/shared-children" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": [
+        {
+            "id": "clx0page02",
+            "title": "Brand guide",
+            "icon": null,
+            "type": "STANDARD"
+        }
+    ]
+}
+```
+
+</ResponseExample>

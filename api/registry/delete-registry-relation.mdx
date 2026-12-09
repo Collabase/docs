@@ -1,0 +1,44 @@
+---
+title: "Delete a registry relation"
+description: "Delete a relation together with its two link fields."
+api: "DELETE /api/v1/registry/schemas/{schemaId}/relations/{relationId}"
+---
+
+<Info>
+    Scope `registry:write`. The key acts as the person who issued it. The scope only narrows what that person may do. A schema the person may not open answers `404`; a missing role answers `403`. Unknown fields answer `422`. Changing the structure needs the editor role in the schema.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="schemaId" type="string" required>
+    The `id` of the schema, as returned by [List registry schemas](/api/registry/list-schemas).
+</ParamField>
+
+<ParamField path="relationId" type="string" required>
+    The `id` of the relation, as returned by [List registry relations](/api/registry/list-registry-relations).
+</ParamField>
+
+## Response {#response}
+
+Status `200` with `{ "data": { "success": true } }`.
+
+<RequestExample>
+
+```bash cURL
+curl -X DELETE "https://your-collabase.ch/api/v1/registry/schemas/clx0schema1/relations/clx0rel001" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "success": true
+    }
+}
+```
+
+</ResponseExample>

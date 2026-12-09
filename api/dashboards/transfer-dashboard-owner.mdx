@@ -1,0 +1,48 @@
+---
+title: "Hand a dashboard to another person"
+description: "Make another person who can already edit the dashboard its owner."
+api: "PUT /api/v1/dashboards/{id}/owner"
+---
+
+<Info>
+    Scope `dashboards:write`. The key acts as the person who issued it, on free dashboards only. A dashboard or gadget that person may not read, and the gadgets of a home, answer `404 NOT_FOUND`. Changing a dashboard also needs the right to edit it. Unknown fields answer `422 VALIDATION_ERROR`. Only the owner may hand the dashboard over, and never an app: an app token answers `403 NOT_AVAILABLE_TO_APPS`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="id" type="string" required>
+    The ID of the dashboard.
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="userId" type="string" required>
+    The new owner. They must already be able to edit the dashboard.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with `{ "data": { "success": true } }`. The previous owner keeps an edit share, and a public link that was open stops.
+
+<RequestExample>
+
+```bash cURL
+curl -X PUT "https://your-collabase.ch/api/v1/dashboards/clx0xxxx01/owner" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{ "userId": "clx0user02" }'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "success": true
+    }
+}
+```
+
+</ResponseExample>

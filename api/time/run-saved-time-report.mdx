@@ -1,0 +1,97 @@
+---
+title: "Run a saved time report"
+description: "Run the filters of a saved time report and read the drill-down report."
+api: "POST /api/v1/time-report-configs/{id}/run"
+---
+
+<Info>
+    Scopes `reports:read` and `time:read`. A saved report is a name with filters, owned by the person who made it. Everyone sees and changes their own; a system administrator sees all of them, an app never does. A report of someone else answers `404`. The run covers the own entries; with administrator reach it covers everything, never for an app.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="id" type="string" required>
+    The `id` of the saved report.
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="scopeType" type="string">
+    `space`, `project` or `account`.
+</ParamField>
+
+<ParamField body="spaceIds" type="string[]">
+    At most 100 ids.
+</ParamField>
+
+<ParamField body="projectIds" type="string[]">
+    At most 100 ids.
+</ParamField>
+
+<ParamField body="accountIds" type="string[]">
+    At most 100 ids.
+</ParamField>
+
+<ParamField body="teamIds" type="string[]">
+    At most 100 ids.
+</ParamField>
+
+<ParamField body="userIds" type="string[]">
+    At most 100 ids.
+</ParamField>
+
+<ParamField body="datePreset" type="string">
+    `thisWeek`, `lastWeek`, `thisMonth`, `lastMonth` or `custom`.
+</ParamField>
+
+<ParamField body="dateFrom" type="string">
+    `YYYY-MM-DD`.
+</ParamField>
+
+<ParamField body="dateTo" type="string">
+    `YYYY-MM-DD`.
+</ParamField>
+
+<ParamField body="billableOnly" type="boolean">
+    Only billable time.
+</ParamField>
+
+## Response {#response}
+
+The answer is the drill-down report of the app for these filters. All body fields are optional and the body itself may be left out. Fields you send replace the saved filters for this run only, nothing is stored. Unknown fields in the body answer `422`.
+
+<ResponseField name="data" type="object" required>
+    The report with its entries and summary.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/time-report-configs/clx0rcfg001/run" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"dateFrom": "2026-11-01", "dateTo": "2026-11-30", "datePreset": "custom"}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "entries": [],
+        "summary": {
+            "totalMinutes": 0,
+            "billableMinutes": 0,
+            "billablePercent": 0,
+            "entryCount": 0,
+            "amount": null,
+            "currency": null,
+            "unpricedEntryCount": 0
+        }
+    }
+}
+```
+
+</ResponseExample>

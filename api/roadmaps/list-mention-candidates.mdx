@@ -1,0 +1,34 @@
+---
+title: "List the people to mention in a roadmap comment"
+description: "The people who may be mentioned in a comment on an initiative of a roadmap."
+api: "GET /api/v1/roadmaps/{roadmapId}/mention-candidates"
+---
+
+<Info>
+    Scope `roadmaps:read`, plus `users:read`, which an app never holds. The list names no one the comment could not reach. A guest key sees no email addresses. A parameter the route does not know answers `422`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="roadmapId" type="string" required>
+    The ID of the roadmap.
+</ParamField>
+
+## Query parameters {#query}
+
+<ParamField query="q" type="string" required>
+    The typed text, trimmed, 1 to 100 characters.
+</ParamField>
+
+## Response {#response}
+
+A list of people with their names and avatars.
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/roadmaps/clx0road01/mention-candidates?q=ada" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>

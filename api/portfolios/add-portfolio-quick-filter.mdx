@@ -1,0 +1,70 @@
+---
+title: "Add a quick filter to a portfolio"
+description: "Add a quick filter from a query text or a saved filter."
+api: "POST /api/v1/portfolios/{portfolioId}/quick-filters"
+---
+
+<Info>
+    Scope `portfolios:write`. The key acts as the person who issued it. A guest or a service account sees no portfolio and gets `404`; rows come only from projects the person may open, and money only where they may see costs. While the portfolios module is off every call answers `404`. Needs the right to manage the portfolio.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="portfolioId" type="string" required>
+    The `id` of the portfolio, as returned by [List portfolios](/api/portfolios/list-portfolios).
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="name" type="string" required>
+    The label of the filter, up to the name limit of quick filters.
+</ParamField>
+
+<ParamField body="cqlText" type="string">
+    The query text. Give either `cqlText` or `searchFilterId`, not both.
+</ParamField>
+
+<ParamField body="searchFilterId" type="string">
+    The id of a saved filter. Give either `cqlText` or `searchFilterId`, not both.
+</ParamField>
+
+<ParamField body="order" type="number">
+    The position among the quick filters.
+</ParamField>
+
+## Response {#response}
+
+Status `201` with the quick filter. One of `cqlText` and `searchFilterId` is required, both answer `422`. Unknown fields in the body answer `422`.
+
+<ResponseField name="data" type="object" required>
+    The quick filter: `id`, `name`, `order`, `cqlText`, `searchFilterId`, `query` (the query as the person runs it, `null` when unavailable to them) and `unavailable` (`no_access` or `invalid`).
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/portfolios/clx0port001/quick-filters" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"name": "Overdue", "cqlText": "dueDate < now()"}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 201
+{
+    "data": {
+        "id": "clx0qf00001",
+        "name": "Overdue",
+        "order": 1,
+        "cqlText": "dueDate < now()",
+        "searchFilterId": null,
+        "query": "dueDate < now()",
+        "unavailable": null
+    }
+}
+```
+
+</ResponseExample>

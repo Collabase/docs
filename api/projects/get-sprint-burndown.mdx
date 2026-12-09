@@ -1,0 +1,46 @@
+---
+title: "Get the burndown of a sprint"
+description: "The burndown series of a sprint in the estimation method of the project."
+api: "GET /api/v1/projects/{projectId}/sprints/{sprintId}/burndown"
+---
+
+<Info>
+    Scope `sprints:read`. The key acts as the person who issued it and never goes beyond what that person may do in the space. A project the person cannot open answers `404`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="projectId" type="string" required>
+    The project.
+</ParamField>
+
+<ParamField path="sprintId" type="string" required>
+    The sprint, a UUID. An unknown sprint answers `404`.
+</ParamField>
+
+The call takes no query parameters; an unknown one answers `422`.
+
+## Response {#response}
+
+<ResponseField name="data" type="object[]" required>
+    One point per day: `day`, `remaining`, `ideal`, `completed` and `scope` (the total work in the sprint by that day, which rises when items are added after the start).
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/projects/clx0proj01/sprints/7f1c2d1e-0000-4000-8000-000000000001/burndown" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": [{ "day": "2026-11-02", "remaining": 21, "ideal": 21, "completed": 0, "scope": 21 }]
+}
+```
+
+</ResponseExample>

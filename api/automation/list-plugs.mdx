@@ -1,0 +1,48 @@
+---
+title: "List the plugs"
+description: "The plugs the editor offers, with their actions and inputs."
+api: "GET /api/v1/automation/plugs"
+---
+
+<Info>
+    Scope `automation:read`. The list includes plugs that are blocked, so old steps stay readable; a flag on each part says whether it can be picked. The route takes no parameters.
+</Info>
+
+## Response {#response}
+
+Status `200`.
+
+<ResponseField name="data.items" type="object[]" required>
+    `name`, `version`, `origin`, `displayName`, `logoUrl`, `logo`, `hasAuth`, `pickable`, `oauth`, and the `triggers` and `actions` of the plug with their names, display names, descriptions and inputs.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/automation/plugs" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "items": [
+            {
+                "name": "@collabase/piece-http",
+                "version": "1.0.0",
+                "origin": "CORE",
+                "displayName": "HTTP",
+                "hasAuth": false,
+                "pickable": true,
+                "oauth": false
+            }
+        ]
+    }
+}
+```
+
+</ResponseExample>

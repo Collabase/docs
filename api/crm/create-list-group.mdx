@@ -1,0 +1,73 @@
+---
+title: "Create a folder of lists"
+description: "Create a group (folder) to keep CRM lists in."
+api: "POST /api/v1/crm/lists/groups"
+---
+
+<Info>
+  Scope `crm:write`. The token owner needs the right to create lists. A body with an unknown property answers `422`.
+</Info>
+
+
+
+
+## Body parameters {#body}
+
+<ParamField body="name" type="string" required>
+  1 to 120 characters.
+</ParamField>
+
+<ParamField body="visibility" type="string" default="PRIVATE">
+  `PRIVATE` or `SHARED`.
+</ParamField>
+
+## Response {#response}
+
+Status `201` with the group. It is placed after the other groups of the token owner. Put a list in it with [Update CRM list](/api/crm/update-list).
+
+<ResponseField name="data.id" type="string" required>
+  The group.
+</ResponseField>
+
+<ResponseField name="data.name" type="string" required>
+  Its name.
+</ResponseField>
+
+<ResponseField name="data.visibility" type="string" required>
+  `PRIVATE` or `SHARED`.
+</ResponseField>
+
+<ResponseField name="data.order" type="integer" required>
+  The position.
+</ResponseField>
+
+<ResponseField name="data.isOwner" type="boolean" required>
+  Whether the token owner owns the group.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/crm/lists/groups" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Key accounts"}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 201
+{
+  "data": {
+    "id": "cm3group01",
+    "name": "Key accounts",
+    "visibility": "PRIVATE",
+    "order": 0,
+    "isOwner": true
+  }
+}
+```
+
+</ResponseExample>

@@ -1,0 +1,65 @@
+---
+title: "Restore records from the trash"
+description: "Take CRM records out of the trash."
+api: "POST /api/v1/crm/trash/restore"
+---
+
+<Info>
+  Scope `crm:write`. The token owner needs the right to delete records of the type, as for the trash list. A body with an unknown property answers `422`.
+</Info>
+
+
+
+
+## Body parameters {#body}
+
+<ParamField body="ids" type="string[]" required>
+  The records, from 1 to 500.
+</ParamField>
+
+## Response {#response}
+
+Status `200`. All or nothing: when an e-mail address or a domain of a record to restore is held by another record by now, nothing is restored and the answer is `409` with the code `CRM_RESTORE_CONFLICT` and `error.conflicts`. Resolve the conflicts first. When no record can be found the answer is `404`.
+
+<ResponseField name="data.restored" type="integer" required>
+  The records taken out of the trash.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/crm/trash/restore" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"ids":["cm3rec0001"]}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "data": {
+    "restored": 1
+  }
+}
+```
+
+```json 409
+{
+  "error": {
+    "code": "CRM_RESTORE_CONFLICT",
+    "message": "Another record holds an address or domain of this record by now.",
+    "conflicts": [
+      {
+        "recordId": "cm3rec0001",
+        "kind": "DOMAIN",
+        "existingRecordId": "cm3rec0009"
+      }
+    ]
+  }
+}
+```
+
+</ResponseExample>

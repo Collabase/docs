@@ -1,0 +1,62 @@
+---
+title: "Change a saved time report"
+description: "Rename a saved time report or replace its filters."
+api: "PATCH /api/v1/time-report-configs/{id}"
+---
+
+<Info>
+    Scopes `time:write` and `reports:read`. A saved report is a name with filters, owned by the person who made it. Everyone sees and changes their own; a system administrator sees all of them, an app never does. A report of someone else answers `404`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="id" type="string" required>
+    The `id` of the saved report.
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="name" type="string">
+    1 to 200 characters.
+</ParamField>
+
+<ParamField body="filters" type="object">
+    The filters: `scopeType` (`space`, `project` or `account`), `spaceIds`, `projectIds`, `accountIds`, `teamIds`, `userIds` (each a list of at most 100 ids), `datePreset` (`thisWeek`, `lastWeek`, `thisMonth`, `lastMonth` or `custom`), `dateFrom` and `dateTo` as `YYYY-MM-DD`, and `billableOnly` (boolean). A field that is not listed answers `422`.
+</ParamField>
+
+## Response {#response}
+
+Send only what changes. `filters` replaces the saved filters as a whole. Unknown fields in the body answer `422`.
+
+<ResponseField name="data" type="object" required>
+    The saved report: `id`, `name`, `createdById` and `filters`.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X PATCH "https://your-collabase.ch/api/v1/time-report-configs/clx0rcfg001" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"name": "Billable time"}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "id": "clx0rcfg001",
+        "name": "Billable time",
+        "createdById": "clx0user01",
+        "filters": {
+            "datePreset": "thisMonth",
+            "billableOnly": true
+        }
+    }
+}
+```
+
+</ResponseExample>

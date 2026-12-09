@@ -1,0 +1,81 @@
+---
+title: "List groups via SCIM"
+description: "The groups that exist in Collabase through the identity provider."
+api: "GET /api/scim/v2/Groups"
+---
+
+<Info>
+  Authenticated with the SCIM token of the identity provider connection, not with a personal API token. The call needs an Enterprise licence and **Enable SCIM provisioning** switched on under **Admin → Identity Providers**: without the licence the endpoints answer `404`, with an expired licence `403`, and with the switch off `403` even for a valid token. Errors use the SCIM error schema.
+</Info>
+
+## Query parameters {#query}
+
+<ParamField query="filter" type="string">
+  A SCIM filter to find specific groups.
+</ParamField>
+
+<ParamField query="startIndex" type="integer">
+  The first entry to return, starting at 1.
+</ParamField>
+
+<ParamField query="count" type="integer">
+  The number of entries per page.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with a SCIM list response.
+
+<ResponseField name="totalResults" type="integer" required>
+  The number of groups that match.
+</ResponseField>
+
+<ResponseField name="itemsPerPage" type="integer" required>
+  The number of entries in this page.
+</ResponseField>
+
+<ResponseField name="startIndex" type="integer" required>
+  The position of the first entry.
+</ResponseField>
+
+<ResponseField name="Resources" type="object[]" required>
+  The groups as SCIM resources.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/scim/v2/Groups" \
+  -H "Authorization: Bearer YOUR_SCIM_TOKEN"
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "schemas": [
+        "urn:ietf:params:scim:api:messages:2.0:ListResponse"
+    ],
+    "totalResults": 1,
+    "itemsPerPage": 100,
+    "startIndex": 1,
+    "Resources": [
+        {
+            "schemas": [
+                "urn:ietf:params:scim:schemas:core:2.0:Group"
+            ],
+            "id": "clx0group01",
+            "displayName": "Engineering",
+            "members": [
+                {
+                    "value": "clx0user01"
+                }
+            ]
+        }
+    ]
+}
+```
+
+</ResponseExample>

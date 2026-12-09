@@ -1,0 +1,40 @@
+---
+title: "Stop a public link"
+description: "Stop the public link of a dashboard."
+api: "DELETE /api/v1/dashboards/{id}/public-link"
+---
+
+<Info>
+    Scope `dashboards:write`. Only the owner of the dashboard may, and never an app: an app token answers `403 NOT_AVAILABLE_TO_APPS`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="id" type="string" required>
+    The ID of the dashboard.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with `{ "data": { "success": true } }`.
+
+<RequestExample>
+
+```bash cURL
+curl -X DELETE "https://your-collabase.ch/api/v1/dashboards/clx0xxxx01/public-link" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "success": true
+    }
+}
+```
+
+</ResponseExample>

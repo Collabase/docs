@@ -1,0 +1,30 @@
+---
+title: "List the project fields of a template"
+description: "The fields a template asks for when a project is created from it."
+api: "GET /api/v1/project-templates/{templateId}/project-fields"
+---
+
+<Info>
+    Scope `projects:read`. Internal people only: a guest answers `403`. The call takes no query parameters; an unknown one answers `422`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="templateId" type="string" required>
+    The template from [List project templates](/api/projects/list-project-templates). An unknown or unpublished template answers `404`.
+</ParamField>
+
+## Response {#response}
+
+<ResponseField name="data.definitions" type="object[]" required>
+    The fields the template asks for when a project is created from it, in the template's order.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/project-templates/clx0tmpl01/project-fields" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>

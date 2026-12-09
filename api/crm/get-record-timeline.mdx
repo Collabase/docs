@@ -1,0 +1,78 @@
+---
+title: "Get the timeline of a record"
+description: "Read a page of the timeline of a CRM record, newest first."
+api: "GET /api/v1/crm/records/{id}/timeline"
+---
+
+<Info>
+  Scope `crm:read`. The token owner needs the right to read the record, otherwise the answer is `404`. Entries the token owner may not see are not in the page, and the page does not say how many there were. Query parameters that are not listed answer `422`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="id" type="string" required>
+  The record.
+</ParamField>
+
+## Query parameters {#query}
+
+<ParamField query="cursor" type="string">
+  The `nextCursor` of the previous page. Leave it out for the first page.
+</ParamField>
+
+
+## Response {#response}
+
+Status `200` with one page, newest entry first.
+
+<ResponseField name="data.items" type="object[]" required>
+  One entry per event. Each has `id`, `kind`, `occurredAt`, `actor` (`id` and `name`, or `null`) and `targets` (the records it is on that the token owner may read). `kind` is one of `CREATED`, `FIELD_CHANGED`, `STAGE_CHANGED`, `NOTE`, `FILE`, `TASK`, `MAIL`, `CALENDAR` and `MEETING`; each kind adds its own fields, such as `noteId` and `title` for a note.
+</ResponseField>
+
+<ResponseField name="data.nextCursor" type="string | null" required>
+  Pass it as `cursor` to read the next page. `null` on the last page.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/crm/records/cm3rec0001/timeline" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "data": {
+    "items": [
+      {
+        "id": "cm3tl00001",
+        "kind": "NOTE",
+        "occurredAt": "2026-12-08T14:05:00.000Z",
+        "actor": {
+          "id": "cm1user001",
+          "name": "Anna Muster"
+        },
+        "targets": [
+          {
+            "id": "cm3rec0001",
+            "title": "Beispiel AG",
+            "typeKey": "company"
+          }
+        ],
+        "noteId": "cm3note001",
+        "title": "Call with Anna",
+        "visibility": "PRIVATE",
+        "activity": "CALL",
+        "direction": "OUTBOUND"
+      }
+    ],
+    "nextCursor": null
+  }
+}
+```
+
+</ResponseExample>

@@ -1,0 +1,86 @@
+---
+title: "Record a gate decision"
+description: "Decide on the gate of a phase: approve, approve with conditions or reject."
+api: "POST /api/v1/projects/{projectId}/phases/{phaseId}/gate/decisions"
+---
+
+<Info>
+    Scope `projects:admin`, which apps never receive. The person who issued the key must hold the right to decide gates in the project. The module gate that switches the project phases also switches this call: while it is off, it answers `404`. A project the person cannot open answers `404`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="projectId" type="string" required>
+    The project.
+</ParamField>
+
+<ParamField path="phaseId" type="string" required>
+    The phase whose gate is decided.
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="decision" type="string" required>
+    `APPROVED`, `APPROVED_WITH_CONDITIONS` or `REJECTED`.
+</ParamField>
+
+<ParamField body="rationale" type="string" required>
+    1 to 4000 characters.
+</ParamField>
+
+<ParamField body="conditions" type="string | null">
+    Up to 4000 characters. Required for `APPROVED_WITH_CONDITIONS`.
+</ParamField>
+
+No other field is accepted.
+
+## Response {#response}
+
+Status `201`.
+
+<ResponseField name="data.decision" type="object" required>
+    The decision as recorded: `id`, `decision`, `rationale`, `conditions`, `decidedByName`, `decidedAt` and `snapshot`.
+</ResponseField>
+
+<ResponseField name="data.phases" type="object[]" required>
+    The phases as they now are, in the shape of [List phases](/api/projects/list-phases).
+</ResponseField>
+
+<ResponseField name="data.project" type="object" required>
+    `id` and `status` of the project.
+</ResponseField>
+
+A release closes the phase and starts the next one. Decisions are never edited: a withdrawn approval is a further decision. A phase that is no longer active answers `409 PHASE_NOT_ACTIVE`, a release before the gate's milestone is reached `409 MILESTONE_OPEN`.
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/projects/clx0proj01/phases/clx0phase01/gate/decisions" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{ "decision": "APPROVED", "rationale": "All criteria are met." }'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 201
+{
+    "data": {
+        "decision": {
+            "id": "clx0deci01",
+            "decision": "APPROVED",
+            "rationale": "All criteria are met.",
+            "conditions": null,
+            "decidedByName": "Anna Keller",
+            "decidedAt": "2026-11-20T10:00:00.000Z",
+            "snapshot": {}
+        },
+        "phases": [],
+        "project": { "id": "clx0proj01", "status": "ACTIVE" }
+    }
+}
+```
+
+</ResponseExample>

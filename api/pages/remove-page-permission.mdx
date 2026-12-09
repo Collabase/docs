@@ -1,0 +1,50 @@
+---
+title: "Remove a page permission"
+description: "Take the own permission entry of a person or group off a page."
+api: "DELETE /api/v1/pages/{id}/permissions"
+---
+
+<Info>
+    Scope `docs:admin`. Apps never receive an admin scope, so only the token of a person can call this. The key acts as the person who issued it. A page the owner may not open answers `404`. The owner needs the right to manage members of the space (`403` without it). Unknown fields answer `422`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="id" type="string" required>
+    The `id` of the page, as returned by [List pages](/api/pages/list-pages).
+</ParamField>
+
+## Query parameters {#query}
+
+<ParamField query="memberId" type="string" required>
+    The `id` of the person or group whose entry is removed.
+</ParamField>
+
+<ParamField query="type" type="string" required>
+    `user` or `group`.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with `{ "data": { "success": true } }`. The page then follows the rights of its space for that person or group again.
+
+<RequestExample>
+
+```bash cURL
+curl -X DELETE "https://your-collabase.ch/api/v1/pages/clx0page01/permissions?memberId=cm3user0001&type=user" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "success": true
+    }
+}
+```
+
+</ResponseExample>

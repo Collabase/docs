@@ -1,0 +1,110 @@
+---
+title: "List the tickets of a queue"
+description: "One page of the tickets of a queue."
+api: "GET /api/v1/projects/{projectId}/service/queues/{queueId}/tickets"
+---
+
+<Info>
+  Scope `service:read`. The call follows the rights of the person who issued the key. Without the Service Management app, for an unknown project, for a project that is no service project and for one the person cannot reach, the call answers `404`. A person sees only the tickets they may read.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="projectId" type="string" required>
+  The `id` of the service project.
+</ParamField>
+
+<ParamField path="queueId" type="string" required>
+  The `id` of the queue, as returned by [List queues](/api/service-management/list-queues).
+</ParamField>
+
+## Query parameters {#query}
+
+<ParamField query="page" type="integer">
+  The page, starting at 1.
+</ParamField>
+
+<ParamField query="pageSize" type="integer">
+  Entries per page. Defaults to 50 and is at most 100.
+</ParamField>
+
+## Response {#response}
+
+Status `200`. A filter of the queue that does not compile answers `422`. A body or query parameter the call does not know answers `422`.
+
+<ResponseField name="data.items" type="object[]" required>
+  `id`, `key`, `title`, `priority`, `status`, `assignee`, `requester` (`id`, `name`, `image` or `null`), `organization`, `requestForm`, `slaDueAt` and `slaState`.
+</ResponseField>
+
+<ResponseField name="data.total" type="integer" required>
+  The number of tickets in the queue.
+</ResponseField>
+
+<ResponseField name="data.page" type="integer" required>
+  The page returned.
+</ResponseField>
+
+<ResponseField name="data.pageSize" type="integer" required>
+  The page size used.
+</ResponseField>
+
+<ResponseField name="data.statuses" type="object[]" required>
+  The statuses of the workflows on this page: `id`, `name`, `color`, `category`, `workflowId`.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/projects/clx0proj01/service/queues/clx0queue01/tickets?page=1" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "items": [
+            {
+                "id": "clx0task01",
+                "key": "SUP-7",
+                "title": "Printer is down",
+                "priority": "HIGH",
+                "status": {
+                    "id": "clx0stat01",
+                    "name": "Open",
+                    "color": "#999999",
+                    "category": "TODO",
+                    "workflowId": "clx0wf01"
+                },
+                "assignee": null,
+                "requester": {
+                    "id": "clx0cust01",
+                    "name": "Alex Example",
+                    "image": null
+                },
+                "organization": "Example AG",
+                "requestForm": "Report a problem",
+                "slaDueAt": "2026-11-06T09:00:00.000Z",
+                "slaState": null
+            }
+        ],
+        "total": 1,
+        "page": 1,
+        "pageSize": 50,
+        "statuses": [
+            {
+                "id": "clx0stat01",
+                "name": "Open",
+                "color": "#999999",
+                "category": "TODO",
+                "workflowId": "clx0wf01"
+            }
+        ]
+    }
+}
+```
+
+</ResponseExample>

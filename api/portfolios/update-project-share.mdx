@@ -1,0 +1,56 @@
+---
+title: "Change a project share"
+description: "Change the size of a share, within what the other shares of the project leave."
+api: "PATCH /api/v1/capacity/allocations/{allocationId}"
+---
+
+<Info>
+    Scope `capacity:write`. The planner right of the person applies: without it the call answers `403`. While the portfolios module is off every call answers `404`. Needs the right to manage the project settings.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="allocationId" type="string" required>
+    The `id` of the share.
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="percent" type="integer" required>
+    The new share, `1` to `100`.
+</ParamField>
+
+## Response {#response}
+
+The shares of the project stay within 100 percent, otherwise the answer is `422` `OVER_ALLOCATED`. An unknown share answers `404`. Unknown fields in the body answer `422`.
+
+<ResponseField name="data" type="object" required>
+    The share: `id`, `projectId`, `userId`, `teamId` and `percent`.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X PATCH "https://your-collabase.ch/api/v1/capacity/allocations/clx0alloc01" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"percent": 60}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "id": "clx0alloc01",
+        "projectId": "clx0proj01",
+        "userId": "clx0user01",
+        "teamId": null,
+        "percent": 60
+    }
+}
+```
+
+</ResponseExample>

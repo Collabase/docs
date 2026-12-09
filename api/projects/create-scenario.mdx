@@ -1,0 +1,42 @@
+---
+title: "Open a scenario"
+description: "Open a what-if scenario for a project."
+api: "POST /api/v1/projects/{projectId}/scenarios"
+---
+
+<Info>
+    Scope `projects:write`. The key acts as the person who issued it and never goes beyond what that person may do in the project. The person needs the right to edit work items of the project. A project the person cannot open answers `404`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="projectId" type="string" required>
+    The project.
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="name" type="string" required>
+    The name, 1 to 120 characters.
+</ParamField>
+
+<ParamField body="description" type="string">
+    An optional description, up to 2000 characters.
+</ParamField>
+
+No other field is accepted.
+
+## Response {#response}
+
+Status `201` with the scenario in the shape of an entry of [List scenarios](/api/projects/list-scenarios). A project keeps at most 10 open scenarios; one more answers `409 SCENARIO_LIMIT_REACHED`.
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/projects/clx0proj01/scenarios" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{ "name": "Release one week later" }'
+```
+
+</RequestExample>

@@ -1,0 +1,106 @@
+---
+title: "Update a relation of a record type"
+description: "Change the names of both sides of a CRM relation and its limit per source record."
+api: "PATCH /api/v1/crm/object-types/{id}/relations"
+---
+
+<Info>
+  Scope `crm:write`. The token owner needs the right to administer the CRM, otherwise the answer is `403`. Not available to apps: an app token answers `403` with the code `NOT_AVAILABLE_TO_APPS`. A body with an unknown property answers `422`. Roles and settings of the CRM are not part of this API. The relation goes in the request body. A shipped relation answers `409`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="id" type="string" required>
+  The record type the relation starts at.
+</ParamField>
+
+
+
+## Body parameters {#body}
+
+<ParamField body="relationId" type="string" required>
+  The relation.
+</ParamField>
+
+<ParamField body="maxPerFrom" type="integer | null">
+  The limit per source record, from `1` to `1000`, or `null` for none. A limit below today's highest count of links answers `409`, and a one-to-one relation always has a limit of one.
+</ParamField>
+
+<ParamField body="fromLabel" type="string">
+  The name of the source side.
+</ParamField>
+
+<ParamField body="toLabel" type="string">
+  The name of the target side.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with the relation as it is now. Send at least one of `maxPerFrom`, `fromLabel` and `toLabel`.
+
+<ResponseField name="data.id" type="string" required>
+  The relation.
+</ResponseField>
+
+<ResponseField name="data.key" type="string" required>
+  Its key.
+</ResponseField>
+
+<ResponseField name="data.fromTypeKey" type="string" required>
+  The type it starts at.
+</ResponseField>
+
+<ResponseField name="data.toTypeKey" type="string" required>
+  The type it ends at.
+</ResponseField>
+
+<ResponseField name="data.cardinality" type="string" required>
+  `ONE_TO_ONE`, `ONE_TO_MANY` or `MANY_TO_MANY`.
+</ResponseField>
+
+<ResponseField name="data.maxPerFrom" type="integer | null" required>
+  The limit of links per source record.
+</ResponseField>
+
+<ResponseField name="data.isSystem" type="boolean" required>
+  Whether it ships with Collabase.
+</ResponseField>
+
+<ResponseField name="data.fromFieldKey" type="string | null" required>
+  The short key of the field on the source side.
+</ResponseField>
+
+<ResponseField name="data.toFieldKey" type="string | null" required>
+  The short key of the field on the target side.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X PATCH "https://your-collabase.ch/api/v1/crm/object-types/cm3type001/relations" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"relationId":"cm3rel0001","maxPerFrom":5}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "data": {
+    "id": "cm3rel0001",
+    "key": "partner_company",
+    "fromTypeKey": "partner",
+    "toTypeKey": "company",
+    "cardinality": "MANY_TO_MANY",
+    "maxPerFrom": 5,
+    "isSystem": false,
+    "fromFieldKey": "companies",
+    "toFieldKey": "partners"
+  }
+}
+```
+
+</ResponseExample>

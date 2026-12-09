@@ -1,0 +1,125 @@
+---
+title: "Start a CSV import"
+description: "Store a CSV and queue the import of its rows as CRM records."
+api: "POST /api/v1/crm/imports"
+---
+
+<Info>
+  Scope `crm:write`. The token owner needs the right to create records of the type and to write every mapped field. Not available to apps: an app token answers `403` with the code `NOT_AVAILABLE_TO_APPS`.
+</Info>
+
+
+
+
+## Body parameters {#body}
+
+Send `multipart/form-data`. Unknown parts answer `422`.
+
+<ParamField body="file" type="file" required>
+  The multipart part `file`: the CSV. Up to 30 MB.
+</ParamField>
+
+<ParamField body="typeKey" type="string" required>
+  The key of the record type the rows are created in, for example `company`.
+</ParamField>
+
+<ParamField body="delimiter" type="string" required>
+  The column separator, one character. Use the `detectedDelimiter` of [Preview an import file](/api/crm/preview-import-file).
+</ParamField>
+
+<ParamField body="encoding" type="string" required>
+  The encoding of the file, for example `UTF-8`. Use the `detectedEncoding` of the preview.
+</ParamField>
+
+<ParamField body="mapping" type="string" required>
+  A JSON text: a list of `{ "csvColumn", "targetKey" }`. `csvColumn` is a header of the file, `targetKey` a target from [List import targets](/api/crm/list-import-columns) or `null` to leave the column out. At least one column must be mapped, and every mapped column must be in the file.
+</ParamField>
+
+## Response {#response}
+
+Status `202` with the import, which is queued. Poll it with [Get an import](/api/crm/get-import). A file without data rows, with more than 100,000 rows, with a mapped column that is not in the file, or with no mapped column answers `422`. A person may have two imports waiting or running; a third answers `409`. Without the job queue the answer is `503 CRM_JOBS_UNAVAILABLE` and nothing is stored.
+
+<ResponseField name="data.id" type="string" required>
+  The import.
+</ResponseField>
+
+<ResponseField name="data.typeKey" type="string" required>
+  The type the rows are imported into.
+</ResponseField>
+
+<ResponseField name="data.status" type="string" required>
+  `PENDING`, `RUNNING`, `DONE` or `FAILED`. An import without progress for 30 minutes is marked `FAILED`.
+</ResponseField>
+
+<ResponseField name="data.fileName" type="string" required>
+  The name of the uploaded file.
+</ResponseField>
+
+<ResponseField name="data.total" type="integer" required>
+  The data rows in the file.
+</ResponseField>
+
+<ResponseField name="data.imported" type="integer" required>
+  The rows written so far.
+</ResponseField>
+
+<ResponseField name="data.skipped" type="integer" required>
+  The rows skipped so far.
+</ResponseField>
+
+<ResponseField name="data.hasReport" type="boolean" required>
+  Whether a report of the skipped rows can be downloaded.
+</ResponseField>
+
+<ResponseField name="data.errorCode" type="string | null" required>
+  Why a failed import failed.
+</ResponseField>
+
+<ResponseField name="data.errorSample" type="object[]" required>
+  The first skipped rows, at most 20: `row` and `message`.
+</ResponseField>
+
+<ResponseField name="data.createdAt" type="string" required>
+  ISO 8601 in UTC.
+</ResponseField>
+
+<ResponseField name="data.finishedAt" type="string | null" required>
+  ISO 8601 in UTC; `null` while the import runs.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/crm/imports" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -F "file=@companies.csv" \
+  -F "typeKey=company" \
+  -F "delimiter=," \
+  -F "encoding=UTF-8" \
+  -F "mapping=[{"csvColumn":"Name","targetKey":"title"},{"csvColumn":"Website","targetKey":"domain"}]"
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 202
+{
+  "data": {
+    "id": "cm3imp0001",
+    "typeKey": "company",
+    "status": "PENDING",
+    "fileName": "companies.csv",
+    "total": 120,
+    "imported": 0,
+    "skipped": 0,
+    "hasReport": false,
+    "errorCode": null,
+    "errorSample": [],
+    "createdAt": "2026-12-09T08:00:00.000Z",
+    "finishedAt": null
+  }
+}
+```
+
+</ResponseExample>

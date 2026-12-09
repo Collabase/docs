@@ -1,0 +1,87 @@
+---
+title: "Book a cost on a work item"
+description: "Book a one-off cost on a work item."
+api: "POST /api/v1/tasks/{taskId}/costs"
+---
+
+<Info>
+    Scope `finance:write`. Seeing a work item is not seeing its money. A work item the person may not open answers `404`. While the costs module is off every route answers `404`. Booking needs the right to manage the project budget, otherwise the answer is `403`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="taskId" type="string" required>
+    The `id` of the work item.
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="description" type="string" required>
+    What was paid, 1 to 300 characters.
+</ParamField>
+
+<ParamField body="amount" type="number" required>
+    The amount per unit.
+</ParamField>
+
+<ParamField body="currency" type="string" required>
+    Three letters, for example `CHF`.
+</ParamField>
+
+<ParamField body="incurredOn" type="string" required>
+    The day the cost arose.
+</ParamField>
+
+<ParamField body="quantity" type="number">
+    Positive, defaults to `1`.
+</ParamField>
+
+<ParamField body="kind" type="string">
+    `ACTUAL` (default) or `PLANNED` for a budget line still to come.
+</ParamField>
+
+<ParamField body="costTypeId" type="string">
+    A cost type of the instance.
+</ParamField>
+
+## Response {#response}
+
+Status `201` with the cost. Unknown fields in the body answer `422`.
+
+<ResponseField name="data" type="object" required>
+    The cost: `id`, `description`, `amount`, `quantity`, `total` (amount times quantity), `currency`, `incurredOn`, `costTypeId`, `costTypeName`, `costTypeIcon`, `createdByName` and `kind`.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/tasks/clx0task001/costs" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"description": "Licence", "amount": 480, "currency": "CHF", "incurredOn": "2026-12-01"}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 201
+{
+    "data": {
+        "id": "clx0cost001",
+        "description": "Licence",
+        "amount": 480,
+        "quantity": 1,
+        "total": 480,
+        "currency": "CHF",
+        "incurredOn": "2026-12-01T00:00:00.000Z",
+        "costTypeId": null,
+        "costTypeName": null,
+        "costTypeIcon": null,
+        "createdByName": "Anna Muster",
+        "kind": "ACTUAL"
+    }
+}
+```
+
+</ResponseExample>

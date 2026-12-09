@@ -1,0 +1,36 @@
+---
+title: "Hand a filter to another person"
+description: "Make another person who can already read the filter its owner."
+api: "POST /api/v1/filters/{id}/owner"
+---
+
+<Info>
+    Scope `filters:write`. The key acts as the person who issued it. A filter that person may not read answers `404 NOT_FOUND`, the same as an ID that does not exist. Unknown fields answer `422 VALIDATION_ERROR`. Only the owner or an administrator may. It is never available to an app: an app token answers `403 NOT_AVAILABLE_TO_APPS`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="id" type="string" required>
+    The ID of the filter.
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="userId" type="string" required>
+    The new owner. They must be able to read the filter already and must not be disabled.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with the filter, in the shape of [Get filter](/api/filters/get-filter). A person who may not hand the filter over answers `403`; a new owner who cannot read it answers `422`.
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/filters/clx0xxxx01/owner" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{ "userId": "clx0user02" }'
+```
+
+</RequestExample>

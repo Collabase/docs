@@ -1,0 +1,51 @@
+---
+title: "List the snapshots of a roadmap"
+description: "The frozen states of a roadmap, newest first, without their content."
+api: "GET /api/v1/roadmaps/{roadmapId}/snapshots"
+---
+
+<Info>
+    Scope `roadmaps:read`. The key acts as the person who issued it: a roadmap they cannot open answers `404 NOT_FOUND`, whatever the id, and an id that belongs to another roadmap never opens anything. A parameter the route does not know answers `422`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="roadmapId" type="string" required>
+    The ID of the roadmap.
+</ParamField>
+
+## Response {#response}
+
+At most 50 snapshots, newest first. The route takes no query parameters.
+
+<ResponseField name="data.items" type="object[]" required>
+    `id`, `name`, `createdAt` and `createdByName` of each snapshot. The content is not part of the list; read it with [Get a snapshot](/api/roadmaps/get-snapshot).
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/roadmaps/clx0road01/snapshots" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "items": [
+            {
+                "id": "clx0snap01",
+                "name": "Board review",
+                "createdAt": "2026-12-01T09:00:00.000Z",
+                "createdByName": "Ada Example"
+            }
+        ]
+    }
+}
+```
+
+</ResponseExample>

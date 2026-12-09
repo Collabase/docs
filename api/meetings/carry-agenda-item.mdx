@@ -1,0 +1,62 @@
+---
+title: "Carry an agenda item to another meeting"
+description: "Copy or move an open agenda item to the next occurrence or to another meeting."
+api: "POST /api/v1/meetings/{meetingId}/agenda/items/{itemId}/carry"
+---
+
+<Info>
+  Scope `meetings:write`. The rights are those of the app: organizers and co-organizers manage a meeting, participants only what the meeting lets them. A meeting the token owner may not see answers `404`. A body with unknown fields answers `422`. A copy needs the right to view the meeting; a move needs the right to edit its agenda. The token owner needs the right to edit the agenda of the target meeting.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="meetingId" type="string" required>
+  The meeting.
+</ParamField>
+
+<ParamField path="itemId" type="string" required>
+  The open agenda item.
+</ParamField>
+
+
+
+## Body parameters {#body}
+
+<ParamField body="target" type="object" required>
+  Where it goes: `{ "kind": "next" }` for the next occurrence of the series, or `{ "kind": "meeting", "meetingId": "..." }` for any meeting.
+</ParamField>
+
+<ParamField body="mode" type="string" required>
+  `copy` or `move`. An item with results in this meeting can only be copied (`409`).
+</ParamField>
+
+## Response {#response}
+
+Status `201` with the id of the target meeting. A meeting that is no part of a series, or whose series has no further occurrence, cannot be a `next` target (`400` and `409`). A target that is this meeting, or whose agenda is full, answers `400 VALIDATION_ERROR`.
+
+<ResponseField name="data.id" type="string" required>
+  The target meeting.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/meetings/cm2meet0001abcd/agenda/items/cm3item0001/carry" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"target":{"kind":"next"},"mode":"move"}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 201
+{
+  "data": {
+    "id": "cm2meet0002abcd"
+  }
+}
+```
+
+</ResponseExample>

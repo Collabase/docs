@@ -1,0 +1,84 @@
+---
+title: "Change the intranet settings"
+description: "Change any of the name, tagline, images, colour, design, visibility and news space."
+api: "POST /api/v1/intranet/config"
+---
+
+<Info>
+  Scope `intranet:write`. The person who issued the token needs the Intranet admin role. Without it, or without the Intranet app, the call answers `404 NOT_FOUND`, as if the intranet did not exist. An app token that sends `isPublic` or `spaceId` answers `403 FORBIDDEN`.
+</Info>
+
+## Body parameters {#body}
+
+Send at least one setting. Unknown fields answer `422 VALIDATION_ERROR`.
+
+<ParamField body="name" type="string">
+  The name, 1 to 100 characters.
+</ParamField>
+
+<ParamField body="tagline" type="string | null">
+  At most 300 characters.
+</ParamField>
+
+<ParamField body="logoUrl" type="string | null">
+  An in-app path such as `/pages` or a `http(s)` address; an empty string clears it.
+</ParamField>
+
+<ParamField body="coverUrl" type="string | null">
+  Same rules as `logoUrl`.
+</ParamField>
+
+<ParamField body="primaryColor" type="string | null">
+  A colour like `#147152`.
+</ParamField>
+
+<ParamField body="design" type="string">
+  `cards` or `hub`.
+</ParamField>
+
+<ParamField body="isPublic" type="boolean">
+  Whether the intranet is public. An app token cannot change it.
+</ParamField>
+
+<ParamField body="spaceId" type="string | null">
+  The news space. It must be a space the person may open. An app token cannot change it.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with the settings after the change, in the shape of [Get the intranet settings](/api/intranet/get-intranet-config).
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/intranet/config" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"tagline": "Everything in one place"}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "name": "Acme Intranet",
+        "tagline": "Everything in one place",
+        "logoUrl": null,
+        "coverUrl": null,
+        "spaceId": "clx0space01",
+        "space": {
+            "id": "clx0space01",
+            "name": "News",
+            "slug": "news"
+        },
+        "isPublic": false,
+        "primaryColor": "#147152",
+        "design": "cards"
+    }
+}
+```
+
+</ResponseExample>

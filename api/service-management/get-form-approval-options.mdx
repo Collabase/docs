@@ -1,0 +1,71 @@
+---
+title: "Get the approval options of a request form"
+description: "The statuses, people and groups a request form may name for its approval."
+api: "GET /api/v1/projects/{projectId}/service/request-forms/approval-options"
+---
+
+<Info>
+  Scope `service:read`. Forms are settings: the call needs the right to change the project settings, also for reads. Without the Service Management app, for an unknown project, for a project that is no service project and for one the person cannot reach, the call answers `404`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="projectId" type="string" required>
+  The `id` of the service project.
+</ParamField>
+
+## Query parameters {#query}
+
+<ParamField query="taskTypeId" type="string">
+  The work item type whose workflow statuses are returned.
+</ParamField>
+
+## Response {#response}
+
+Status `200`. A body or query parameter the call does not know answers `422`.
+
+<ResponseField name="data.statuses" type="object[]" required>
+  The statuses of the type's workflow: `id`, `name`.
+</ResponseField>
+
+<ResponseField name="data.people" type="object[]" required>
+  The internal people who reach the project: `id`, `name`, `image`.
+</ResponseField>
+
+<ResponseField name="data.groups" type="object[]" required>
+  The groups a form may name: `id`, `name`.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/projects/clx0proj01/service/request-forms/approval-options?taskTypeId=clx0type01" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "statuses": [
+            {
+                "id": "clx0stat01",
+                "name": "Open"
+            }
+        ],
+        "people": [
+            {
+                "id": "clx0user01",
+                "name": "Alex Example",
+                "image": null
+            }
+        ],
+        "groups": []
+    }
+}
+```
+
+</ResponseExample>

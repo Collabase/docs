@@ -1,0 +1,74 @@
+---
+title: "List sprints"
+description: "The sprints of a project without their work items."
+api: "GET /api/v1/projects/{projectId}/sprints"
+---
+
+<Info>
+    Scope `sprints:read`. The key acts as the person who issued it and never goes beyond what that person may do in the space. A project the person cannot open answers `404`. Listing the work items of a sprint is the job of the tasks API.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="projectId" type="string" required>
+    The project.
+</ParamField>
+
+## Query parameters {#query}
+
+<ParamField query="activeOnly" type="string">
+    `true` returns only the running sprint. Default `false`. Any other parameter answers `422`.
+</ParamField>
+
+## Response {#response}
+
+A sprint is a time box of a project.
+
+<ResponseField name="data.items" type="object[]" required>
+    At most 500 sprints without work items. Each has `id`, `name`, `goal`, `status` (`PLANNED`, `ACTIVE` or `COMPLETED`), `startDate`, `endDate`, `projectId`, `createdAt`, `updatedAt`, `committedPoints`, `startedAt` and `completedAt`, and an empty `tasks` list.
+</ResponseField>
+
+<ResponseField name="data.items[].status" type="string" required>
+    `PLANNED`, `ACTIVE` or `COMPLETED`.
+</ResponseField>
+
+<ResponseField name="data.items[].startDate" type="string | null" required>
+    ISO 8601, or `null`; `endDate` likewise.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/projects/clx0proj01/sprints?activeOnly=true" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "items": [
+            {
+                "id": "7f1c2d1e-0000-4000-8000-000000000001",
+                "name": "Sprint 12",
+                "goal": "Ship the landing page",
+                "status": "ACTIVE",
+                "startDate": "2026-11-02T00:00:00.000Z",
+                "endDate": "2026-11-15T00:00:00.000Z",
+                "projectId": "clx0proj01",
+                "createdAt": "2026-10-28T09:00:00.000Z",
+                "updatedAt": "2026-11-02T08:00:00.000Z",
+                "committedPoints": 21,
+                "startedAt": "2026-11-02T08:00:00.000Z",
+                "completedAt": null,
+                "tasks": []
+            }
+        ]
+    }
+}
+```
+
+</ResponseExample>

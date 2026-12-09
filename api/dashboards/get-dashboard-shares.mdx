@@ -1,0 +1,51 @@
+---
+title: "Get who a dashboard is shared with"
+description: "The shares of a dashboard. Owner and editors only."
+api: "GET /api/v1/dashboards/{id}/shares"
+---
+
+<Info>
+    Scope `dashboards:read`. The key acts as the person who issued it. A dashboard or gadget that person may not read, and the gadgets of a home, answer `404 NOT_FOUND`, the same as an ID that does not exist. Only the owner and people with the right to edit see the shares; a viewer answers `403`.
+</Info>
+
+Replace the list with [Replace dashboard shares](/api/dashboards/replace-dashboard-shares).
+
+## Path parameters {#path}
+
+<ParamField path="id" type="string" required>
+    The ID of the dashboard.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with the list of shares.
+
+<ResponseField name="data" type="object[]" required>
+    `kind` (`USER`, `GROUP`, `SPACE`, `PROJECT` or `ALL`), `targetId`, `level` (`VIEW` or `EDIT`) and `label` of each share, and `isGuest` for a person who is a guest.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/dashboards/clx0xxxx01/shares" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": [
+        {
+            "kind": "GROUP",
+            "targetId": "clx0grp001",
+            "level": "VIEW",
+            "label": "Marketing"
+        }
+    ]
+}
+```
+
+</ResponseExample>

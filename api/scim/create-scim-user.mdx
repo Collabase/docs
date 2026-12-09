@@ -1,0 +1,60 @@
+---
+title: "Create a user via SCIM"
+description: "Create the account of a new employee from the identity provider."
+api: "POST /api/scim/v2/Users"
+---
+
+<Info>
+  Authenticated with the SCIM token of the identity provider connection, not with a personal API token. The call needs an Enterprise licence and **Enable SCIM provisioning** switched on under **Admin → Identity Providers**: without the licence the endpoints answer `404`, with an expired licence `403`, and with the switch off `403` even for a valid token. Errors use the SCIM error schema.
+</Info>
+
+## Body parameters {#body}
+
+The body is a SCIM user resource. Collabase matches an incoming user in this order: first by `externalId`, if the provider sends one and an account with that `externalId` already exists; then by email address (`userName`) if no `externalId` matched. If neither matches, a new account is created.
+
+<ParamField body="userName" type="string" required>
+  The email address. It is the only required field.
+</ParamField>
+
+<ParamField body="displayName" type="string">
+  The full name. Without one, Collabase derives it from the part of the email before the `@`.
+</ParamField>
+
+<ParamField body="externalId" type="string">
+  The identifier of the provider for this user.
+</ParamField>
+
+<ParamField body="active" type="boolean">
+  Defaults to `true`.
+</ParamField>
+
+## Response {#response}
+
+Status `201` with the user as a SCIM resource. If the provider sends an `externalId` that has no match, Collabase creates a new account and does not check for an existing account with the same email address first. If a local account with that email already exists (created manually, via LDAP or another origin), the request fails instead of linking. This matters most on the first sync: make sure pre-existing Collabase accounts that your directory provisions do not collide, or let Collabase create them fresh.
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/scim/v2/Users" \
+  -H "Authorization: Bearer YOUR_SCIM_TOKEN" \
+  -H "Content-Type: application/scim+json" \
+  -d '{"schemas": ["urn:ietf:params:scim:schemas:core:2.0:User"], "userName": "alex@example.org", "displayName": "Alex Example"}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 201
+{
+    "schemas": [
+        "urn:ietf:params:scim:schemas:core:2.0:User"
+    ],
+    "id": "clx0user01",
+    "userName": "alex@example.org",
+    "displayName": "Alex Example",
+    "active": true
+}
+```
+
+</ResponseExample>

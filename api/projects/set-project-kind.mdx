@@ -1,0 +1,36 @@
+---
+title: "Set the project kind"
+description: "Turn a project into a service project or back into a standard project."
+api: "PATCH /api/v1/projects/{projectId}/kind"
+---
+
+<Info>
+    Scope `projects:write`. The person who issued the key needs the right to manage the project settings and, for a service project, the Service Management app. A project the person cannot open answers `404`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="projectId" type="string" required>
+    The project.
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="kind" type="string" required>
+    `STANDARD` or `SERVICE`. No other field is accepted.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with `{ "data": { "kind": "SERVICE" } }`. Work items stay as they are. Turning a service project back closes its portal.
+
+<RequestExample>
+
+```bash cURL
+curl -X PATCH "https://your-collabase.ch/api/v1/projects/clx0proj01/kind" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{ "kind": "SERVICE" }'
+```
+
+</RequestExample>

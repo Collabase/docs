@@ -1,0 +1,50 @@
+---
+title: "Get the intranet settings"
+description: "Name, tagline, logo, cover, colour, design and the news space of the intranet."
+api: "GET /api/v1/intranet/config"
+---
+
+<Info>
+  Scope `intranet:read`. The call runs as the person who issued the token and needs the right to use the Intranet app. Without the app the call answers `404 NOT_FOUND`, as if it did not exist.
+</Info>
+
+## Response {#response}
+
+Status `200` with the settings. A parameter the call does not know answers `422 VALIDATION_ERROR`.
+
+<ResponseField name="data" type="object" required>
+  `name`, `tagline`, `logoUrl`, `coverUrl`, `spaceId`, `space` (the news space or `null`), `isPublic`, `primaryColor` and `design` (`cards` or `hub`).
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/intranet/config" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "name": "Acme Intranet",
+        "tagline": "Everything in one place",
+        "logoUrl": null,
+        "coverUrl": null,
+        "spaceId": "clx0space01",
+        "space": {
+            "id": "clx0space01",
+            "name": "News",
+            "slug": "news"
+        },
+        "isPublic": false,
+        "primaryColor": "#147152",
+        "design": "cards"
+    }
+}
+```
+
+</ResponseExample>

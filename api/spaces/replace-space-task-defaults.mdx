@@ -1,0 +1,55 @@
+---
+title: "Replace space work item defaults"
+description: "Replace the defaults new work items of a space start with."
+api: "PUT /api/v1/spaces/{spaceId}/task-defaults"
+---
+
+<Info>
+    Scope `spaces:admin`, which an app never receives, so the call is for personal keys. The key acts as the person who issued it. A space the person cannot view answers `404`. A body with an unknown field answers `422`. People are named by `id` only; no call looks a person up by mail address. It needs the right to manage custom fields in the space. The change is audited.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="spaceId" type="string" required>
+    The `id` of the space, as returned by [List spaces](/api/spaces/list-spaces).
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="defaults" type="object[]" required>
+    The whole list of entries, each with a `key` (1 to 100 characters) and a `value`. The list replaces the stored one; an identical list writes nothing.
+</ParamField>
+
+## Response {#response}
+
+Status `200`. An invalid value answers `422` and nothing is written.
+
+<ResponseField name="data.success" type="boolean" required>
+    `true` when the call succeeded.
+</ResponseField>
+
+<ResponseField name="data.changed" type="boolean" required>
+    `false` when the list was identical to the stored one.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X PUT "https://your-collabase.ch/api/v1/spaces/clx0space01/task-defaults" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"defaults": [{"key": "priority", "value": "MEDIUM"}]}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "success": true,
+    "changed": true
+}
+```
+
+</ResponseExample>

@@ -1,0 +1,81 @@
+---
+title: "Update a folder of lists"
+description: "Rename a group of CRM lists or change its visibility or position."
+api: "PATCH /api/v1/crm/lists/groups"
+---
+
+<Info>
+  Scope `crm:write`. The token owner needs the right to create lists. The group id goes in the request body. A body with an unknown property answers `422`.
+</Info>
+
+
+
+
+## Body parameters {#body}
+
+<ParamField body="id" type="string" required>
+  The group.
+</ParamField>
+
+<ParamField body="name" type="string">
+  The new name, 1 to 120 characters.
+</ParamField>
+
+<ParamField body="visibility" type="string">
+  `PRIVATE` or `SHARED`.
+</ParamField>
+
+<ParamField body="order" type="integer">
+  The new position, `0` or more.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with the group as it is now.
+
+<ResponseField name="data.id" type="string" required>
+  The group.
+</ResponseField>
+
+<ResponseField name="data.name" type="string" required>
+  Its name.
+</ResponseField>
+
+<ResponseField name="data.visibility" type="string" required>
+  `PRIVATE` or `SHARED`.
+</ResponseField>
+
+<ResponseField name="data.order" type="integer" required>
+  The position.
+</ResponseField>
+
+<ResponseField name="data.isOwner" type="boolean" required>
+  Whether the token owner owns the group.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X PATCH "https://your-collabase.ch/api/v1/crm/lists/groups" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"id":"cm3group01","name":"Strategic accounts"}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "data": {
+    "id": "cm3group01",
+    "name": "Strategic accounts",
+    "visibility": "PRIVATE",
+    "order": 0,
+    "isOwner": true
+  }
+}
+```
+
+</ResponseExample>

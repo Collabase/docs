@@ -1,0 +1,72 @@
+---
+title: "Suggest agenda items"
+description: "Propose agenda items from the history of the series; nothing is written."
+api: "POST /api/v1/meetings/{meetingId}/agenda/suggestions"
+---
+
+<Info>
+  Scope `meetings:write`. The rights are those of the app: organizers and co-organizers manage a meeting, participants only what the meeting lets them. A meeting the token owner may not see answers `404`. A body with unknown fields answers `422`. Not available to apps: an app token answers `403` with the code `NOT_AVAILABLE_TO_APPS`. The call may use the AI on the budget of the token owner.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="meetingId" type="string" required>
+  The meeting.
+</ParamField>
+
+
+
+## Response {#response}
+
+Status `200` with the proposals. Take one into the agenda with [Accept an agenda suggestion](/api/meetings/accept-agenda-suggestion).
+
+<ResponseField name="data.ordering" type="string" required>
+  `ai` when the AI ordered and explained the list, `rules` when the rule list is returned as collected.
+</ResponseField>
+
+<ResponseField name="data.skipped" type="string | null" required>
+  Why the AI did not run; `null` when it ran. `off` means the instance did not ask for AI.
+</ResponseField>
+
+<ResponseField name="data.suggestions" type="object[]" required>
+  One entry per proposal: `key`, `title`, `reason` (one sentence from the AI, or `null`), `source` and `fact`. `source` is `{ kind: "carry", sourceMeetingId, itemId }` for an item left open in the last closed occurrence, `{ kind: "backlog", itemId }` for a parked topic, or `{ kind: "task", taskId }` for an overdue work item of a participant. `fact` says why it was proposed.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/meetings/cm2meet0001abcd/agenda/suggestions" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "data": {
+    "ordering": "rules",
+    "skipped": null,
+    "suggestions": [
+      {
+        "key": "task:clx0task001",
+        "title": "Send the offer",
+        "reason": null,
+        "source": {
+          "kind": "task",
+          "taskId": "clx0task001"
+        },
+        "fact": {
+          "kind": "overdue",
+          "key": "WEB-12",
+          "dueDate": "2026-12-10",
+          "assigneeName": "Anna Muster"
+        }
+      }
+    ]
+  }
+}
+```
+
+</ResponseExample>

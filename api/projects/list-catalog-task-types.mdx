@@ -1,0 +1,45 @@
+---
+title: "List catalog work item types"
+description: "The work item types of the catalog that belong to no project or space."
+api: "GET /api/v1/task-types"
+---
+
+<Info>
+    Scope `projects:read`. The call takes no parameters; an unknown query parameter answers `422`.
+</Info>
+
+## Response {#response}
+
+<ResponseField name="data.items" type="object[]" required>
+    The types that belong to no project or space, up to 500: `id`, `name`, `icon`, `color`, `isDefault` and `workflowId`. Offer one in a project with [Offer a work item type in a project](/api/projects/offer-task-type).
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/task-types" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "items": [
+            {
+                "id": "clx0type01",
+                "name": "Task",
+                "icon": "check-square",
+                "color": "blue",
+                "isDefault": true,
+                "workflowId": "clx0flow01"
+            }
+        ]
+    }
+}
+```
+
+</ResponseExample>

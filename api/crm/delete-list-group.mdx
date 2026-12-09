@@ -1,0 +1,49 @@
+---
+title: "Delete a folder of lists"
+description: "Delete a group of CRM lists; its lists move to the top level."
+api: "DELETE /api/v1/crm/lists/groups"
+---
+
+<Info>
+  Scope `crm:write`. The token owner needs the right to create lists, and only the owner of a group deletes it (`404` otherwise). The group id goes in the request body.
+</Info>
+
+
+
+
+## Body parameters {#body}
+
+<ParamField body="id" type="string" required>
+  The group.
+</ParamField>
+
+## Response {#response}
+
+Status `200`. The lists in the group are not deleted: they move to the top level.
+
+<ResponseField name="data.success" type="boolean" required>
+  `true`.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X DELETE "https://your-collabase.ch/api/v1/crm/lists/groups" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"id":"cm3group01"}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "data": {
+    "success": true
+  }
+}
+```
+
+</ResponseExample>

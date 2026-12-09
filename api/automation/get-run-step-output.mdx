@@ -1,0 +1,53 @@
+---
+title: "Get the output of a run step"
+description: "The whole output of one step of a run, for an output the run detail cut."
+api: "GET /api/v1/automation/runs/{runId}/output"
+---
+
+<Info>
+    Scope `automation:read`. The key acts as the person who issued it, with their role in the workspace, and never does more than that person may. A workspace, flow or run the person cannot see answers `404 NOT_FOUND`. A parameter or body the route does not know answers `422`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="runId" type="string" required>
+    The ID of the run.
+</ParamField>
+
+## Query parameters {#query}
+
+<ParamField query="stepPath" type="string" required>
+    The path of the step, 1 to 1000 characters, as the run detail names it.
+</ParamField>
+
+## Response {#response}
+
+Status `200`.
+
+<ResponseField name="data.output" type="object" required>
+    The whole output of the step.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/automation/runs/clx0runn01/output?stepPath=step_1" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "output": {
+            "status": 200,
+            "body": {}
+        }
+    }
+}
+```
+
+</ResponseExample>

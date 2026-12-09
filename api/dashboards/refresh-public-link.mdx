@@ -1,0 +1,58 @@
+---
+title: "Refresh a public link"
+description: "Ask for a new snapshot behind the same address."
+api: "POST /api/v1/dashboards/{id}/public-link/refresh"
+---
+
+<Info>
+    Scope `dashboards:write`. Only the owner of the dashboard may, and never an app: an app token answers `403 NOT_AVAILABLE_TO_APPS`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="id" type="string" required>
+    The ID of the dashboard.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with the state of the link. The address and the expiry stay.
+
+<ResponseField name="data.expiresAt" type="string" required>
+    When the link expires, ISO 8601.
+</ResponseField>
+
+<ResponseField name="data.status" type="string" required>
+    `PENDING`, `READY` or `FAILED`.
+</ResponseField>
+
+<ResponseField name="data.snapshotAt" type="string | null" required>
+    When the data behind the link was taken, `null` while there is none.
+</ResponseField>
+
+| Status | Code | When |
+|---|---|---|
+| `409` | `TOO_SOON` | A new snapshot was asked for only a few minutes ago. |
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/dashboards/clx0xxxx01/public-link/refresh" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "expiresAt": "2026-12-08T09:00:00.000Z",
+        "status": "PENDING",
+        "snapshotAt": "2026-12-01T09:00:00.000Z"
+    }
+}
+```
+
+</ResponseExample>

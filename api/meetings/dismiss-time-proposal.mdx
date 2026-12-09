@@ -1,0 +1,50 @@
+---
+title: "Dismiss a proposed time"
+description: "Set a proposed time aside; the next close of the meeting counts it as covered."
+api: "POST /api/v1/meetings/{meetingId}/time-proposals/{proposalId}/dismiss"
+---
+
+<Info>
+  Scope `meetings:write`. Only the person a proposal was made for dismisses it, and only while it is open.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="meetingId" type="string" required>
+  The meeting.
+</ParamField>
+
+<ParamField path="proposalId" type="string" required>
+  The proposal.
+</ParamField>
+
+
+
+## Response {#response}
+
+Status `200` with the id of the proposal. A proposal that is no longer open answers `409`.
+
+<ResponseField name="data.id" type="string" required>
+  The dismissed proposal.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/meetings/cm2meet0001abcd/time-proposals/cm3prop0001/dismiss" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "data": {
+    "id": "cm3prop0001"
+  }
+}
+```
+
+</ResponseExample>

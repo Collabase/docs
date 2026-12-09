@@ -1,0 +1,58 @@
+---
+title: "Dismiss or restore a review finding"
+description: "Set a finding aside with a reason, or bring it back."
+api: "PATCH /api/v1/test-management/analyses/{number}/findings/{findingId}"
+---
+
+<Info>
+  Scope `tests:write`. The call acts as the person who issued the token and needs the same right as the app. The person needs the right to edit the analysis. A row that was already transferred cannot be edited and answers `422 ALREADY_TRANSFERRED`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="number" type="integer" required>
+  The number of the analysis, a positive integer. Anything else answers `404`.
+</ParamField>
+
+<ParamField path="findingId" type="string" required>
+  The `id` of the finding.
+</ParamField>
+
+## Body parameters {#body}
+
+Bodies are strict: an unknown field answers `422`.
+
+<ParamField body="action" type="string" required>
+  `dismiss` or `restore`.
+</ParamField>
+
+<ParamField body="reason" type="string">
+  Required with `dismiss`, 1 to the reason limit of the app.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with the `id` of the finding.
+
+<RequestExample>
+
+```bash cURL
+curl -X PATCH "https://your-collabase.ch/api/v1/test-management/analyses/12/findings/fd_1" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"action": "dismiss", "reason": "Out of scope"}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "id": "fd_1"
+    }
+}
+```
+
+</ResponseExample>

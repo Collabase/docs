@@ -1,0 +1,40 @@
+---
+title: "End a subscription"
+description: "End a subscription to a filter."
+api: "DELETE /api/v1/search/subscriptions/{id}"
+---
+
+<Info>
+    Scope `me:write`, which apps never hold. A subscription that is not the person's to see, or a group's the person does not manage, answers `404 NOT_FOUND`. It is never available to an app: an app token answers `403 NOT_AVAILABLE_TO_APPS`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="id" type="string" required>
+    The ID of the subscription.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with `{ "data": { "success": true } }`. A subscription the person may not end answers `403`.
+
+<RequestExample>
+
+```bash cURL
+curl -X DELETE "https://your-collabase.ch/api/v1/search/subscriptions/clx0xxxx01" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "success": true
+    }
+}
+```
+
+</ResponseExample>

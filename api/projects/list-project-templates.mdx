@@ -1,0 +1,52 @@
+---
+title: "List project templates"
+description: "The published project templates a project can be created from."
+api: "GET /api/v1/project-templates"
+---
+
+<Info>
+    Scope `projects:read`. Internal people only: a guest answers `403`. Only published global templates are listed. The call takes no query parameters; an unknown one answers `422`.
+</Info>
+
+## Response {#response}
+
+<ResponseField name="data.items" type="object[]" required>
+    One entry per template.
+</ResponseField>
+
+<ResponseField name="data.items[].id" type="string" required>
+    The template.
+</ResponseField>
+
+<ResponseField name="data.items[].name" type="string" required>
+    The name; `description`, `icon` and `color` describe it.
+</ResponseField>
+
+<ResponseField name="data.items[].version" type="number" required>
+    The version; it grows each time the template changes.
+</ResponseField>
+
+<ResponseField name="data.items[].isSystem" type="boolean" required>
+    A template that ships with Collabase.
+</ResponseField>
+
+<ResponseField name="data.items[].enabledTabs" type="string[]" required>
+    The tabs a project from the template shows.
+</ResponseField>
+
+<ResponseField name="data.items[].workflowCount" type="number" required>
+    The workflows the template assigns.
+</ResponseField>
+
+<ResponseField name="data.items[].taskTypes" type="object[]" required>
+    The work item types it offers, with `id`, `name`, `icon`, `color` and `isDefault`.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/project-templates" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>

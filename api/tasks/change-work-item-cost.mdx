@@ -1,0 +1,91 @@
+---
+title: "Change a cost of a work item"
+description: "Change a one-off cost of a work item."
+api: "PATCH /api/v1/tasks/{taskId}/costs/{costId}"
+---
+
+<Info>
+    Scope `finance:write`. Seeing a work item is not seeing its money. A work item the person may not open answers `404`. While the costs module is off every route answers `404`. Changing needs the right to manage the project budget, otherwise the answer is `403`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="taskId" type="string" required>
+    The `id` of the work item.
+</ParamField>
+
+<ParamField path="costId" type="string" required>
+    The `id` of the cost. A cost that does not belong to the work item answers `404`.
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="description" type="string">
+    1 to 300 characters.
+</ParamField>
+
+<ParamField body="amount" type="number">
+    The amount per unit.
+</ParamField>
+
+<ParamField body="currency" type="string">
+    Three letters.
+</ParamField>
+
+<ParamField body="incurredOn" type="string">
+    The day the cost arose.
+</ParamField>
+
+<ParamField body="quantity" type="number">
+    Positive.
+</ParamField>
+
+<ParamField body="kind" type="string">
+    `ACTUAL` or `PLANNED`.
+</ParamField>
+
+<ParamField body="costTypeId" type="string">
+    A cost type of the instance.
+</ParamField>
+
+## Response {#response}
+
+Send only what changes. A field you leave out keeps its value. Unknown fields in the body answer `422`.
+
+<ResponseField name="data" type="object" required>
+    The cost: `id`, `description`, `amount`, `quantity`, `total` (amount times quantity), `currency`, `incurredOn`, `costTypeId`, `costTypeName`, `costTypeIcon`, `createdByName` and `kind`.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X PATCH "https://your-collabase.ch/api/v1/tasks/clx0task001/costs/clx0cost001" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"amount": 520}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "id": "clx0cost001",
+        "description": "Licence",
+        "amount": 520,
+        "quantity": 1,
+        "total": 520,
+        "currency": "CHF",
+        "incurredOn": "2026-12-01T00:00:00.000Z",
+        "costTypeId": null,
+        "costTypeName": null,
+        "costTypeIcon": null,
+        "createdByName": "Anna Muster",
+        "kind": "ACTUAL"
+    }
+}
+```
+
+</ResponseExample>

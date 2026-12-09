@@ -1,0 +1,49 @@
+---
+title: "See where a filter is used"
+description: "How many quick filters and subscriptions use a filter. Its owner only."
+api: "GET /api/v1/filters/{id}/usage"
+---
+
+<Info>
+    Scope `filters:read`. The key acts as the person who issued it. A filter that person may not read answers `404 NOT_FOUND`, the same as an ID that does not exist. Only the owner sees where a filter is used; anyone else who may read it answers `403`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="id" type="string" required>
+    The ID of the filter.
+</ParamField>
+
+## Response {#response}
+
+Status `200`.
+
+<ResponseField name="data.quickFilters" type="integer" required>
+    How many quick filters use the filter.
+</ResponseField>
+
+<ResponseField name="data.subscriptions" type="integer" required>
+    How many subscriptions use the filter.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/filters/clx0xxxx01/usage" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "quickFilters": 2,
+        "subscriptions": 1
+    }
+}
+```
+
+</ResponseExample>

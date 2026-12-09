@@ -1,0 +1,54 @@
+---
+title: "Hand a meeting to another organizer"
+description: "Make another invited person the organizer of a meeting."
+api: "POST /api/v1/meetings/{meetingId}/organizer"
+---
+
+<Info>
+  Scope `meetings:write`. The rights are those of the app: organizers and co-organizers manage a meeting, participants only what the meeting lets them. A meeting the token owner may not see answers `404`. A body with unknown fields answers `422`. Only the organizer, or those who may transfer the meeting, can hand it on. The meeting must not be closed or cancelled (`409 MEETING_NOT_WRITABLE`). Not available to apps: an app token answers `403` with the code `NOT_AVAILABLE_TO_APPS`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="meetingId" type="string" required>
+  The meeting.
+</ParamField>
+
+
+
+## Body parameters {#body}
+
+<ParamField body="userId" type="string" required>
+  The new organizer. They must already be an invited user (`400 VALIDATION_ERROR` otherwise) and must differ from the current organizer (`409`).
+</ParamField>
+
+## Response {#response}
+
+Status `200` with the id of the meeting. The previous organizer becomes a co-organizer, so nobody loses access. Invitations in the calendars are updated with the new organizer.
+
+<ResponseField name="data.id" type="string" required>
+  The meeting.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/meetings/cm2meet0001abcd/organizer" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"userId":"cm1user002"}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "data": {
+    "id": "cm2meet0001abcd"
+  }
+}
+```
+
+</ResponseExample>

@@ -1,0 +1,54 @@
+---
+title: "Run a registry import again"
+description: "Run an earlier import of a schema again with its stored file and mapping."
+api: "POST /api/v1/registry/schemas/{schemaId}/imports/{importId}/rerun"
+---
+
+<Info>
+    Scope `registry:write`. The key acts as the person who issued it and needs the editor role in the schema. A schema the person may not open answers `404`; a missing role answers `403`. Unknown fields answer `422`. An app never needs more than `registry:write` for imports. Imports read a CSV file; Excel workbooks are not supported, export the sheet as CSV first. The file is stored as a text file and is never run; archives, documents and programs answer `422`. The size limit is 50 MB, a larger file answers `413`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="schemaId" type="string" required>
+    The `id` of the schema, as returned by [List registry schemas](/api/registry/list-schemas).
+</ParamField>
+
+<ParamField path="importId" type="string" required>
+    The `id` of the earlier import, as returned by [List registry imports](/api/registry/list-registry-imports).
+</ParamField>
+
+## Response {#response}
+
+Status `201` with a new import in the shape of [Run a registry import](/api/registry/run-registry-import). An import of another schema answers `404`, and so does an import whose stored file is gone or lies outside the upload storage.
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/registry/schemas/clx0schema1/imports/clx0import1/rerun" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 201
+{
+    "data": {
+        "id": "clx0import2",
+        "objectTypeId": "clx0type1",
+        "fileName": "assets.csv",
+        "status": "COMPLETED",
+        "created": 12,
+        "updated": 0,
+        "skipped": 0,
+        "errorCount": 0,
+        "errors": [],
+        "createdAt": "2026-12-08T09:00:00.000Z",
+        "completedAt": "2026-12-08T09:00:02.000Z"
+    }
+}
+```
+
+</ResponseExample>

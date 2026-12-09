@@ -1,0 +1,56 @@
+---
+title: "End a meeting"
+description: "Close a running meeting and hand open items on to the next occurrence of a series."
+api: "POST /api/v1/meetings/{meetingId}/end"
+---
+
+Closes the meeting in the same way as [Close meeting](/api/meetings/lifecycle/close-meeting): the timer stops, polls still open close, linked work items and pages are recorded as they stand, the meeting note is queued and time proposals and suggestions are prepared.
+
+<Info>
+  Scope `meetings:write`. The rights are those of the app: organizers and co-organizers manage a meeting, participants only what the meeting lets them. A meeting the token owner may not see answers `404`. A body with unknown fields answers `422`. Needs moderator rights: organizers, co-organizers or the meeting's moderator. The meeting must be running, otherwise the answer is `409 CONFLICT`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="meetingId" type="string" required>
+  The meeting.
+</ParamField>
+
+
+
+## Body parameters {#body}
+
+<ParamField body="carryItemIds" type="string[]">
+  In a series: the open agenda items handed on to the next occurrence, up to 200. An empty list hands on nothing. The body is optional.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with the id of the meeting.
+
+<ResponseField name="data.id" type="string" required>
+  The closed meeting.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/meetings/cm2meet0001abcd/end" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"carryItemIds":["cm3item0001"]}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "data": {
+    "id": "cm2meet0001abcd"
+  }
+}
+```
+
+</ResponseExample>

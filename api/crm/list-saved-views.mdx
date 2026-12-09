@@ -1,0 +1,66 @@
+---
+title: "List saved views"
+description: "Read the saved views of the CRM the token owner may open."
+api: "GET /api/v1/crm/saved-views"
+---
+
+<Info>
+  Scope `crm:read`. The list follows the CRM roles of the token owner. Query parameters that are not listed answer `422`.
+</Info>
+
+
+## Query parameters {#query}
+
+<ParamField query="typeKey" type="string">
+  The key of a record type, for example `company`. Without it the views of every type are listed.
+</ParamField>
+
+
+## Response {#response}
+
+Status `200` with a list of views.
+
+<ResponseField name="data" type="object[]" required>
+  One entry per view: `id`, `name`, `typeKey`, `cql`, `sort`, `columns`, `groupBy`, `layout` (`TABLE` or `BOARD`), `visibility` (`PRIVATE` or `SHARED`), `isOwner` and `updatedAt`.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/crm/saved-views?typeKey=company" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "data": [
+    {
+      "id": "cm3view001",
+      "name": "Open customers",
+      "typeKey": "company",
+      "cql": "status = \"Open\"",
+      "sort": [
+        {
+          "field": "title",
+          "direction": "ASC"
+        }
+      ],
+      "columns": [
+        "title",
+        "owner"
+      ],
+      "groupBy": null,
+      "layout": "TABLE",
+      "visibility": "SHARED",
+      "isOwner": true,
+      "updatedAt": "2026-12-01T09:00:00.000Z"
+    }
+  ]
+}
+```
+
+</ResponseExample>

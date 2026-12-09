@@ -1,0 +1,61 @@
+---
+title: "List the links of a work item"
+description: "Read the links of a work item to other work items."
+api: "GET /api/v1/tasks/{taskId}/links"
+---
+
+<Info>
+    Scope `tasks:read`. The key acts as the person who issued it, with that person's rights. A work item the person may not open answers `404`. A linked work item the person may not open is left out.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="taskId" type="string" required>
+    The `id` of the work item.
+</ParamField>
+
+## Response {#response}
+
+At most 500 links, in both directions: the work item is the source or the target of each link.
+
+<ResponseField name="data.items" type="object[]" required>
+    The links the person may see: the link with its relation type and both ends (`SourceTask`, `TargetTask`), each with `id`, `key`, `title`, `statusId` and the project and Space it lives in.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/tasks/clx0task001/links" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "items": [
+            {
+                "id": "clx0link001",
+                "sourceTaskId": "clx0task001",
+                "targetTaskId": "clx0task002",
+                "relationType": "relates",
+                "SourceTask": {
+                    "id": "clx0task001",
+                    "key": "WEB-41",
+                    "title": "Check login flow"
+                },
+                "TargetTask": {
+                    "id": "clx0task002",
+                    "key": "WEB-42",
+                    "title": "Review password reset"
+                }
+            }
+        ]
+    }
+}
+```
+
+</ResponseExample>

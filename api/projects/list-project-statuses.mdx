@@ -1,0 +1,66 @@
+---
+title: "List project statuses"
+description: "The statuses of the workflow a project follows, in board order."
+api: "GET /api/v1/projects/{projectId}/statuses"
+---
+
+<Info>
+    Scope `projects:read`. A project the person who issued the key cannot open answers `404`. Statuses belong to the global workflows, so a project has no calls to add or change them: to give a project other statuses, move it to another workflow in the administration.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="projectId" type="string" required>
+    The project.
+</ParamField>
+
+The call takes no query parameters; an unknown one answers `422`.
+
+## Response {#response}
+
+A project without a workflow returns an empty list.
+
+<ResponseField name="data.items" type="object[]" required>
+    The statuses of the workflow the project follows, in board order.
+</ResponseField>
+
+<ResponseField name="data.items[].id" type="string" required>
+    The status.
+</ResponseField>
+
+<ResponseField name="data.items[].name" type="string" required>
+    The name shown on the board.
+</ResponseField>
+
+<ResponseField name="data.items[].color" type="string" required>
+    The color name.
+</ResponseField>
+
+<ResponseField name="data.items[].category" type="string" required>
+    The category that reports and automations rely on, such as `TODO`, `IN_PROGRESS` or `DONE`.
+</ResponseField>
+
+<ResponseField name="data.items[].order" type="number" required>
+    The position within the category.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/projects/clx0proj01/statuses" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "items": [{ "id": "clx0stat01", "name": "To do", "color": "gray", "category": "TODO", "order": 0 }]
+    }
+}
+```
+
+</ResponseExample>

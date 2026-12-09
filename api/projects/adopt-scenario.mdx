@@ -1,0 +1,62 @@
+---
+title: "Adopt a project scenario"
+description: "Write chosen overrides of a scenario into the live plan."
+api: "POST /api/v1/projects/{projectId}/scenarios/{scenarioId}/adopt"
+---
+
+<Info>
+    Scope `projects:write`. The key acts as the person who issued it. The person needs the right to edit work items of the project. Adopting changes only the items the person may change; the others come back as skipped. A project the person cannot open answers `404`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="projectId" type="string" required>
+    The project.
+</ParamField>
+
+<ParamField path="scenarioId" type="string" required>
+    The scenario.
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="changeIds" type="string[]" required>
+    The overrides to adopt, 1 to 500 ids from [Review a scenario](/api/projects/review-scenario).
+</ParamField>
+
+<ParamField body="acceptBaseChanged" type="boolean">
+    Adopt overrides whose base value moved since the scenario was made.
+</ParamField>
+
+No other field is accepted.
+
+## Response {#response}
+
+<ResponseField name="data.adopted" type="number" required>
+    The overrides written into the live plan.
+</ResponseField>
+
+<ResponseField name="data.skipped" type="number" required>
+    The overrides left out.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/projects/clx0proj01/scenarios/clx0scen01/adopt" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{ "changeIds": ["clx0chg001", "clx0chg002"] }'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": { "adopted": 2, "skipped": 0 }
+}
+```
+
+</ResponseExample>

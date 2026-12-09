@@ -1,0 +1,48 @@
+---
+title: "Remove a cost of a project"
+description: "Remove a cost booked on the project itself."
+api: "DELETE /api/v1/projects/{projectId}/costs/{costId}"
+---
+
+<Info>
+    Scope `finance:write`. Costs are money, so they follow their own rights. Seeing the work of a project is not enough to see what it costs: the person who issued the key needs the finance view right of the space to read, and the budget right to book or change. A project the person cannot open answers `404` whatever their finance role. While the costs module is off every call answers `404`. Amounts are never written to the server log. Removing needs the right to manage the project budget.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="projectId" type="string" required>
+    The `id` of the project, as returned by [List projects](/api/projects/list-projects).
+</ParamField>
+
+<ParamField path="costId" type="string" required>
+    The `id` of the cost. A cost of a work item or of another project answers `404`.
+</ParamField>
+
+## Response {#response}
+
+The removal is recorded in the audit log.
+
+<ResponseField name="data.success" type="boolean" required>
+    `true` once the cost is removed.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X DELETE "https://your-collabase.ch/api/v1/projects/clx0proj01/costs/clx0cost001" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "success": true
+    }
+}
+```
+
+</ResponseExample>

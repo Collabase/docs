@@ -1,0 +1,68 @@
+---
+title: "Draw a relation between initiatives"
+description: "Draw a relation between two initiatives of a roadmap."
+api: "POST /api/v1/roadmaps/{roadmapId}/relations"
+---
+
+<Info>
+    Scope `roadmaps:write`. The person needs the edit level on the roadmap: a roadmap they cannot open answers `404 NOT_FOUND`, one they may only view answers `403` on every change, and an id that belongs to another roadmap never opens anything. A body with a field the route does not know, or a value that does not fit, answers `422`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="roadmapId" type="string" required>
+    The ID of the roadmap.
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="sourceId" type="string" required>
+    The ID of the initiative the relation starts at.
+</ParamField>
+
+<ParamField body="targetId" type="string" required>
+    The ID of the initiative it points to. Both must belong to the roadmap.
+</ParamField>
+
+<ParamField body="typeId" type="string" required>
+    The relation type, from `types` of [Get a roadmap](/api/roadmaps/get-roadmap).
+</ParamField>
+
+<ParamField body="label" type="string | null">
+    Up to 120 characters.
+</ParamField>
+
+## Response {#response}
+
+Status `201` with the relation. A roadmap holds at most 300 relations; one more answers `409`.
+
+<ResponseField name="data" type="object" required>
+    The relation: `id`, `sourceId`, `targetId`, `typeId` and `label`.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/roadmaps/clx0road01/relations" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{ "sourceId": "clx0init01", "targetId": "clx0init02", "typeId": "clx0type01" }'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 201
+{
+    "data": {
+        "id": "clx0rela01",
+        "sourceId": "clx0init01",
+        "targetId": "clx0init02",
+        "typeId": "clx0type01",
+        "label": null
+    }
+}
+```
+
+</ResponseExample>

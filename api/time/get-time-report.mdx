@@ -1,0 +1,95 @@
+---
+title: "Get the time report"
+description: "Read the time report of a date range with the entries and a summary of the whole range."
+api: "GET /api/v1/time-entries/report"
+---
+
+<Info>
+    Scopes `reports:read` and `time:read`. The report shows exactly what the person who issued the key may see in the app: their own entries, the entries of the spaces where they may see all time, or everything for a system administrator. An app never reports with administrator reach, whatever the account it runs as.
+</Info>
+
+## Query parameters {#query}
+
+<ParamField query="from" type="string">
+    Start of the range. The first of this month by default.
+</ParamField>
+
+<ParamField query="to" type="string">
+    End of the range. Now by default. An end before the start answers `422`.
+</ParamField>
+
+<ParamField query="projectId" type="string">
+    Only this project.
+</ParamField>
+
+<ParamField query="spaceId" type="string">
+    Only this space.
+</ParamField>
+
+<ParamField query="teamId" type="string">
+    Only this team.
+</ParamField>
+
+<ParamField query="billableOnly" type="string">
+    `true` or `false`.
+</ParamField>
+
+## Response {#response}
+
+Entries that carry billing figures show them only where the person may see them in the app. A parameter that is not listed answers `422`.
+
+<ResponseField name="data.entries" type="object[]" required>
+    At most 500 entries with the user, work item, project, account and space, `duration`, `billable`, `billablePercent` and `billableMinutes`.
+</ResponseField>
+
+<ResponseField name="data.summary" type="object" required>
+    The totals of the whole range, not only of the listed entries: `totalMinutes`, `billableMinutes`, `billablePercent`, `entryCount`, `amount`, `currency` and `unpricedEntryCount`. `amount` and `currency` are `null` when nothing was priced or the rows span more than one currency.
+</ResponseField>
+
+<ResponseField name="data.truncated" type="boolean" required>
+    `true` when more than 500 entries match and the list is cut. The summary still covers all of them.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/time-entries/report?from=2026-12-01&to=2026-12-31&billableOnly=true" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "entries": [
+            {
+                "id": "clx0time001",
+                "date": "2026-12-08T09:00:00.000Z",
+                "userId": "clx0user01",
+                "userName": "Anna Muster",
+                "taskKey": "WEB-41",
+                "projectName": "Website relaunch",
+                "duration": 90,
+                "billable": true,
+                "billablePercent": 100,
+                "billableMinutes": 90
+            }
+        ],
+        "summary": {
+            "totalMinutes": 90,
+            "billableMinutes": 90,
+            "billablePercent": 100,
+            "entryCount": 1,
+            "amount": null,
+            "currency": null,
+            "unpricedEntryCount": 1
+        },
+        "truncated": false
+    }
+}
+```
+
+</ResponseExample>

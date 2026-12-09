@@ -1,0 +1,59 @@
+---
+title: "Create a work item from a record"
+description: "Create a work item in a project from a CRM opportunity."
+api: "POST /api/v1/crm/records/{id}/work-items"
+---
+
+<Info>
+  Scope `crm:write`; the token also needs `tasks:write`, otherwise the answer is `403 INSUFFICIENT_SCOPE`. The token owner needs the right to read the record and to create work items in the project.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="id" type="string" required>
+  The opportunity.
+</ParamField>
+
+
+
+## Body parameters {#body}
+
+<ParamField body="projectId" type="string" required>
+  The project the work item is created in. No other field is accepted.
+</ParamField>
+
+## Response {#response}
+
+Status `201` with the new work item. It is linked to the record, so it shows up under the links of the record.
+
+<ResponseField name="data.taskId" type="string" required>
+  The new work item.
+</ResponseField>
+
+<ResponseField name="data.href" type="string" required>
+  The in-app address of the work item.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/crm/records/cm3rec0001/work-items" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"projectId":"clx0proj01"}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 201
+{
+  "data": {
+    "taskId": "clx0task001",
+    "href": "/projects/website-relaunch/WEB-12"
+  }
+}
+```
+
+</ResponseExample>

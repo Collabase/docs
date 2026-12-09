@@ -1,0 +1,67 @@
+---
+title: "List page versions"
+description: "The published versions of a page, newest first, without their bodies."
+api: "GET /api/v1/pages/{id}/versions"
+---
+
+<Info>
+    Scope `docs:read`. The key acts as the person who issued it. A page the owner may not open answers `404`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="id" type="string" required>
+    The `id` of the page, as returned by [List pages](/api/pages/list-pages).
+</ParamField>
+
+## Query parameters {#query}
+
+<ParamField query="limit" type="integer" default="20">
+    Rows per page, from `1` to `100`. A larger value is cut down to `100`.
+</ParamField>
+
+<ParamField query="cursor" type="string">
+    The `nextCursor` of the previous page. Leave it out for the first page. A value the API did not hand out answers `422`.
+</ParamField>
+
+## Response {#response}
+
+Versions come newest first.
+
+<ResponseField name="data.items" type="object[]" required>
+    One entry per version: `id`, `versionNumber`, `createdAt`, `authorId` and `authorName`.
+</ResponseField>
+
+<ResponseField name="data.nextCursor" type="string | null" required>
+    Pass it as `cursor` to read the next page. `null` on the last page.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/pages/clx0page01/versions" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "items": [
+            {
+                "id": "clx0ver0002",
+                "versionNumber": 2,
+                "createdAt": "2026-12-01T08:00:00.000Z",
+                "authorId": "cm3user0001",
+                "authorName": "Ada Keller"
+            }
+        ],
+        "nextCursor": null
+    }
+}
+```
+
+</ResponseExample>

@@ -1,0 +1,88 @@
+---
+title: "Create a meeting from a record"
+description: "Create a meeting from a CRM record and attach it to the record."
+api: "POST /api/v1/crm/records/{id}/meetings"
+---
+
+<Info>
+  Scope `crm:write`; the token also needs `meetings:write`, otherwise the answer is `403 INSUFFICIENT_SCOPE`. The token owner needs the right to create meetings and to read the record. A body with an unknown property answers `422`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="id" type="string" required>
+  The record.
+</ParamField>
+
+
+
+## Body parameters {#body}
+
+<ParamField body="title" type="string" required>
+  1 to 200 characters.
+</ParamField>
+
+<ParamField body="date" type="string" required>
+  The day as `YYYY-MM-DD`, in the time zone of the token owner's profile.
+</ParamField>
+
+<ParamField body="time" type="string" required>
+  The start as `HH:mm`, in the same time zone.
+</ParamField>
+
+<ParamField body="durationMinutes" type="integer" required>
+  From `1` to `720`.
+</ParamField>
+
+<ParamField body="invite" type="boolean" required>
+  Whether the guests are invited at once.
+</ParamField>
+
+<ParamField body="inviteeIds" type="string[]" default="[]">
+  The ids of e-mail contact points, up to 50, from [List the guests for a meeting from a record](/api/crm/list-record-meeting-guests). Never an e-mail address.
+</ParamField>
+
+## Response {#response}
+
+Status `201`, also when the meeting could not be attached: the meeting exists then and `linkId` is `null` with `error` set to `LINK_FAILED`.
+
+<ResponseField name="data.meetingId" type="string" required>
+  The new meeting.
+</ResponseField>
+
+<ResponseField name="data.linkId" type="string | null" required>
+  The link to the record; `null` when it could not be attached.
+</ResponseField>
+
+<ResponseField name="data.skippedInvitees" type="string[]" required>
+  The ids of guests that were not invited.
+</ResponseField>
+
+<ResponseField name="data.error" type="string">
+  `LINK_FAILED` when the meeting could not be attached. Absent otherwise.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/crm/records/cm3rec0001/meetings" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"title":"Kick-off Beispiel AG","date":"2026-12-15","time":"09:00","durationMinutes":60,"invite":true,"inviteeIds":["cm3cp00001"]}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 201
+{
+  "data": {
+    "meetingId": "cm2meet0001abcd",
+    "linkId": "cm3ml00001",
+    "skippedInvitees": []
+  }
+}
+```
+
+</ResponseExample>

@@ -1,0 +1,66 @@
+---
+title: "Accept an agenda suggestion"
+description: "Take one proposed agenda item into the agenda."
+api: "POST /api/v1/meetings/{meetingId}/agenda/suggestions/accept"
+---
+
+<Info>
+  Scope `meetings:write`. The rights are those of the app: organizers and co-organizers manage a meeting, participants only what the meeting lets them. A meeting the token owner may not see answers `404`. A body with unknown fields answers `422`. Needs the right to edit the agenda. The meeting must not be closed or cancelled (`409 MEETING_NOT_WRITABLE`).
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="meetingId" type="string" required>
+  The meeting.
+</ParamField>
+
+
+
+## Body parameters {#body}
+
+<ParamField body="kind" type="string" required>
+  The `kind` of the `source` of the proposal: `carry`, `backlog` or `task`.
+</ParamField>
+
+<ParamField body="sourceMeetingId" type="string">
+  Only for `carry`: the meeting the item was left open in.
+</ParamField>
+
+<ParamField body="itemId" type="string">
+  For `carry` and `backlog`: the item.
+</ParamField>
+
+<ParamField body="taskId" type="string">
+  Only for `task`: the overdue work item. The agenda gets an item linked to it.
+</ParamField>
+
+## Response {#response}
+
+Status `201`. The id is the meeting for `carry` (the item is copied from the source meeting), the item for `backlog`, and the new item for `task`. A work item the token owner may not see answers `404`.
+
+<ResponseField name="data.id" type="string" required>
+  The meeting or item, as described above.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/meetings/cm2meet0001abcd/agenda/suggestions/accept" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"kind":"task","taskId":"clx0task001"}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 201
+{
+  "data": {
+    "id": "cm2meet0001abcd"
+  }
+}
+```
+
+</ResponseExample>

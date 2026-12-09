@@ -1,0 +1,64 @@
+---
+title: "Retry several runs"
+description: "Retry up to 100 runs of a workspace in the background."
+api: "POST /api/v1/automation/workspaces/{workspaceId}/runs/retry"
+---
+
+<Info>
+    Scope `automation:write`. The key acts as the person who issued it, with their role in the workspace, and never does more than that person may. A workspace, flow or run the person cannot see answers `404 NOT_FOUND`. A body the route does not know answers `422`. Editors and admins of the workspace may. It is a mass path, so it is never available to an app: an app token answers `403 NOT_AVAILABLE_TO_APPS`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="workspaceId" type="string" required>
+    The ID of the workspace (Space).
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="runIds" type="string[]" required>
+    The runs to retry, from 1 to 100. All of them must belong to the workspace; otherwise the answer is `422 UNKNOWN_RUN`.
+</ParamField>
+
+<ParamField body="from" type="string" required>
+    `failed-step` or `start`.
+</ParamField>
+
+<ParamField body="version" type="string" required>
+    `original` or `published`.
+</ParamField>
+
+## Response {#response}
+
+Status `202`. The retry runs as a background job and reports per run in the job log; the original runs stay as they are.
+
+<ResponseField name="data.jobId" type="string" required>
+    The ID of the background job.
+</ResponseField>
+
+| Status | Code | When |
+|---|---|---|
+| `422` | `UNKNOWN_RUN` | A run does not belong to this workspace. |
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/automation/workspaces/clx0work01/runs/retry" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{ "runIds": ["clx0runn01", "clx0runn02"], "from": "failed-step", "version": "original" }'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 202
+{
+    "data": {
+        "jobId": "automation-retry:6f1c0f4e-2d6c-4c0e-9d8e-3f8f1d7a0b11"
+    }
+}
+```
+
+</ResponseExample>

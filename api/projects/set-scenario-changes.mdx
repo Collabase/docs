@@ -1,0 +1,50 @@
+---
+title: "Set scenario overrides"
+description: "Set up to 500 overrides of dates, estimates and assignees in a scenario at once."
+api: "PUT /api/v1/projects/{projectId}/scenarios/{scenarioId}/changes"
+---
+
+<Info>
+    Scope `projects:write`. The key acts as the person who issued it and never goes beyond what that person may do in the project. A project the person cannot open answers `404`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="projectId" type="string" required>
+    The project.
+</ParamField>
+
+<ParamField path="scenarioId" type="string" required>
+    The scenario.
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="changes" type="object[]" required>
+    1 to 500 overrides. Each entry names exactly one of `taskId` and `milestoneId`, a `field` and a `value`. `MILESTONE_DUE` belongs to a milestone, every other field to a work item. No other key is accepted.
+</ParamField>
+
+<ParamField body="changes[].field" type="string" required>
+    `START`, `DUE`, `ESTIMATE`, `ASSIGNEE` or `MILESTONE_DUE`.
+</ParamField>
+
+<ParamField body="changes[].value" type="string | number" required>
+    A `YYYY-MM-DD` date for `START`, `DUE` and `MILESTONE_DUE`, a number for `ESTIMATE`, a person id for `ASSIGNEE`. A value that does not fit the field answers `422`.
+</ParamField>
+
+## Response {#response}
+
+<ResponseField name="data.items" type="object[]" required>
+    The overrides now in the scenario, in the shape of `data.changes` of [Get a project scenario](/api/projects/get-scenario).
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X PUT "https://your-collabase.ch/api/v1/projects/clx0proj01/scenarios/clx0scen01/changes" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{ "changes": [{ "taskId": "clx0task01", "field": "DUE", "value": "2026-12-11" }] }'
+```
+
+</RequestExample>

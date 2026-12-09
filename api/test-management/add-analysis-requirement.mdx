@@ -1,0 +1,54 @@
+---
+title: "Add a requirement to an analysis"
+description: "Add a requirement to a module."
+api: "POST /api/v1/test-management/analyses/{number}/requirements"
+---
+
+<Info>
+  Scope `tests:write`. The call acts as the person who issued the token and needs the same right as the app. The person needs the right to edit the analysis. A row that was already transferred cannot be edited and answers `422 ALREADY_TRANSFERRED`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="number" type="integer" required>
+  The number of the analysis, a positive integer. Anything else answers `404`.
+</ParamField>
+
+## Body parameters {#body}
+
+Bodies are strict: an unknown field answers `422`.
+
+<ParamField body="moduleId" type="string" required>
+  The module the requirement belongs to.
+</ParamField>
+
+<ParamField body="title" type="string" required>
+  1 to 200 characters.
+</ParamField>
+
+## Response {#response}
+
+Status `201` with the `id` of the new requirement.
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/test-management/analyses/12/requirements" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"moduleId": "md_1", "title": "Pay by card"}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 201
+{
+    "data": {
+        "id": "rq_1"
+    }
+}
+```
+
+</ResponseExample>

@@ -1,0 +1,48 @@
+---
+title: "List saved time reports"
+description: "List the saved time reports of the person behind the key."
+api: "GET /api/v1/time-report-configs"
+---
+
+<Info>
+    Scopes `reports:read` and `time:read`. A saved report is a name with filters, owned by the person who made it. Everyone sees and changes their own; a system administrator sees all of them, an app never does. A report of someone else answers `404`.
+</Info>
+
+## Response {#response}
+
+The list takes no parameters; one that is sent answers `422`.
+
+<ResponseField name="data.items" type="object[]" required>
+    The saved reports.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/time-report-configs" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "items": [
+            {
+                "id": "clx0rcfg001",
+                "name": "December, billable",
+                "createdById": "clx0user01",
+                "filters": {
+                    "datePreset": "thisMonth",
+                    "billableOnly": true
+                }
+            }
+        ]
+    }
+}
+```
+
+</ResponseExample>

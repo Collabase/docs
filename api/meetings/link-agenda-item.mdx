@@ -1,0 +1,66 @@
+---
+title: "Link a work item or page to an agenda item"
+description: "Link a work item or a page to an agenda item of a meeting."
+api: "POST /api/v1/meetings/{meetingId}/agenda/items/{itemId}/links"
+---
+
+<Info>
+  Scope `meetings:write`. The rights are those of the app: organizers and co-organizers manage a meeting, participants only what the meeting lets them. A meeting the token owner may not see answers `404`. A body with unknown fields answers `422`. Needs the right to edit the agenda. The meeting must not be closed or cancelled (`409 MEETING_NOT_WRITABLE`). A page can only be linked while Docs is enabled for the space of the meeting. The token owner must be allowed to see the target.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="meetingId" type="string" required>
+  The meeting.
+</ParamField>
+
+<ParamField path="itemId" type="string" required>
+  The agenda item.
+</ParamField>
+
+
+
+## Body parameters {#body}
+
+<ParamField body="kind" type="string" required>
+  `task` or `page`.
+</ParamField>
+
+<ParamField body="taskId" type="string">
+  The work item. Required for `task`, not allowed for `page`.
+</ParamField>
+
+<ParamField body="pageId" type="string">
+  The page. Required for `page`, not allowed for `task`.
+</ParamField>
+
+## Response {#response}
+
+Status `201` with the id of the link. An unknown target answers `404`, one the token owner may not see `403`, the same target twice on one item `409 CONFLICT`. Candidates come from [Find work items and pages to link to an agenda item](/api/meetings/search-link-candidates). An item holds a limited number of links; more answers `400 VALIDATION_ERROR`.
+
+<ResponseField name="data.id" type="string" required>
+  The new link.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/meetings/cm2meet0001abcd/agenda/items/cm3item0001/links" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"kind":"task","taskId":"clx0task001"}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 201
+{
+  "data": {
+    "id": "cm3link0001"
+  }
+}
+```
+
+</ResponseExample>

@@ -1,0 +1,74 @@
+---
+title: "Get space risk register"
+description: "The risk register of a space with its matrix."
+api: "GET /api/v1/spaces/{spaceId}/risks"
+---
+
+<Info>
+    Scope `spaces:read`. The key acts as the person who issued it: the scope only narrows what that person may do, it never adds rights. A space the person cannot view answers `404`, as if it did not exist. Mail addresses are never part of an answer. It needs the right to view work items in the space. The register answers `404` while the risk module is off. Risks of projects the person cannot reach are left out. An unknown query parameter answers `422`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="spaceId" type="string" required>
+    The `id` of the space, as returned by [List spaces](/api/spaces/list-spaces).
+</ParamField>
+
+## Query parameters {#query}
+
+<ParamField query="schemaId" type="string">
+    The registry schema to propose a binding from when the space has none.
+</ParamField>
+
+<ParamField query="projectSlug" type="string">
+    Only the risks of one project of the space. A project outside the space or closed to the person answers `404`.
+</ParamField>
+
+<ParamField query="critical" type="string">
+    `true` keeps only critical risks.
+</ParamField>
+
+## Response {#response}
+
+The register as the in-app page reads it.
+
+<ResponseField name="data.binding" type="object | null" required>
+    The registry type and fields the register reads, or `null` when the space has neither a stored nor a detectable binding.
+</ResponseField>
+
+<ResponseField name="data.autoDetected" type="boolean" required>
+    `true` when the binding was proposed from the schema rather than stored.
+</ResponseField>
+
+<ResponseField name="data.bindingLabel" type="object | null" required>
+    A label for the binding, or `null` when nothing is bound.
+</ResponseField>
+
+<ResponseField name="data.entries" type="object[]" required>
+    The risks.
+</ResponseField>
+
+<ResponseField name="data.cells" type="object[]" required>
+    The cells of the matrix.
+</ResponseField>
+
+<ResponseField name="data.unratedCount" type="number" required>
+    The number of risks without a rating.
+</ResponseField>
+
+<ResponseField name="data.truncated" type="boolean" required>
+    `true` when the register holds more risks than one matrix reads.
+</ResponseField>
+
+<ResponseField name="data.projects" type="object[]" required>
+    Every project the risks of the register are tied to, before any filter.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/spaces/clx0space01/risks?critical=true" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>

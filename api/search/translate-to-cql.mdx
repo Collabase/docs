@@ -1,0 +1,60 @@
+---
+title: "Get a query for a description"
+description: "A query suggested for a description in plain words. Nothing is run or saved."
+api: "POST /api/v1/search/nl-to-cql"
+---
+
+<Info>
+    Scope `search:read`. The key acts as the person who issued it and shows only what that person may see. Where a kind of object is involved the key also needs the scope of that kind, as for [Search objects](/api/search/search); without it the answer is `403 INSUFFICIENT_SCOPE` and names the scope. It is never available to an app: an app token answers `403 NOT_AVAILABLE_TO_APPS`; apps use the AI of their own context instead.
+</Info>
+
+## Body parameters {#body}
+
+<ParamField body="entity" type="string" required>
+    The kind of object the query is for.
+</ParamField>
+
+<ParamField body="text" type="string" required>
+    The description in plain words, 1 to 500 characters.
+</ParamField>
+
+## Response {#response}
+
+Status `200`.
+
+<ResponseField name="data.cqlText" type="string" required>
+    The suggested query.
+</ResponseField>
+
+<ResponseField name="data.errors" type="object[]" required>
+    The problems of the suggested query, each with a code and the place in the text. Empty when it parses.
+</ResponseField>
+
+| Status | Code | When |
+|---|---|---|
+| `403` | `AI_ACCESS_DENIED` | Collabase AI is not available to the person who issued the key. |
+| `503` | `AI_UNAVAILABLE` | No provider is reachable. |
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/search/nl-to-cql" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{ "entity": "task", "text": "high priority items that are not done" }'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "cqlText": "priority = \"high\" AND status != \"Done\"",
+        "errors": []
+    }
+}
+```
+
+</ResponseExample>

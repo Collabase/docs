@@ -1,0 +1,56 @@
+---
+title: "Add a quick filter"
+description: "Add a quick filter tab to a project."
+api: "POST /api/v1/projects/{projectId}/quick-filters"
+---
+
+<Info>
+    Scope `projects:write`. The person who issued the key needs the right to manage the project settings, which guests never have. A project that follows a template answers `409 PROJECT_LOCKED_BY_TEMPLATE`: detach it first. A project the person cannot open answers `404`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="projectId" type="string" required>
+    The project.
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="name" type="string" required>
+    The tab label, 1 to 60 characters.
+</ParamField>
+
+<ParamField body="cqlText" type="string">
+    The query, up to 4000 characters.
+</ParamField>
+
+<ParamField body="searchFilterId" type="string">
+    A saved filter the person may read; its query is copied.
+</ParamField>
+
+<ParamField body="order" type="number">
+    The tab position.
+</ParamField>
+
+Give `cqlText` or `searchFilterId`, not both. No other field is accepted.
+
+## Response {#response}
+
+Status `201` with the entry in the shape of [List quick filters](/api/projects/list-quick-filters).
+
+| Status | Code                          | When                                                |
+| ------ | ----------------------------- | --------------------------------------------------- |
+| `422`  | `QUICK_FILTER_LIMIT_REACHED`  | The project already has ten.                        |
+| `422`  | `QUICK_FILTER_INVALID_QUERY`  | The query does not work in this project.            |
+| `422`  | `QUICK_FILTER_NOT_ACCESSIBLE` | The saved filter does not exist or may not be used. |
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/projects/clx0proj01/quick-filters" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{ "name": "Mine", "cqlText": "assignee = currentUser()" }'
+```
+
+</RequestExample>

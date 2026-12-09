@@ -1,0 +1,70 @@
+---
+title: "Change a customer"
+description: "Rename a customer, move them to another organization or change their role."
+api: "PATCH /api/v1/service-management/customers/{id}"
+---
+
+<Info>
+  Scope `service:write`. The call follows the rights of the person who issued the key. Without the Service Management app the call answers `404`, so the app does not reveal itself. Customers are personal data: a person sees and changes only the customers their service projects reach, a system administrator sees all of them.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="id" type="string" required>
+  The `id` of the customer, as returned by [List customers](/api/service-management/list-customers).
+</ParamField>
+
+## Body parameters {#body}
+
+Send at least one field. A body or query parameter the call does not know answers `422`.
+
+<ParamField body="name" type="string">
+  1 to 200 characters.
+</ParamField>
+
+<ParamField body="organizationId" type="string | null">
+  The new organization. `null` removes the customer from the organization.
+</ParamField>
+
+<ParamField body="role" type="string">
+  `MEMBER` or `ORG_ADMIN`.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with the customer after the change.
+
+<ResponseField name="data" type="object" required>
+  `id`, `name`, `email`, `isDisabled`, `organization` (`id`, `name` or `null`) and `role` (`MEMBER`, `ORG_ADMIN` or `null`).
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X PATCH "https://your-collabase.ch/api/v1/service-management/customers/clx0cust01" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"role": "ORG_ADMIN"}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "id": "clx0cust01",
+        "name": "Alex Example",
+        "email": "alex@example.org",
+        "isDisabled": false,
+        "organization": {
+            "id": "clx0org001",
+            "name": "Example AG"
+        },
+        "role": "ORG_ADMIN"
+    }
+}
+```
+
+</ResponseExample>

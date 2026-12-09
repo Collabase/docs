@@ -1,0 +1,40 @@
+---
+title: "Delete a variable"
+description: "Delete a variable of a workspace."
+api: "DELETE /api/v1/automation/variables/{variableId}"
+---
+
+<Info>
+    Scope `automation:admin`, which an app never holds: an app answers `403` whatever it was granted. The key acts as the person who issued it, who needs the admin role in the workspace. A workspace the person cannot see answers `404 NOT_FOUND`. A variable's value can neither be set nor read through the API.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="variableId" type="string" required>
+    The ID of the variable.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with `{ "data": { "success": true } }`. Flows that read the variable fail afterwards.
+
+<RequestExample>
+
+```bash cURL
+curl -X DELETE "https://your-collabase.ch/api/v1/automation/variables/clx0vari01" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "success": true
+    }
+}
+```
+
+</ResponseExample>

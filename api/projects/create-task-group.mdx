@@ -1,0 +1,42 @@
+---
+title: "Add a task group"
+description: "Add a lane to the board of a project."
+api: "POST /api/v1/projects/{projectId}/task-groups"
+---
+
+<Info>
+    Scope `projects:write`. The person who issued the key needs the right to configure the board. A project the person cannot open answers `404`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="projectId" type="string" required>
+    The project.
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="name" type="string" required>
+    1 to 200 characters.
+</ParamField>
+
+<ParamField body="order" type="integer">
+    A whole number from 0 to 10000. Defaults to 0.
+</ParamField>
+
+No other field is accepted.
+
+## Response {#response}
+
+Status `201` with the group in the shape of an entry of [List task groups](/api/projects/list-task-groups).
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/projects/clx0proj01/task-groups" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{ "name": "Frontend", "order": 0 }'
+```
+
+</RequestExample>

@@ -1,0 +1,53 @@
+---
+title: "Find link targets"
+description: "Find projects, pages or registry objects that can be attached to a CRM record."
+api: "GET /api/v1/crm/external-targets"
+---
+
+<Info>
+  Scope `crm:read`. The list holds only targets the token owner may open, and only kinds whose app is available to them. Query parameters that are not listed answer `422`.
+</Info>
+
+
+## Query parameters {#query}
+
+<ParamField query="kind" type="string" required>
+  `PROJECT`, `PAGE` or `REGISTRY_OBJECT`.
+</ParamField>
+
+<ParamField query="q" type="string" default="">
+  Part of the name, up to 100 characters. Without it the call offers a first selection.
+</ParamField>
+
+
+## Response {#response}
+
+Status `200` with a list of at most 20 targets.
+
+<ResponseField name="data" type="object[]" required>
+  One entry per target: `id` and `label`. Attach one with [Attach a link to a record](/api/crm/add-record-external-link).
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/crm/external-targets?kind=PROJECT&q=website" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "data": [
+    {
+      "id": "clx0proj02",
+      "label": "Website relaunch"
+    }
+  ]
+}
+```
+
+</ResponseExample>

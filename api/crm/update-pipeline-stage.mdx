@@ -1,0 +1,84 @@
+---
+title: "Update a stage of a pipeline field"
+description: "Change the label, order, color or end state of one stage."
+api: "PATCH /api/v1/crm/object-types/{id}/fields/{fieldId}/stages"
+---
+
+<Info>
+  Scope `crm:write`. The token owner needs the right to administer the CRM, otherwise the answer is `403`. Not available to apps: an app token answers `403` with the code `NOT_AVAILABLE_TO_APPS`. A body with an unknown property answers `422`. Roles and settings of the CRM are not part of this API.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="id" type="string" required>
+  The record type.
+</ParamField>
+
+<ParamField path="fieldId" type="string" required>
+  The field.
+</ParamField>
+
+
+
+## Body parameters {#body}
+
+<ParamField body="key" type="string" required>
+  The stage. Its key never changes. An unknown key answers `404`.
+</ParamField>
+
+<ParamField body="label" type="string">
+  1 to 100 characters.
+</ParamField>
+
+<ParamField body="order" type="integer">
+  The position, `0` or more.
+</ParamField>
+
+<ParamField body="color" type="string">
+  A color as `#rrggbb`.
+</ParamField>
+
+<ParamField body="terminal" type="string | null">
+  `WON` or `LOST`, or `null` to remove the end state.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with the stages of the field.
+
+<ResponseField name="data" type="object[]" required>
+  The stages of the field after the change: `key`, `label`, `order` and optional `color` and `terminal`.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X PATCH "https://your-collabase.ch/api/v1/crm/object-types/cm3type001/fields/cm3field001/stages" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"key":"lead","label":"New lead"}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "data": [
+    {
+      "key": "lead",
+      "label": "New lead",
+      "order": 0
+    },
+    {
+      "key": "won",
+      "label": "Won",
+      "order": 1,
+      "terminal": "WON"
+    }
+  ]
+}
+```
+
+</ResponseExample>

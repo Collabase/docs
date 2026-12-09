@@ -1,0 +1,44 @@
+---
+title: "Get page version body"
+description: "The body of one published version of a page, exactly as stored."
+api: "GET /api/v1/pages/{id}/versions/{versionId}/raw"
+---
+
+<Info>
+    Scope `docs:read`. The key acts as the person who issued it. A page the owner may not open answers `404`; so does a version that belongs to another page.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="id" type="string" required>
+    The `id` of the page, as returned by [List pages](/api/pages/list-pages).
+</ParamField>
+
+<ParamField path="versionId" type="string" required>
+    The `id` of the version, as returned by [List page versions](/api/pages/list-page-versions).
+</ParamField>
+
+## Response {#response}
+
+Status `200`.
+
+<ResponseField name="data.id" type="string" required>
+    The `id` of the version.
+</ResponseField>
+
+<ResponseField name="data.pageId" type="string" required>
+    The `id` of the page.
+</ResponseField>
+
+<ResponseField name="data.content" type="object" required>
+    The body as stored, without conversion.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/pages/clx0page01/versions/clx0ver0002/raw" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>

@@ -1,0 +1,57 @@
+---
+title: "Create an app group"
+description: "Create a group for a role of your app."
+api: "POST /api/v1/app-groups"
+---
+
+<Info>
+  Scope `appgroups:write` and a token issued to an app: a personal API key is refused with `403`. Your app changes only the groups it created; other groups answer `403`. An administrator can rename, fill and delete app groups in **Admin → Groups**, where they show an **App** label. They cannot be given access to a space, a module or a permission: a group that an app fills never grants rights in Collabase. Your app can read each person's membership from [Read the signed-in person](/api/native-apps/get-me).
+</Info>
+
+## Body parameters {#body}
+
+<ParamField body="key" type="string" required>
+  A key of your app for the group: letters, digits, `.`, `_` and `-`, at most 64 characters.
+</ParamField>
+
+<ParamField body="name" type="string" required>
+  1 to 100 characters. The group is named `<App>: <Name>`.
+</ParamField>
+
+<ParamField body="description" type="string | null">
+  At most 500 characters.
+</ParamField>
+
+## Response {#response}
+
+Status `201` with the group.
+
+<ResponseField name="data" type="object" required>
+  `id`, `key`, `name` and `description`.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/app-groups" \
+  -H "Authorization: Bearer <access token>" \
+  -H "Content-Type: application/json" \
+  -d '{"key": "testers", "name": "Testers"}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 201
+{
+    "data": {
+        "id": "g_1",
+        "key": "testers",
+        "name": "Desktop: Testers",
+        "description": null
+    }
+}
+```
+
+</ResponseExample>

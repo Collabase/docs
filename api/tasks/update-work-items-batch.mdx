@@ -1,0 +1,63 @@
+---
+title: "Change work items in a batch"
+description: "Change up to 100 work items, each with its own baseUpdatedAt."
+api: "PATCH /api/v1/tasks/bulk"
+---
+
+<Info>
+    Scope `tasks:write`. The key acts as the person who issued it, with that person's rights: every entry goes through the single-item update with the same visibility, field rights, workflow rules and conflict check.
+</Info>
+
+## Body parameters {#body}
+
+<ParamField body="items" type="object[]" required>
+    1 to 100 entries. Each holds the `id`, the `baseUpdatedAt` the caller read and the same fields as `PATCH /api/v1/tasks/{taskId}` (`title`, `description`, `priority`, `assigneeId`, `teamId`, `projectMilestoneId`, `startDate`, `dueDate`, `timeEstimate`). An `id` that appears twice answers `422` `DUPLICATE_ITEM`.
+</ParamField>
+
+## Response {#response}
+
+The call answers `200` with one result per entry, in the order of the request. A stale or refused item does not stop the others. The updates run one after the other, because each one runs the workflow engine of its item. Unknown fields in the body answer `422`.
+
+<ResponseField name="data.items" type="object[]" required>
+    Per entry `{ id, ok: true, item }` with the work item after the change, or `{ id, ok: false, error: { code, message } }` with the reason it was refused.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X PATCH "https://your-collabase.ch/api/v1/tasks/bulk" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"items": [{"id": "clx0task001", "baseUpdatedAt": "2026-12-01T09:00:00.000Z", "priority": "HIGH"}]}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "items": [
+            {
+                "id": "clx0task001",
+                "ok": true,
+                "item": {
+                    "id": "clx0task001",
+                    "priority": "HIGH"
+                }
+            },
+            {
+                "id": "clx0task002",
+                "ok": false,
+                "error": {
+                    "code": "CONFLICT",
+                    "message": "The work item changed since you read it."
+                }
+            }
+        ]
+    }
+}
+```
+
+</ResponseExample>

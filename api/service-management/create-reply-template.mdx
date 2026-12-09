@@ -1,0 +1,71 @@
+---
+title: "Create a reply template"
+description: "Add a reply template to a service project."
+api: "POST /api/v1/projects/{projectId}/service/reply-templates"
+---
+
+<Info>
+  Scope `service:write`. The call follows the rights of the person who issued the key and needs the right to change the project settings. Without the Service Management app, for an unknown project, for a project that is no service project and for one the person cannot reach, the call answers `404`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="projectId" type="string" required>
+  The `id` of the service project.
+</ParamField>
+
+## Body parameters {#body}
+
+A body or query parameter the call does not know answers `422`.
+
+<ParamField body="name" type="string" required>
+  1 to 80 characters.
+</ParamField>
+
+<ParamField body="body" type="object[]" required>
+  The text as a list of editor blocks, 1 to 50, with the placeholders written in it.
+</ParamField>
+
+## Response {#response}
+
+Status `201` with the template.
+
+<ResponseField name="data" type="object" required>
+  The template as in the list, plus `unknownPlaceholders`: placeholders that are not known stay text and are named here.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/projects/clx0proj01/service/reply-templates" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"name": "Thanks", "body": [{"type": "p", "children": [{"text": "Hello {{requester.name}}, thank you for your message."}]}]}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 201
+{
+    "data": {
+        "id": "clx0tpl001",
+        "name": "Thanks",
+        "body": [
+            {
+                "type": "p",
+                "children": [
+                    {
+                        "text": "Hello {{requester.name}}, thank you for your message."
+                    }
+                ]
+            }
+        ],
+        "updatedAt": "2026-11-05T09:00:00.000Z",
+        "unknownPlaceholders": []
+    }
+}
+```
+
+</ResponseExample>

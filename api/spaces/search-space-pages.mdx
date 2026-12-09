@@ -1,0 +1,42 @@
+---
+title: "Search space pages"
+description: "Pages of a space by title or description."
+api: "GET /api/v1/spaces/{spaceId}/pages/search"
+---
+
+<Info>
+    Scope `docs:read`. The key acts as the person who issued it. It needs the right to view docs in the space. Only pages the person may open appear. An unknown query parameter answers `422`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="spaceId" type="string" required>
+    The `id` of the space, as returned by [List spaces](/api/spaces/list-spaces).
+</ParamField>
+
+## Query parameters {#query}
+
+<ParamField query="q" type="string">
+    The search text, up to 200 characters.
+</ParamField>
+
+<ParamField query="limit" type="integer" default="15">
+    Rows, from `1` to `50`.
+</ParamField>
+
+## Response {#response}
+
+Pages matching `q`.
+
+<ResponseField name="data.items" type="object[]" required>
+    The matching pages.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/spaces/clx0space01/pages/search?q=release&limit=15" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>

@@ -1,0 +1,48 @@
+---
+title: "Delete a comment on an initiative"
+description: "Remove a comment. Its author or an editor of the roadmap may."
+api: "DELETE /api/v1/roadmaps/{roadmapId}/initiatives/{initiativeId}/comments/{commentId}"
+---
+
+<Info>
+    Scope `roadmaps:write`. The author of the comment or an editor of the roadmap may remove it. A roadmap the person cannot open answers `404 NOT_FOUND`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="roadmapId" type="string" required>
+    The ID of the roadmap.
+</ParamField>
+
+<ParamField path="initiativeId" type="string" required>
+    The ID of the initiative. It must belong to the roadmap.
+</ParamField>
+
+<ParamField path="commentId" type="string" required>
+    The ID of the comment. It must belong to the initiative.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with `{ "data": { "success": true } }`.
+
+<RequestExample>
+
+```bash cURL
+curl -X DELETE "https://your-collabase.ch/api/v1/roadmaps/clx0road01/initiatives/clx0init01/comments/clx0comm01" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "success": true
+    }
+}
+```
+
+</ResponseExample>

@@ -1,0 +1,62 @@
+---
+title: "Hand a project share to a person or team"
+description: "Hand a share of a project to a person or a team, or change the share they already hold."
+api: "POST /api/v1/capacity/allocations"
+---
+
+<Info>
+    Scope `capacity:write`. The planner right of the person applies: without it the call answers `403`. While the portfolios module is off every call answers `404`. Needs the right to manage the project settings.
+</Info>
+
+## Body parameters {#body}
+
+<ParamField body="projectId" type="string" required>
+    The project.
+</ParamField>
+
+<ParamField body="userId" type="string">
+    The person. Give either `userId` or `teamId`.
+</ParamField>
+
+<ParamField body="teamId" type="string">
+    The team. Give either `userId` or `teamId`.
+</ParamField>
+
+<ParamField body="percent" type="integer" required>
+    The share, `1` to `100`.
+</ParamField>
+
+## Response {#response}
+
+Status `201` with the share, also when the call changed a share the holder already had. A project without an hour budget, a start and an end answers `422` `NOT_PLANNABLE`; shares of a project stay within 100 percent, otherwise the answer is `422` `OVER_ALLOCATED`; a person or team that does not exist answers `422` `INVALID_HOLDER`. Unknown fields in the body answer `422`.
+
+<ResponseField name="data" type="object" required>
+    The share: `id`, `projectId`, `userId`, `teamId` and `percent`.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/capacity/allocations" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"projectId": "clx0proj01", "userId": "clx0user01", "percent": 50}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 201
+{
+    "data": {
+        "id": "clx0alloc01",
+        "projectId": "clx0proj01",
+        "userId": "clx0user01",
+        "teamId": null,
+        "percent": 50
+    }
+}
+```
+
+</ResponseExample>

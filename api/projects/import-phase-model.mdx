@@ -1,0 +1,38 @@
+---
+title: "Import a phase model"
+description: "Append the phases, gates and milestones of a phase model to a project."
+api: "POST /api/v1/projects/{projectId}/phases/import"
+---
+
+<Info>
+    Scope `projects:write`. The person who issued the key needs the right to manage the project settings. The module gate that switches the project phases also switches this call: while it is off, it answers `404`. A project that follows a template answers `409 PROJECT_LOCKED_BY_TEMPLATE`. A project the person cannot open answers `404`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="projectId" type="string" required>
+    The project.
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="templateId" type="string" required>
+    A model from [List importable phase models](/api/projects/list-phase-models). One the space may not use answers `404`.
+</ParamField>
+
+No other field is accepted.
+
+## Response {#response}
+
+Status `201` with `data.phases` (in the shape of [List phases](/api/projects/list-phases)) and `data.project` (`id` and `status`).
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/projects/clx0proj01/phases/import" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{ "templateId": "clx0tmpl01" }'
+```
+
+</RequestExample>

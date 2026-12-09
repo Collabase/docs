@@ -1,0 +1,40 @@
+---
+title: "Delete a requirements analysis"
+description: "Remove an analysis with everything in it."
+api: "DELETE /api/v1/test-management/analyses/{number}"
+---
+
+<Info>
+  Scope `tests:write`. The call acts as the person who issued the token and needs the same right as the app. An app is refused with `403 NOT_AVAILABLE_TO_APPS`. Apps cannot delete an analysis.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="number" type="integer" required>
+  The number of the analysis, a positive integer. Anything else answers `404`.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with the `number` of the removed analysis.
+
+<RequestExample>
+
+```bash cURL
+curl -X DELETE "https://your-collabase.ch/api/v1/test-management/analyses/12" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "number": 12
+    }
+}
+```
+
+</ResponseExample>

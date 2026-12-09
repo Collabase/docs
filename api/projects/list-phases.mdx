@@ -1,0 +1,87 @@
+---
+title: "List phases"
+description: "The lifecycle phases of a project, in order."
+api: "GET /api/v1/projects/{projectId}/phases"
+---
+
+<Info>
+    Scope `projects:read`. The module gate of the phases also switches this call: while it is off, it answers `404`. A project the person who issued the key cannot open answers `404`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="projectId" type="string" required>
+    The project.
+</ParamField>
+
+The call takes no query parameters; an unknown one answers `422`.
+
+## Response {#response}
+
+A phase is a named window with an order. Its state changes only through a transition ([gate decision](/api/projects/record-gate-decision), [complete](/api/projects/complete-phase) or [skip](/api/projects/skip-phase)), which the calls to add and change a phase do not offer.
+
+<ResponseField name="data.items" type="object[]" required>
+    Up to 500 phases in order.
+</ResponseField>
+
+<ResponseField name="data.items[].id" type="string" required>
+    The phase.
+</ResponseField>
+
+<ResponseField name="data.items[].name" type="string" required>
+    The name; `description` holds the description or `null`.
+</ResponseField>
+
+<ResponseField name="data.items[].order" type="number" required>
+    The position.
+</ResponseField>
+
+<ResponseField name="data.items[].status" type="string" required>
+    `PLANNED`, `ACTIVE`, `COMPLETED` or `SKIPPED`.
+</ResponseField>
+
+<ResponseField name="data.items[].startDate" type="string | null" required>
+    ISO 8601 date or `null`; `endDate` likewise.
+</ResponseField>
+
+<ResponseField name="data.items[].milestoneCount" type="number" required>
+    The milestones that report into the phase; `openMilestoneCount` holds the open ones.
+</ResponseField>
+
+<ResponseField name="data.items[].gate" type="object | null" required>
+    The gate of the phase: `id`, `name`, `decisionCount` and `latestDecision`, or `null`.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/projects/clx0proj01/phases" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "items": [
+            {
+                "id": "clx0phase01",
+                "name": "Initiation",
+                "description": null,
+                "order": 0,
+                "startDate": "2026-11-02T00:00:00.000Z",
+                "endDate": null,
+                "status": "ACTIVE",
+                "milestoneCount": 1,
+                "openMilestoneCount": 1,
+                "gate": { "id": "clx0gate01", "name": "Initiation gate", "decisionCount": 0, "latestDecision": null }
+            }
+        ]
+    }
+}
+```
+
+</ResponseExample>

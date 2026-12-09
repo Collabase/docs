@@ -1,0 +1,75 @@
+---
+title: "File a space risk"
+description: "File a risk in the risk register of a space."
+api: "POST /api/v1/spaces/{spaceId}/risks"
+---
+
+<Info>
+    Scope `spaces:admin`, which an app never receives, so the call is for personal keys. The key acts as the person who issued it. A space the person cannot view answers `404`. A body with an unknown field answers `422`. People are named by `id` only; no call looks a person up by mail address. It needs the right to edit any work item in the space. Risk calls answer `404` while the risk module is off.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="spaceId" type="string" required>
+    The `id` of the space, as returned by [List spaces](/api/spaces/list-spaces).
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="title" type="string" required>
+    The title, 1 to 255 characters.
+</ParamField>
+
+<ParamField body="probability" type="integer" required>
+    The probability, 1 to 3.
+</ParamField>
+
+<ParamField body="impact" type="integer" required>
+    The impact, 1 to 3.
+</ParamField>
+
+<ParamField body="ownerId" type="string">
+    The `id` of the person who owns the risk.
+</ParamField>
+
+<ParamField body="measureTaskId" type="string">
+    The `id` of the work item that measures the risk.
+</ParamField>
+
+<ParamField body="projectId" type="string">
+    The `id` of a project of the space to tie the risk to.
+</ParamField>
+
+## Response {#response}
+
+Status `201`.
+
+<ResponseField name="data.objectId" type="string" required>
+    The `id` of the registry object that holds the risk.
+</ResponseField>
+
+<ResponseField name="data.key" type="string | null" required>
+    The key of the object, when its type has a key prefix.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/spaces/clx0space01/risks" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"title": "Supplier delay", "probability": 2, "impact": 3}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 201
+{
+    "objectId": "clx0risk001",
+    "key": "RSK-7"
+}
+```
+
+</ResponseExample>

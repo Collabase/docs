@@ -1,0 +1,50 @@
+---
+title: "Park an agenda item"
+description: "Move an agenda item to the meeting backlog."
+api: "POST /api/v1/meetings/{meetingId}/agenda/items/{itemId}/park"
+---
+
+<Info>
+  Scope `meetings:write`. The rights are those of the app: organizers and co-organizers manage a meeting, participants only what the meeting lets them. A meeting the token owner may not see answers `404`. A body with unknown fields answers `422`. Needs the right to edit the agenda. The meeting must not be closed or cancelled (`409 MEETING_NOT_WRITABLE`).
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="meetingId" type="string" required>
+  The meeting.
+</ParamField>
+
+<ParamField path="itemId" type="string" required>
+  The agenda item.
+</ParamField>
+
+
+
+## Response {#response}
+
+Status `200` with the id of the item. A meeting without a backlog answers `400 VALIDATION_ERROR`. Bring the item back with [Pull an item from the backlog](/api/meetings/pull-backlog-item).
+
+<ResponseField name="data.id" type="string" required>
+  The parked item.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/meetings/cm2meet0001abcd/agenda/items/cm3item0001/park" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "data": {
+    "id": "cm3item0001"
+  }
+}
+```
+
+</ResponseExample>

@@ -1,0 +1,50 @@
+---
+title: "Add a project phase"
+description: "Add a lifecycle phase to a project."
+api: "POST /api/v1/projects/{projectId}/phases"
+---
+
+<Info>
+    Scope `projects:write`. The person who issued the key needs the right to manage the project settings. The module gate of the phases also switches this call: while it is off, it answers `404`. A project that follows a template answers `409 PROJECT_LOCKED_BY_TEMPLATE`. A project the person cannot open answers `404`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="projectId" type="string" required>
+    The project.
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="name" type="string" required>
+    1 to 160 characters.
+</ParamField>
+
+<ParamField body="description" type="string | null">
+    Up to 2000 characters.
+</ParamField>
+
+<ParamField body="startDate" type="string | null">
+    An ISO 8601 date; `endDate` likewise.
+</ParamField>
+
+<ParamField body="order" type="number">
+    The position. Without it the phase is appended after the last one.
+</ParamField>
+
+No other field is accepted, so a `status` answers `422`.
+
+## Response {#response}
+
+Status `201` with the phase in the shape of an entry of [List phases](/api/projects/list-phases).
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/projects/clx0proj01/phases" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{ "name": "Initiation" }'
+```
+
+</RequestExample>

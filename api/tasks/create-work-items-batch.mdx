@@ -1,0 +1,74 @@
+---
+title: "Create work items in a batch"
+description: "Create up to 100 work items in one project in a single transaction."
+api: "POST /api/v1/tasks/bulk"
+---
+
+<Info>
+    Scope `tasks:write`. The key acts as the person who issued it, who needs access to the project and the permission to create work items there.
+</Info>
+
+## Header parameters {#header}
+
+<ParamField header="Idempotency-Key" type="string">
+    Makes a retry safe. The same key returns the first answer with `200` and `Idempotency-Status: replayed`. The same key with another body answers `422` `IDEMPOTENCY_MISMATCH`.
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="projectId" type="string" required>
+    The project the items are created in.
+</ParamField>
+
+<ParamField body="items" type="object[]" required>
+    1 to 100 items with a `title` (1 to 500 characters) and an optional plain-text `description` (up to 50,000 characters). More than 100 items answer `422`.
+</ParamField>
+
+<ParamField body="taskTypeId" type="string">
+    Work item type. Without it the default type of the project is used; a project that offers none answers `422`.
+</ParamField>
+
+<ParamField body="labelName" type="string">
+    A label every item gets, 1 to 100 characters. It is created in the Space when it does not exist.
+</ParamField>
+
+## Response {#response}
+
+Status `201` with the created items in the order of the request. The items are created in one transaction, so either all exist or none. Each item gets the default status of the project's workflow for the type. Unknown fields in the body answer `422`.
+
+<ResponseField name="data.items" type="object[]" required>
+    One entry per created work item: `id` and `key`.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/tasks/bulk" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Idempotency-Key: 2c7e1b" \
+  -H "Content-Type: application/json" \
+  -d '{"projectId": "clx0proj01", "items": [{"title": "Check login flow"}, {"title": "Review password reset"}]}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 201
+{
+    "data": {
+        "items": [
+            {
+                "id": "clx0task001",
+                "key": "WEB-41"
+            },
+            {
+                "id": "clx0task002",
+                "key": "WEB-42"
+            }
+        ]
+    }
+}
+```
+
+</ResponseExample>

@@ -1,0 +1,44 @@
+---
+title: "Reject a test case version"
+description: "Send the version in review back to its editor with a reason."
+api: "POST /api/v1/test-management/cases/{ref}/reject"
+---
+
+<Info>
+  Scope `tests:write`. This is a decision of a person. An app is refused with `403 NOT_AVAILABLE_TO_APPS`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="ref" type="string" required>
+  The id of the test case, or its key such as `ABC-T1`. A key needs the query parameter `spaceSlug`.
+</ParamField>
+
+## Query parameters {#query}
+
+<ParamField query="spaceSlug" type="string">
+  The slug of the Space. Needed when `ref` is a key.
+</ParamField>
+
+## Body parameters {#body}
+
+Bodies are strict: an unknown field answers `422`.
+
+<ParamField body="reason" type="string" required>
+  Why the version is sent back, 1 to 2000 characters.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with the version that was sent back, in the shape of [Approve a test case version](/api/test-management/approve-case-version).
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/test-management/cases/ABC-T1/reject?spaceSlug=shop" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"reason": "Steps are missing"}'
+```
+
+</RequestExample>

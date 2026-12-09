@@ -1,0 +1,63 @@
+---
+title: "Replace the shares of a roadmap"
+description: "Replace the whole list of who a roadmap is shared with in one write."
+api: "PUT /api/v1/roadmaps/{roadmapId}/shares"
+---
+
+<Info>
+    Scope `roadmaps:admin`, which an app never holds: an app answers `403` whatever it was granted. The person needs the edit level on the roadmap. A roadmap the person cannot open answers `404 NOT_FOUND`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="roadmapId" type="string" required>
+    The ID of the roadmap.
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="shares" type="object[]" required>
+    The complete list, at most 100 entries. An entry is `{ kind, targetId, level }` with `kind` one of `USER` or `GROUP` (a roadmap is shared with people and groups only), `level` `VIEW` or `EDIT`, and `targetId` the ID of the person or group.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with `data.shares` and `data.level` as in [Get who a roadmap is shared with](/api/roadmaps/get-roadmap-shares). Entries missing from the list are removed. Sharing sends the notices and audit entries as in the app.
+
+| Status | Code | When |
+|---|---|---|
+| `409` | `LAST_EDITOR` | The roadmap would keep no editor: it needs an owner or at least one `EDIT` share. |
+| `422` | `INVALID_SHARE_KIND` | An entry is not a person or a group. |
+| `422` | `GUEST_AS_EDITOR` | A guest may only view a roadmap. |
+| `422` | `INVALID_SHARE` | An entry names a target that does not exist. |
+
+<RequestExample>
+
+```bash cURL
+curl -X PUT "https://your-collabase.ch/api/v1/roadmaps/clx0road01/shares" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{ "shares": [{ "kind": "USER", "targetId": "clx0user02", "level": "EDIT" }] }'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "shares": [
+            {
+                "kind": "USER",
+                "targetId": "clx0user02",
+                "level": "EDIT",
+                "label": "Grace Example"
+            }
+        ],
+        "level": "EDIT"
+    }
+}
+```
+
+</ResponseExample>

@@ -1,0 +1,56 @@
+---
+title: "Find who a note can be shared with"
+description: "Search the people and groups a CRM note can be shared with."
+api: "GET /api/v1/crm/notes/audience"
+---
+
+<Info>
+  Scope `crm:read`. Query parameters that are not listed answer `422`.
+</Info>
+
+
+## Query parameters {#query}
+
+<ParamField query="q" type="string" default="">
+  Part of the name, up to 100 characters.
+</ParamField>
+
+
+## Response {#response}
+
+Status `200`, in the same shape as [Find who a list can be shared with](/api/crm/search-list-audience).
+
+<ResponseField name="data.users" type="object[]" required>
+  `id`, `name` and `image` of each person.
+</ResponseField>
+
+<ResponseField name="data.groups" type="object[]" required>
+  `id` and `name` of each group.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/crm/notes/audience?q=sales" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "data": {
+    "users": [],
+    "groups": [
+      {
+        "id": "cm1group01",
+        "name": "Sales"
+      }
+    ]
+  }
+}
+```
+
+</ResponseExample>

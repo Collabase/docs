@@ -1,0 +1,65 @@
+---
+title: "File a programme risk"
+description: "File a programme risk in the register of the risk space."
+api: "POST /api/v1/portfolios/{portfolioId}/risks"
+---
+
+<Info>
+    Scope `portfolios:write`. The key acts as the person who issued it. A guest or a service account sees no portfolio and gets `404`; rows come only from projects the person may open, and money only where they may see costs. While the portfolios module is off every call answers `404`. Needs the right to manage the portfolio.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="portfolioId" type="string" required>
+    The `id` of the portfolio, as returned by [List portfolios](/api/portfolios/list-portfolios).
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="title" type="string" required>
+    1 to 255 characters.
+</ParamField>
+
+<ParamField body="probability" type="integer" required>
+    From `1` to `3`.
+</ParamField>
+
+<ParamField body="impact" type="integer" required>
+    From `1` to `3`.
+</ParamField>
+
+## Response {#response}
+
+Status `201`. A risk space without a risk register that has a portfolio reference answers `422` `RISK_SPACE_NOT_CONFIGURED`. Unknown fields in the body answer `422`.
+
+<ResponseField name="data.objectId" type="string" required>
+    The id of the new risk in the register.
+</ResponseField>
+
+<ResponseField name="data.key" type="string | null" required>
+    The key of the risk, `null` without one.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/portfolios/clx0port001/risks" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"title": "Supplier delay", "probability": 2, "impact": 3}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 201
+{
+    "data": {
+        "objectId": "clx0obj0001",
+        "key": "RISK-12"
+    }
+}
+```
+
+</ResponseExample>

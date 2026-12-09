@@ -1,0 +1,54 @@
+---
+title: "Add a checklist item"
+description: "Add an open item to the checklist of a work item."
+api: "POST /api/v1/tasks/{taskId}/checklists"
+---
+
+<Info>
+    Scope `tasks:write`. The key acts as the person who issued it, with that person's rights. A work item the person may not open answers `404`. Changing the checklist needs the right to edit any work item of the Space.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="taskId" type="string" required>
+    The `id` of the work item.
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="title" type="string" required>
+    1 to 500 characters.
+</ParamField>
+
+## Response {#response}
+
+Status `201` with the new item, which starts open. Unknown fields in the body answer `422`.
+
+<ResponseField name="data" type="object" required>
+    The checklist item: `id`, `title` and `isDone`.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/tasks/clx0task001/checklists" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"title": "Write tests"}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 201
+{
+    "data": {
+        "id": "clx0check01",
+        "title": "Write tests",
+        "isDone": false
+    }
+}
+```
+
+</ResponseExample>

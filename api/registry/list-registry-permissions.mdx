@@ -1,0 +1,58 @@
+---
+title: "List registry schema roles"
+description: "Who holds which role in a schema, and the default role."
+api: "GET /api/v1/registry/schemas/{schemaId}/permissions"
+---
+
+<Info>
+    Scope `registry:admin`, which an app never receives. The key acts as the person who issued it. The scope only narrows what that person may do. A schema the person may not open answers `404`; a missing role answers `403`. Unknown fields answer `422`. It also needs the admin role in the schema.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="schemaId" type="string" required>
+    The `id` of the schema, as returned by [List registry schemas](/api/registry/list-schemas).
+</ParamField>
+
+## Response {#response}
+
+Status `200`.
+
+<ResponseField name="data.permissions" type="object[]" required>
+    One entry per grant: `id`, `role` (`ADMIN`, `EDITOR`, `CONTRIBUTOR` or `VIEWER`), `userId`, `groupId`, `userName` and `groupName`. A grant names either a person or a group.
+</ResponseField>
+
+<ResponseField name="data.defaultRole" type="string | null" required>
+    The role everybody with registry access has in the schema, or `null`.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/registry/schemas/clx0schema1/permissions" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "permissions": [
+            {
+                "id": "clx0grant01",
+                "role": "EDITOR",
+                "userId": "cm3user0001",
+                "groupId": null,
+                "userName": "Ada Keller",
+                "groupName": null
+            }
+        ],
+        "defaultRole": "VIEWER"
+    }
+}
+```
+
+</ResponseExample>

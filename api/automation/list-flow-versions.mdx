@@ -1,0 +1,65 @@
+---
+title: "List the versions of a flow"
+description: "The published versions of a flow, newest first, one page at a time."
+api: "GET /api/v1/automation/flows/{flowId}/versions"
+---
+
+<Info>
+    Scope `automation:read`. The key acts as the person who issued it, with their role in the workspace, and never does more than that person may. A workspace, flow or run the person cannot see answers `404 NOT_FOUND`. A parameter or body the route does not know answers `422`. Every role may read the history.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="flowId" type="string" required>
+    The ID of the flow.
+</ParamField>
+
+## Query parameters {#query}
+
+<ParamField query="cursor" type="string">
+    The `nextCursor` of the previous page. Leave it out for the first page. A cursor Collabase does not recognise answers `422`.
+</ParamField>
+
+## Response {#response}
+
+Status `200`.
+
+<ResponseField name="data.items" type="object[]" required>
+    `id`, `number` (counted from the first published version as `1`), `createdAt` and `updatedBy` (`id`, `name`) of each version.
+</ResponseField>
+
+<ResponseField name="data.nextCursor" type="string | null" required>
+    Pass it as `cursor` to read the next page. `null` on the last page.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/automation/flows/clx0flow01/versions" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "items": [
+            {
+                "id": "clx0vers02",
+                "number": 2,
+                "createdAt": "2026-12-01T09:00:00.000Z",
+                "updatedBy": {
+                    "id": "clx0user01",
+                    "name": "Ada Example"
+                }
+            }
+        ],
+        "nextCursor": null
+    }
+}
+```
+
+</ResponseExample>

@@ -1,0 +1,101 @@
+---
+title: "Update a gadget"
+description: "Change the title, emoji, colour, configuration or fold state of a gadget."
+api: "PATCH /api/v1/dashboards/{id}/gadgets/{gadgetId}"
+---
+
+<Info>
+    Scope `dashboards:write`. The key acts as the person who issued it, on free dashboards only. A dashboard or gadget that person may not read, and the gadgets of a home, answer `404 NOT_FOUND`. Changing a dashboard also needs the right to edit it. Unknown fields answer `422 VALIDATION_ERROR`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="id" type="string" required>
+    The ID of the dashboard.
+</ParamField>
+
+<ParamField path="gadgetId" type="string" required>
+    The ID of the gadget. It must belong to the dashboard.
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="title" type="string | null">
+    1 to 100 characters; `null` shows the title of the preset or type.
+</ParamField>
+
+<ParamField body="emoji" type="string">
+    Up to 32 characters.
+</ParamField>
+
+<ParamField body="color" type="string | null">
+    A tone of the gadget; `null` is the standard look.
+</ParamField>
+
+<ParamField body="config" type="object">
+    The configuration, checked as in the app; a configuration that does not fit its type answers `422`.
+</ParamField>
+
+<ParamField body="type" type="string">
+    A new type. It needs `config`.
+</ParamField>
+
+<ParamField body="controllerLink" type="object">
+    How the gadget follows the controller, by facet field.
+</ParamField>
+
+<ParamField body="collapsedByDefault" type="boolean">
+    Whether the gadget starts folded.
+</ParamField>
+
+<ParamField body="resetToPreset" type="boolean">
+    Only `true`: sets the gadget back to its preset.
+</ParamField>
+
+<ParamField body="baseUpdatedAt" type="string" required>
+    ISO timestamp of the version you read: the `updatedAt` of the gadget. A newer version answers `409 CONFLICT`.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with the changed gadget. Send at least one field besides `baseUpdatedAt`.
+
+<ResponseField name="data" type="object" required>
+    The gadget: `id`, `type`, `presetKey`, `title`, `emoji`, `config`, `collapsedByDefault`, `color`, `controllerLink` and `updatedAt`.
+</ResponseField>
+
+| Status | Code | When |
+|---|---|---|
+| `409` | `CONFLICT` | The gadget changed since the `updatedAt` you sent. |
+| `422` |  | The configuration does not fit the type, nothing is changed, or a field is unknown. |
+
+<RequestExample>
+
+```bash cURL
+curl -X PATCH "https://your-collabase.ch/api/v1/dashboards/clx0xxxx01/gadgets/clx0gadg01" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{ "title": "Open items", "baseUpdatedAt": "2026-12-01T09:00:00.000Z" }'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "id": "clx0gadg01",
+        "type": "counter",
+        "presetKey": null,
+        "title": "Open items",
+        "emoji": "📋",
+        "config": {},
+        "collapsedByDefault": false,
+        "color": null,
+        "updatedAt": "2026-12-01T09:10:00.000Z"
+    }
+}
+```
+
+</ResponseExample>

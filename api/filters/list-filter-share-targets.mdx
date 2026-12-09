@@ -1,0 +1,51 @@
+---
+title: "List the audiences a filter can be shared with"
+description: "The groups, spaces or projects the person may share a filter with, by name."
+api: "GET /api/v1/filters/share-targets"
+---
+
+<Info>
+    Scope `filters:read`. It is never available to an app: an app token answers `403 NOT_AVAILABLE_TO_APPS`. A guest shares with nobody and answers `403`. A parameter the route does not know answers `422`.
+</Info>
+
+## Query parameters {#query}
+
+<ParamField query="kind" type="string" required>
+    `GROUP`, `SPACE` or `PROJECT`.
+</ParamField>
+
+<ParamField query="q" type="string">
+    Part of the name, up to 100 characters. Without it the first names come back.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with at most 20 entries by name. Groups are those the person belongs to (an administrator sees all); spaces and projects are the ones the person sees.
+
+<ResponseField name="data" type="object[]" required>
+    `id` and `name` of each entry.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/filters/share-targets?kind=GROUP&q=market" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": [
+        {
+            "id": "clx0grp001",
+            "name": "Marketing"
+        }
+    ]
+}
+```
+
+</ResponseExample>

@@ -1,0 +1,53 @@
+---
+title: "Create a group via SCIM"
+description: "Create a group with its members from the identity provider."
+api: "POST /api/scim/v2/Groups"
+---
+
+<Info>
+  Authenticated with the SCIM token of the identity provider connection, not with a personal API token. The call needs an Enterprise licence and **Enable SCIM provisioning** switched on under **Admin → Identity Providers**: without the licence the endpoints answer `404`, with an expired licence `403`, and with the switch off `403` even for a valid token. Errors use the SCIM error schema.
+</Info>
+
+## Body parameters {#body}
+
+<ParamField body="displayName" type="string" required>
+  The group name. It cannot be empty.
+</ParamField>
+
+<ParamField body="members" type="object[]">
+  The members, each with `value` set to the SCIM `id` of a user. A group may have at most 1000 direct members.
+</ParamField>
+
+## Response {#response}
+
+Status `201` with the group as a SCIM resource. Collabase creates the group and adds all the users included in the request.
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/scim/v2/Groups" \
+  -H "Authorization: Bearer YOUR_SCIM_TOKEN" \
+  -H "Content-Type: application/scim+json" \
+  -d '{"schemas": ["urn:ietf:params:scim:schemas:core:2.0:Group"], "displayName": "Engineering", "members": [{"value": "clx0user01"}]}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 201
+{
+    "schemas": [
+        "urn:ietf:params:scim:schemas:core:2.0:Group"
+    ],
+    "id": "clx0group01",
+    "displayName": "Engineering",
+    "members": [
+        {
+            "value": "clx0user01"
+        }
+    ]
+}
+```
+
+</ResponseExample>

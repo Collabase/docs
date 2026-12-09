@@ -1,0 +1,44 @@
+---
+title: "List project field collections"
+description: "The field collections of a project, optionally narrowed by work item type."
+api: "GET /api/v1/projects/{projectId}/field-collections"
+---
+
+<Info>
+    Scope `projects:read`. A project the person who issued the key cannot open answers `404`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="projectId" type="string" required>
+    The project.
+</ParamField>
+
+## Query parameters {#query}
+
+<ParamField query="taskTypeId" type="string">
+    Only the collections that apply to this work item type.
+</ParamField>
+
+<ParamField query="showOnCreate" type="string">
+    `true` or `false`. `true` keeps only the collections shown when a work item is created.
+</ParamField>
+
+<ParamField query="forWorkItem" type="string">
+    `true` or `false`. `true` keeps only the collections that belong to work items.
+</ParamField>
+
+Any other parameter answers `422`.
+
+## Response {#response}
+
+The collections of the project as the field management of the instance defines them.
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/projects/clx0proj01/field-collections?showOnCreate=true" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>

@@ -1,0 +1,47 @@
+---
+title: "Get the home of the token owner"
+description: "The home the person sees, their own or the default one, with layout and gadgets."
+api: "GET /api/v1/dashboards/home"
+---
+
+<Info>
+    Scope `dashboards:read`. The key acts as the person who issued it. A guest has no home and answers `403`.
+</Info>
+
+## Response {#response}
+
+Status `200` with the home the person sees: their own if they made one, otherwise the default home.
+
+<ResponseField name="data" type="object" required>
+    The home as a dashboard: `id`, `kind` (`HOME` or `DEFAULT_HOME`), `name`, `description`, `layout`, `refreshMinutes`, `level`, `updatedAt`, `gadgets` and `preferences`.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/dashboards/home" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "id": "clx0home01",
+        "kind": "HOME",
+        "name": "Home",
+        "description": null,
+        "layout": {},
+        "refreshMinutes": null,
+        "level": "OWNER",
+        "updatedAt": "2026-12-01T09:00:00.000Z",
+        "gadgets": [],
+        "preferences": {}
+    }
+}
+```
+
+</ResponseExample>

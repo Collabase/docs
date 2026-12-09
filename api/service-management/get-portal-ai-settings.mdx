@@ -1,0 +1,49 @@
+---
+title: "Get the portal AI switches"
+description: "The two switches that decide whether customer texts may go to the AI provider."
+api: "GET /api/v1/projects/{projectId}/service/portal/ai"
+---
+
+<Info>
+  Scope `service:read`. All portal settings calls need the right to change the project settings, also the reads. Without the Service Management app, for an unknown project, for a project that is no service project and for one the person cannot reach, the call answers `404`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="projectId" type="string" required>
+  The `id` of the service project.
+</ParamField>
+
+## Response {#response}
+
+Status `200`. Both switches are off until set. A body or query parameter the call does not know answers `422`.
+
+<ResponseField name="data.portalAgent" type="boolean" required>
+  Whether the portal agent may use the AI provider.
+</ResponseField>
+
+<ResponseField name="data.triage" type="boolean" required>
+  Whether new tickets are triaged by AI.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/projects/clx0proj01/service/portal/ai" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "portalAgent": false,
+        "triage": false
+    }
+}
+```
+
+</ResponseExample>

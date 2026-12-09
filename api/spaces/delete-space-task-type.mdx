@@ -1,0 +1,42 @@
+---
+title: "Delete a space work item type"
+description: "Remove a work item type that no work item uses."
+api: "DELETE /api/v1/spaces/{spaceId}/task-types/{typeId}"
+---
+
+<Info>
+    Scope `spaces:admin`, which an app never receives, so the call is for personal keys. The key acts as the person who issued it. A space the person cannot view answers `404`. A body with an unknown field answers `422`. People are named by `id` only; no call looks a person up by mail address. It needs the right to manage custom fields in the space. The change is audited.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="spaceId" type="string" required>
+    The `id` of the space, as returned by [List spaces](/api/spaces/list-spaces).
+</ParamField>
+
+<ParamField path="typeId" type="string" required>
+    The `id` of the work item type, as returned by [List space work item types](/api/spaces/list-space-task-types).
+</ParamField>
+
+## Response {#response}
+
+Status `200` with `{ "data": { "success": true } }`. A type that work items still use answers `409`.
+
+<RequestExample>
+
+```bash cURL
+curl -X DELETE "https://your-collabase.ch/api/v1/spaces/clx0space01/task-types/clx0tt00001" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "success": true
+}
+```
+
+</ResponseExample>

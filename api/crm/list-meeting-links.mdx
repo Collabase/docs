@@ -1,0 +1,66 @@
+---
+title: "List meeting links"
+description: "Read which meetings are linked to CRM records, including suggested links."
+api: "GET /api/v1/crm/meeting-links"
+---
+
+<Info>
+  Scope `crm:read`; the token also needs `meetings:read`. A link appears only when the token owner may open the meeting and read the record; everything else is left out, never named. Query parameters that are not listed answer `422`.
+</Info>
+
+
+## Query parameters {#query}
+
+<ParamField query="recordId" type="string">
+  The links of this record.
+</ParamField>
+
+<ParamField query="meetingId" type="string">
+  The links of this meeting.
+</ParamField>
+
+<ParamField query="scope" type="string">
+  `mine`: the links of the token owner's own meetings, including the suggestions that wait for them.
+</ParamField>
+
+
+## Response {#response}
+
+Status `200` with a list. Give exactly one of `recordId`, `meetingId` and `scope=mine`; any other combination answers `422`.
+
+<ResponseField name="data" type="object[]" required>
+  One entry per link: `id`, `meetingId`, `meetingTitle`, `startsAt`, `recordId`, `recordTitle`, `recordTypeKey`, `suggestedHandle`, `suggestedDomain`, `source` (`AUTO` or `MANUAL`) and `status` (`SUGGESTED` or `CONFIRMED`). `recordId` is `null` while a suggestion names a guest that no record holds.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/crm/meeting-links?recordId=cm3rec0001" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "data": [
+    {
+      "id": "cm3ml00001",
+      "meetingId": "cm2meet0001abcd",
+      "meetingTitle": "Kick-off Beispiel AG",
+      "startsAt": "2026-12-15T09:00:00.000Z",
+      "recordId": "cm3rec0001",
+      "recordTitle": "Beispiel AG",
+      "recordTypeKey": "company",
+      "suggestedHandle": null,
+      "suggestedDomain": null,
+      "source": "MANUAL",
+      "status": "CONFIRMED"
+    }
+  ]
+}
+```
+
+</ResponseExample>

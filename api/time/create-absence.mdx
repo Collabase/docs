@@ -1,0 +1,72 @@
+---
+title: "Enter an absence"
+description: "Enter an absence for yourself or, with the planner right, for someone else."
+api: "POST /api/v1/absences"
+---
+
+<Info>
+    Scope `time:write`. An absence takes effect when it is entered: a day inside it carries no capacity, and removing it gives the capacity back. There is no approval. Everyone keeps their own absences, those of someone else need the planner right. Without the planner right, a call for another person answers `403`.
+</Info>
+
+## Body parameters {#body}
+
+<ParamField body="type" type="string" required>
+    `VACATION`, `SICK`, `MILITARY`, `TRAINING`, `PARENTAL` or `OTHER`.
+</ParamField>
+
+<ParamField body="startDate" type="string" required>
+    The first day, `YYYY-MM-DD`.
+</ParamField>
+
+<ParamField body="endDate" type="string" required>
+    The last day, not before the first and at most 366 days later.
+</ParamField>
+
+<ParamField body="halfDay" type="boolean">
+    A single half day.
+</ParamField>
+
+<ParamField body="comment" type="string">
+    Up to 500 characters.
+</ParamField>
+
+<ParamField body="userId" type="string">
+    Another person. Needs the planner right.
+</ParamField>
+
+## Response {#response}
+
+Status `201` with the absence. A field that is not listed answers `422`.
+
+<ResponseField name="data" type="object" required>
+    The absence: `id`, `userId`, `type`, `startDate`, `endDate`, `dayFraction` and `comment`.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/absences" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"type": "VACATION", "startDate": "2026-12-21", "endDate": "2026-12-24"}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 201
+{
+    "data": {
+        "id": "clx0abs0001",
+        "userId": "clx0user01",
+        "type": "VACATION",
+        "startDate": "2026-12-21",
+        "endDate": "2026-12-24",
+        "dayFraction": 1,
+        "comment": null
+    }
+}
+```
+
+</ResponseExample>

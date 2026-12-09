@@ -1,0 +1,66 @@
+---
+title: "Export a query as CSV"
+description: "Export the results of a query as a CSV file."
+api: "POST /api/v1/search/exports"
+---
+
+<Info>
+    Scope `search:read`, plus the scope of the kind of object (without it the answer is `403 INSUFFICIENT_SCOPE`). A bulk path, so it is never available to an app: an app token answers `403 NOT_AVAILABLE_TO_APPS`.
+</Info>
+
+## Body parameters {#body}
+
+<ParamField body="entity" type="string" required>
+    The kind of object.
+</ParamField>
+
+<ParamField body="cqlText" type="string">
+    The query, as on the Search page. Empty exports every object the person may see.
+</ParamField>
+
+<ParamField body="sort" type="object[]">
+    Up to five sort keys `{ "field", "direction" }`.
+</ParamField>
+
+<ParamField body="columns" type="string[]">
+    Up to 50 fields to export. A column the person cannot export answers `422 INVALID_COLUMNS`.
+</ParamField>
+
+<ParamField body="context" type="object">
+    Where to look for custom fields: `{ projectId, spaceId, objectTypeId }`, each optional.
+</ParamField>
+
+## Response {#response}
+
+A result of up to 1000 rows answers `200` with the CSV file itself. A larger one answers `201` with `{ "id": "...", "status": "PENDING" }`: read the state with [Get the state of an export](/api/search/get-search-export) and fetch the file with [Download an export](/api/search/download-search-export) once it is `DONE`. The person is told in the app when a queued export is ready. An export holds at most 100000 rows; a longer result is cut and says so (`truncated`).
+
+| Status | Code | When |
+|---|---|---|
+| `409` |  | The person already has 3 exports waiting or running. |
+| `422` | `EXPORT_BACKGROUND_UNAVAILABLE` | The result needs the background queue and it is not available. |
+| `422` | `INVALID_COLUMNS` | A column is not one this person can export. |
+| `422` |  | The query does not parse; the answer names the problems and their place in the text. |
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/search/exports" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{ "entity": "task", "cqlText": "status != \"Done\"", "columns": ["key", "title"] }'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 201
+{
+    "data": {
+        "id": "clx0expo01",
+        "status": "PENDING"
+    }
+}
+```
+
+</ResponseExample>

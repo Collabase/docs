@@ -1,0 +1,49 @@
+---
+title: "Change the project status"
+description: "Suspend, cancel, resume or complete a project by hand."
+api: "POST /api/v1/projects/{projectId}/status/{action}"
+---
+
+<Info>
+    Scope `projects:write`. The person who issued the key needs the right to change the status of the project. The module gate that switches the project phases also switches this call: while it is off, it answers `404`. A project the person cannot open answers `404`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="projectId" type="string" required>
+    The project.
+</ParamField>
+
+<ParamField path="action" type="string" required>
+    `suspend`, `cancel`, `resume` or `complete`. An unknown action answers `404`.
+</ParamField>
+
+The call takes no body.
+
+## Response {#response}
+
+Status `200` with `id` and the new `status` (`DRAFT`, `ACTIVE`, `ON_HOLD`, `COMPLETED` or `CANCELLED`).
+
+| Status | Code | When |
+|---|---|---|
+| `409` | `STATUS_UNCHANGED` | The project is already in that state |
+| `409` | `HAS_PHASES` | A project with phases completes through its last gate |
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/projects/clx0proj01/status/suspend" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": { "id": "clx0proj01", "status": "ON_HOLD" }
+}
+```
+
+</ResponseExample>

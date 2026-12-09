@@ -1,0 +1,60 @@
+---
+title: "Extract the text of a file"
+description: "Read the text of an uploaded PDF or DOCX to use it as a source of an analysis."
+api: "POST /api/v1/test-management/sources/extract"
+---
+
+<Info>
+  Scope `tests:write`. The call acts as the person who issued the token and needs the same right as the app. The person needs the right to create test cases in the Space; without it the call answers `404`.
+</Info>
+
+## Body parameters {#body}
+
+<ParamField body="spaceId" type="string" required>
+  The Space the analysis is for. Send the request as `multipart/form-data`.
+</ParamField>
+
+<ParamField body="file" type="file" required>
+  A PDF or DOCX file.
+</ParamField>
+
+## Response {#response}
+
+Status `200`. The file is read and dropped. Other formats answer `422 UNSUPPORTED_FILE`, a file without text `422 FILE_UNREADABLE`, a file over the limit `422 FILE_TOO_LARGE`.
+
+<ResponseField name="data.name" type="string" required>
+  The file name.
+</ResponseField>
+
+<ResponseField name="data.text" type="string" required>
+  The extracted text.
+</ResponseField>
+
+<ResponseField name="data.isTruncated" type="boolean" required>
+  Whether the text was cut to fit the limit.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/test-management/sources/extract" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -F "spaceId=spc_123" \
+  -F "file=@requirements.pdf"
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "name": "requirements.pdf",
+        "text": "...",
+        "isTruncated": false
+    }
+}
+```
+
+</ResponseExample>

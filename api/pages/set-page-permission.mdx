@@ -1,0 +1,56 @@
+---
+title: "Set a page permission"
+description: "Give a person or group the role edit or view on a page, or change the role."
+api: "POST /api/v1/pages/{id}/permissions"
+---
+
+<Info>
+    Scope `docs:admin`. Apps never receive an admin scope, so only the token of a person can call this. The key acts as the person who issued it. A page the owner may not open answers `404`. The owner needs the right to manage members of the space (`403` without it). A person who receives access is notified. Unknown fields answer `422`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="id" type="string" required>
+    The `id` of the page, as returned by [List pages](/api/pages/list-pages).
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="memberId" type="string" required>
+    The `id` of the person or group.
+</ParamField>
+
+<ParamField body="type" type="string" required>
+    `user` or `group`.
+</ParamField>
+
+<ParamField body="role" type="string" required>
+    `edit` or `view`.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with `{ "data": { "success": true } }`. Setting the same role again changes nothing. A person or group that does not exist answers `422`.
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/pages/clx0page01/permissions" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"memberId": "cm3user0001", "type": "user", "role": "edit"}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "success": true
+    }
+}
+```
+
+</ResponseExample>

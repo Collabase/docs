@@ -1,0 +1,50 @@
+---
+title: "Accept a suggestion"
+description: "Turn a suggestion of a closed meeting into the outcome or decision it describes."
+api: "POST /api/v1/meetings/{meetingId}/suggestions/{suggestionId}/accept"
+---
+
+<Info>
+  Scope `meetings:write`. Only the organizers may. The meeting must be closed (`409`): this is the one way a closed meeting changes without being reopened. The meeting note is updated afterwards.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="meetingId" type="string" required>
+  The meeting.
+</ParamField>
+
+<ParamField path="suggestionId" type="string" required>
+  The suggestion.
+</ParamField>
+
+
+
+## Response {#response}
+
+Status `201` with the id of the new decision, or of the new task outcome. A suggestion that was decided already answers `409`.
+
+<ResponseField name="data.id" type="string" required>
+  The decision or outcome that was created.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/meetings/cm2meet0001abcd/suggestions/cm3sugg0001/accept" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 201
+{
+  "data": {
+    "id": "cm3dec00001"
+  }
+}
+```
+
+</ResponseExample>

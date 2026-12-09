@@ -1,0 +1,54 @@
+---
+title: "Get the project mindmap"
+description: "The top-level work items of a project for the mindmap."
+api: "GET /api/v1/projects/{projectId}/mindmap"
+---
+
+<Info>
+    Scope `projects:read`. The person who issued the key needs the right to see work items of the space, otherwise the call answers `403`. A project the person cannot open answers `404`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="projectId" type="string" required>
+    The project.
+</ParamField>
+
+The call takes no query parameters; an unknown one answers `422`.
+
+## Response {#response}
+
+<ResponseField name="data.items" type="object[]" required>
+    The top-level work items, at most 500: `id`, `key`, `title`, `parentId`, `taskType` (`id`, `name`, `icon`, or `null`), `hasChildren` and `childCount`.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/projects/clx0proj01/mindmap" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "items": [
+            {
+                "id": "clx0task01",
+                "key": "WEB-1",
+                "title": "Relaunch",
+                "parentId": null,
+                "taskType": { "id": "clx0type01", "name": "Epic", "icon": "layers" },
+                "hasChildren": true,
+                "childCount": 8
+            }
+        ]
+    }
+}
+```
+
+</ResponseExample>

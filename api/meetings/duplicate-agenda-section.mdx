@@ -1,0 +1,50 @@
+---
+title: "Duplicate an agenda section"
+description: "Copy an agenda section with its items."
+api: "POST /api/v1/meetings/{meetingId}/agenda/sections/{sectionId}/duplicate"
+---
+
+<Info>
+  Scope `meetings:write`. The rights are those of the app: organizers and co-organizers manage a meeting, participants only what the meeting lets them. A meeting the token owner may not see answers `404`. A body with unknown fields answers `422`. Needs the right to edit the agenda. The meeting must not be closed or cancelled (`409 MEETING_NOT_WRITABLE`).
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="meetingId" type="string" required>
+  The meeting.
+</ParamField>
+
+<ParamField path="sectionId" type="string" required>
+  The agenda section.
+</ParamField>
+
+
+
+## Response {#response}
+
+Status `201` with the id of the copy. An agenda holds up to 50 sections and 200 items; more answers `400 VALIDATION_ERROR`.
+
+<ResponseField name="data.id" type="string" required>
+  The new section.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/meetings/cm2meet0001abcd/agenda/sections/cm4sect0001/duplicate" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 201
+{
+  "data": {
+    "id": "cm4sect0002"
+  }
+}
+```
+
+</ResponseExample>

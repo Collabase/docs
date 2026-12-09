@@ -1,0 +1,44 @@
+---
+title: "Remove the star from a filter"
+description: "Remove the star the person gave a filter."
+api: "DELETE /api/v1/filters/{id}/favorite"
+---
+
+<Info>
+    Scope `filters:write`. The key acts as the person who issued it. A filter that person may not read answers `404 NOT_FOUND`, the same as an ID that does not exist. Unknown fields answer `422 VALIDATION_ERROR`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="id" type="string" required>
+    The ID of the filter.
+</ParamField>
+
+## Response {#response}
+
+Status `200`.
+
+<ResponseField name="data.favorite" type="boolean" required>
+    `false`.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X DELETE "https://your-collabase.ch/api/v1/filters/clx0xxxx01/favorite" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "favorite": false
+    }
+}
+```
+
+</ResponseExample>

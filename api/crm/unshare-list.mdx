@@ -1,0 +1,54 @@
+---
+title: "Withdraw a list share"
+description: "Stop sharing a CRM list with a person or a group."
+api: "DELETE /api/v1/crm/lists/{id}/shares"
+---
+
+<Info>
+  Scope `crm:write`. Only the owner of the list withdraws a share. The token owner follows the CRM roles. A list another person keeps private answers `404`. A body with an unknown property answers `422`. The share id goes in the request body.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="id" type="string" required>
+  The list.
+</ParamField>
+
+
+
+## Body parameters {#body}
+
+<ParamField body="shareId" type="string" required>
+  The share.
+</ParamField>
+
+## Response {#response}
+
+Status `200`. The withdrawal applies to the next request of that person or group. When the last share is withdrawn, the list is private again.
+
+<ResponseField name="data.success" type="boolean" required>
+  `true`.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X DELETE "https://your-collabase.ch/api/v1/crm/lists/cm3list001/shares" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"shareId":"cm3share001"}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "data": {
+    "success": true
+  }
+}
+```
+
+</ResponseExample>

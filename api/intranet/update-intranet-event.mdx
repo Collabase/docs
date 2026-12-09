@@ -1,0 +1,85 @@
+---
+title: "Change an intranet event"
+description: "Change the fields you send of one event."
+api: "PATCH /api/v1/intranet/events/{eventId}"
+---
+
+<Info>
+  Scope `intranet:write`. The person who issued the token needs the Intranet admin role. Without it, or without the Intranet app, the call answers `404 NOT_FOUND`, as if the intranet did not exist.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="eventId" type="string" required>
+  The `id` of the event, as returned by [List intranet events](/api/intranet/list-intranet-events).
+</ParamField>
+
+## Body parameters {#body}
+
+Send at least one field; fields you leave out stay as they were. Unknown fields answer `422 VALIDATION_ERROR`.
+
+<ParamField body="title" type="string">
+  1 to 200 characters.
+</ParamField>
+
+<ParamField body="date" type="string">
+  Start, ISO 8601.
+</ParamField>
+
+<ParamField body="endDate" type="string | null">
+  End, ISO 8601. It must not be before `date`.
+</ParamField>
+
+<ParamField body="description" type="string | null">
+  At most 5000 characters.
+</ParamField>
+
+<ParamField body="imageUrl" type="string | null">
+  An in-app path or a `http(s)` address.
+</ParamField>
+
+<ParamField body="location" type="string | null">
+  At most 300 characters.
+</ParamField>
+
+<ParamField body="isAllDay" type="boolean">
+  Whether the event lasts all day.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with the event after the change. An unknown event answers `404`.
+
+<ResponseField name="data" type="object" required>
+  `id`, `title`, `description`, `imageUrl`, `date`, `endDate`, `location` and `isAllDay`. Dates are ISO 8601.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X PATCH "https://your-collabase.ch/api/v1/intranet/events/clx0event01" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"location": "Terrace"}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "id": "clx0event01",
+        "title": "Summer party",
+        "description": null,
+        "imageUrl": null,
+        "date": "2026-07-03T16:00:00.000Z",
+        "endDate": null,
+        "location": "Terrace",
+        "isAllDay": false
+    }
+}
+```
+
+</ResponseExample>

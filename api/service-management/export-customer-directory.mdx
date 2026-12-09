@@ -1,0 +1,52 @@
+---
+title: "Export customers or organizations"
+description: "Queue a CSV export of the customers or the organizations."
+api: "POST /api/v1/service-management/exports"
+---
+
+<Info>
+  Scope `service:admin`, which an app never holds: an app is refused with `403`, because the export is a bulk copy of personal data. The whole directory needs a system administrator; one organization (`organizationId`) also a project administrator of a service project the organization reaches. Without the Service Management app the call answers `404`, so the app does not reveal itself.
+</Info>
+
+## Body parameters {#body}
+
+A body or query parameter the call does not know answers `422`.
+
+<ParamField body="kind" type="string" required>
+  `customers` or `organizations`.
+</ParamField>
+
+<ParamField body="organizationId" type="string">
+  Limits the export to one organization.
+</ParamField>
+
+## Response {#response}
+
+Status `202` with the `exportId`. The CSV is made in the background and the person finds the file in the app. Without the background queue the call answers `422`.
+
+<ResponseField name="data.exportId" type="string" required>
+  The id of the export.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/service-management/exports" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"kind": "customers"}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 202
+{
+    "data": {
+        "exportId": "clx0exp001"
+    }
+}
+```
+
+</ResponseExample>

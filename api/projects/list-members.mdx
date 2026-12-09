@@ -1,0 +1,74 @@
+---
+title: "List project members"
+description: "The members of a project with their project role."
+api: "GET /api/v1/projects/{projectId}/members"
+---
+
+<Info>
+    Scope `projects:read`. A project the person who issued the key cannot open answers `404`. Mail addresses are not part of the answer.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="projectId" type="string" required>
+    The project.
+</ParamField>
+
+The call takes no query parameters; an unknown one answers `422`.
+
+## Response {#response}
+
+<ResponseField name="data.items" type="object[]" required>
+    The project's own members, oldest first, up to 500.
+</ResponseField>
+
+<ResponseField name="data.items[].userId" type="string" required>
+    The person.
+</ResponseField>
+
+<ResponseField name="data.items[].role" type="string" required>
+    The project role: `MANAGER`, `MEMBER` or `VIEWER`.
+</ResponseField>
+
+<ResponseField name="data.items[].name" type="string | null" required>
+    The display name; `image` holds the picture.
+</ResponseField>
+
+<ResponseField name="data.items[].isServiceUser" type="boolean" required>
+    The account acts for an automation workspace; `isApp` marks the account of an installed app.
+</ResponseField>
+
+<ResponseField name="data.items[].createdAt" type="string" required>
+    When the person joined the project, ISO 8601.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/projects/clx0proj01/members" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "items": [
+            {
+                "userId": "clx0user02",
+                "role": "MEMBER",
+                "name": "Lea Brunner",
+                "image": null,
+                "isServiceUser": false,
+                "isApp": false,
+                "createdAt": "2026-11-05T09:00:00.000Z"
+            }
+        ]
+    }
+}
+```
+
+</ResponseExample>

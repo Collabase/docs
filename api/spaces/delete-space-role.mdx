@@ -1,0 +1,44 @@
+---
+title: "Delete a space role"
+description: "Remove a role of a space."
+api: "DELETE /api/v1/spaces/{spaceId}/roles"
+---
+
+<Info>
+    Scope `spaces:admin`, which an app never receives, so the call is for personal keys. The key acts as the person who issued it. A space the person cannot view answers `404`. A body with an unknown field answers `422`. People are named by `id` only; no call looks a person up by mail address. It needs the right to manage members in the space.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="spaceId" type="string" required>
+    The `id` of the space, as returned by [List spaces](/api/spaces/list-spaces).
+</ParamField>
+
+## Query parameters {#query}
+
+<ParamField query="roleId" type="string" required>
+    The `id` of the role, as returned by [List space roles](/api/spaces/list-space-roles).
+</ParamField>
+
+## Response {#response}
+
+Status `200` with `{ "data": { "success": true } }`. Only a role of this space is removed.
+
+<RequestExample>
+
+```bash cURL
+curl -X DELETE "https://your-collabase.ch/api/v1/spaces/clx0space01/roles?roleId=clx0role002" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "success": true
+}
+```
+
+</ResponseExample>

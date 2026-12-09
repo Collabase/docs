@@ -1,0 +1,63 @@
+---
+title: "Find work items and pages to link to an agenda item"
+description: "Search the work items or pages of one space that can be linked to an agenda item of a meeting."
+api: "GET /api/v1/meetings/{meetingId}/links/search"
+---
+
+<Info>
+  Scope `meetings:read`. A meeting the token owner may not see answers `404`, exactly like one that does not exist. Query parameters that are not listed answer `422`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="meetingId" type="string" required>
+  The meeting.
+</ParamField>
+
+## Query parameters {#query}
+
+<ParamField query="kind" type="string" required>
+  `task` for work items or `page` for pages.
+</ParamField>
+
+<ParamField query="spaceId" type="string" required>
+  The space to search in.
+</ParamField>
+
+<ParamField query="q" type="string" default="">
+  Part of the title, up to 200 characters.
+</ParamField>
+
+
+## Response {#response}
+
+Status `200`. Link a candidate with [Link a work item or page to an agenda item](/api/meetings/link-agenda-item).
+
+<ResponseField name="data" type="object[]" required>
+  One entry per candidate: `id`, `title` and `key` (the work item key, `null` for a page).
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/meetings/cm2meet0001abcd/links/search?kind=task&spaceId=clx0space01&q=offer" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "data": [
+    {
+      "id": "clx0task001",
+      "title": "Send the offer",
+      "key": "WEB-12"
+    }
+  ]
+}
+```
+
+</ResponseExample>

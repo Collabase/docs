@@ -1,0 +1,28 @@
+---
+title: "Create the space risk register"
+description: "Create the governance schema and bind the risk register of a space to it."
+api: "POST /api/v1/spaces/{spaceId}/risks/template"
+---
+
+<Info>
+    Scope `spaces:admin`, which an app never receives, so the call is for personal keys. The key acts as the person who issued it. A space the person cannot view answers `404`. A body with an unknown field answers `422`. People are named by `id` only; no call looks a person up by mail address. It needs the right to manage space settings in the space. Risk calls answer `404` while the risk module is off. It creates a registry schema, so it also needs the registry admin right (`403`) and an app gets `403`. It takes no body.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="spaceId" type="string" required>
+    The `id` of the space, as returned by [List spaces](/api/spaces/list-spaces).
+</ParamField>
+
+## Response {#response}
+
+Status `201` with the stored binding of the register.
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/spaces/clx0space01/risks/template" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>

@@ -1,0 +1,67 @@
+---
+title: "Get the gate of a phase"
+description: "The gate of a phase with its criteria, the milestone it waits for and the decision history."
+api: "GET /api/v1/projects/{projectId}/phases/{phaseId}/gate"
+---
+
+<Info>
+    Scope `projects:read`. The person who issued the key needs the right to see the project's work items. The module gate that switches the project phases also switches this call: while it is off, it answers `404`. A project the person cannot open answers `404`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="projectId" type="string" required>
+    The project.
+</ParamField>
+
+<ParamField path="phaseId" type="string" required>
+    The phase. A phase of another project answers `404`.
+</ParamField>
+
+The call takes no query parameters; an unknown one answers `422`.
+
+## Response {#response}
+
+A phase without a gate answers `404`.
+
+<ResponseField name="data.id" type="string" required>
+    The gate; `phaseId` holds the phase and `name` the name of the gate.
+</ResponseField>
+
+<ResponseField name="data.criteria" type="string[]" required>
+    The checklist, read by people and never computed.
+</ResponseField>
+
+<ResponseField name="data.milestone" type="object | null" required>
+    The milestone the gate waits for: `id`, `name` and `status` (`OPEN`, `AT_RISK`, `REACHED` or `MISSED`), or `null`.
+</ResponseField>
+
+<ResponseField name="data.decisions" type="object[]" required>
+    The decision history: `id`, `decision`, `rationale`, `conditions`, `decidedByName`, `decidedAt` and `snapshot`. Costs in the snapshot appear only for a person who may see the project costs.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/projects/clx0proj01/phases/clx0phase01/gate" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "id": "clx0gate01",
+        "phaseId": "clx0phase01",
+        "name": "Initiation gate",
+        "criteria": ["Business case approved", "Budget released"],
+        "milestone": { "id": "clx0mile01", "name": "Kickoff", "status": "OPEN" },
+        "decisions": []
+    }
+}
+```
+
+</ResponseExample>

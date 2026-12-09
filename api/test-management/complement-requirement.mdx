@@ -1,0 +1,54 @@
+---
+title: "Complement the cases of a requirement"
+description: "Queue the AI to add cases of one design type to a requirement."
+api: "POST /api/v1/test-management/analyses/{number}/requirements/{requirementId}/complement"
+---
+
+<Info>
+  Scope `tests:write`. The call acts as the person who issued the token and needs the same right as the app. The person needs the right to edit the analysis. A row that was already transferred cannot be edited and answers `422 ALREADY_TRANSFERRED`. The call answers `200` once the job is queued.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="number" type="integer" required>
+  The number of the analysis, a positive integer. Anything else answers `404`.
+</ParamField>
+
+<ParamField path="requirementId" type="string" required>
+  The `id` of the requirement.
+</ParamField>
+
+## Body parameters {#body}
+
+Bodies are strict: an unknown field answers `422`.
+
+<ParamField body="designType" type="string" required>
+  `POSITIVE`, `VARIANT`, `NEGATIVE` or `NON_FUNCTIONAL`.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with the `id` of the requirement.
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/test-management/analyses/12/requirements/rq_1/complement" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"designType": "NEGATIVE"}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "id": "rq_1"
+    }
+}
+```
+
+</ResponseExample>

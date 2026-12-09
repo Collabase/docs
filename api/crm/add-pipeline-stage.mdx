@@ -1,0 +1,84 @@
+---
+title: "Add a stage to a pipeline field"
+description: "Add a stage to a choice field of a CRM record type."
+api: "POST /api/v1/crm/object-types/{id}/fields/{fieldId}/stages"
+---
+
+<Info>
+  Scope `crm:write`. The token owner needs the right to administer the CRM, otherwise the answer is `403`. Not available to apps: an app token answers `403` with the code `NOT_AVAILABLE_TO_APPS`. A body with an unknown property answers `422`. Roles and settings of the CRM are not part of this API.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="id" type="string" required>
+  The record type.
+</ParamField>
+
+<ParamField path="fieldId" type="string" required>
+  The field.
+</ParamField>
+
+
+
+## Body parameters {#body}
+
+<ParamField body="key" type="string" required>
+  Lowercase letters, digits, `_` and `-`, starting with a letter or digit, up to 50 characters. A key that exists in the field answers `409`.
+</ParamField>
+
+<ParamField body="label" type="string" required>
+  1 to 100 characters.
+</ParamField>
+
+<ParamField body="order" type="integer" required>
+  The position, `0` or more.
+</ParamField>
+
+<ParamField body="color" type="string">
+  A color as `#rrggbb`.
+</ParamField>
+
+<ParamField body="terminal" type="string">
+  `WON` or `LOST` for an end state.
+</ParamField>
+
+## Response {#response}
+
+Status `201` with the stages of the field. A field holds up to 100 stages.
+
+<ResponseField name="data" type="object[]" required>
+  The stages of the field after the change: `key`, `label`, `order` and optional `color` and `terminal`.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/crm/object-types/cm3type001/fields/cm3field001/stages" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"key":"won","label":"Won","order":1,"terminal":"WON"}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 201
+{
+  "data": [
+    {
+      "key": "lead",
+      "label": "Lead",
+      "order": 0
+    },
+    {
+      "key": "won",
+      "label": "Won",
+      "order": 1,
+      "terminal": "WON"
+    }
+  ]
+}
+```
+
+</ResponseExample>

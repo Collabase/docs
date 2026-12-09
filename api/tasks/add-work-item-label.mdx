@@ -1,0 +1,54 @@
+---
+title: "Add a label to a work item"
+description: "Put a label on a work item and create it in the Space when it does not exist."
+api: "POST /api/v1/tasks/{taskId}/labels"
+---
+
+<Info>
+    Scope `tasks:write`. The key acts as the person who issued it, with that person's rights. A work item the person may not open answers `404`. Needs the permission to edit in the Space.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="taskId" type="string" required>
+    The `id` of the work item.
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="name" type="string" required>
+    Name of the label, 1 to 100 characters. A label that does not exist in the Space is created.
+</ParamField>
+
+## Response {#response}
+
+Status `201` with the label. Unknown fields in the body answer `422`.
+
+<ResponseField name="data" type="object" required>
+    The label: `id`, `name` and `color`.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/tasks/clx0task001/labels" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"name": "frontend"}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 201
+{
+    "data": {
+        "id": "clx0label01",
+        "name": "frontend",
+        "color": "blue"
+    }
+}
+```
+
+</ResponseExample>

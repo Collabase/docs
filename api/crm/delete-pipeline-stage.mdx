@@ -1,0 +1,76 @@
+---
+title: "Delete a stage of a pipeline field"
+description: "Delete a stage and move its records to another stage."
+api: "DELETE /api/v1/crm/object-types/{id}/fields/{fieldId}/stages"
+---
+
+<Info>
+  Scope `crm:write`. The token owner needs the right to administer the CRM, otherwise the answer is `403`. Not available to apps: an app token answers `403` with the code `NOT_AVAILABLE_TO_APPS`. A body with an unknown property answers `422`. Roles and settings of the CRM are not part of this API. The stage goes in the request body.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="id" type="string" required>
+  The record type.
+</ParamField>
+
+<ParamField path="fieldId" type="string" required>
+  The field.
+</ParamField>
+
+
+
+## Body parameters {#body}
+
+<ParamField body="key" type="string" required>
+  The stage to delete.
+</ParamField>
+
+<ParamField body="moveToStageKey" type="string">
+  The stage the records move to. Required when the stage holds records, otherwise the answer is `409` with the code `CRM_STAGE_IN_USE`. It must exist (`422` otherwise).
+</ParamField>
+
+## Response {#response}
+
+Status `200` with the remaining stages of the field.
+
+<ResponseField name="data" type="object[]" required>
+  The stages of the field after the change: `key`, `label`, `order` and optional `color` and `terminal`.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X DELETE "https://your-collabase.ch/api/v1/crm/object-types/cm3type001/fields/cm3field001/stages" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"key":"lead","moveToStageKey":"won"}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "data": [
+    {
+      "key": "won",
+      "label": "Won",
+      "order": 1,
+      "terminal": "WON"
+    }
+  ]
+}
+```
+
+```json 409
+{
+  "error": {
+    "code": "CRM_STAGE_IN_USE",
+    "message": "Records are still in this stage"
+  }
+}
+```
+
+</ResponseExample>

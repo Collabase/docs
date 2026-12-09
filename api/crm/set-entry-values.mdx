@@ -1,0 +1,60 @@
+---
+title: "Set the values of a list entry"
+description: "Set or clear cells of one entry of a CRM list."
+api: "PATCH /api/v1/crm/lists/{id}/entries/{entryId}/values"
+---
+
+<Info>
+  Scope `crm:write`. The owner of the list, and people it is shared with for editing, set values. The token owner must be able to read the record of the entry. The token owner follows the CRM roles. A list another person keeps private answers `404`. A body with an unknown property answers `422`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="id" type="string" required>
+  The list.
+</ParamField>
+
+<ParamField path="entryId" type="string" required>
+  The entry.
+</ParamField>
+
+
+
+## Body parameters {#body}
+
+<ParamField body="values" type="object[]" required>
+  From 1 to 500 cells. Each has `columnId` and `value`: a text of up to 2,000 characters, a number, a boolean, or `null` to clear the cell. The value must fit the type of the column. The last write wins per cell.
+</ParamField>
+
+## Response {#response}
+
+Status `200`.
+
+<ResponseField name="data.values" type="object" required>
+  The stored text of every cell that has a value, by column id.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X PATCH "https://your-collabase.ch/api/v1/crm/lists/cm3list001/entries/cm3entry01/values" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"values":[{"columnId":"cm3col001","value":"Open"}]}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "data": {
+    "values": {
+      "cm3col001": "Open"
+    }
+  }
+}
+```
+
+</ResponseExample>

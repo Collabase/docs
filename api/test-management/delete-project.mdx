@@ -1,0 +1,40 @@
+---
+title: "Delete a test project"
+description: "Delete a test project that was never executed."
+api: "DELETE /api/v1/test-management/projects/{projectId}"
+---
+
+<Info>
+  Scope `tests:write`. The person needs the same right as in the app: space administrators change rules and roles. An app is refused with `403 NOT_AVAILABLE_TO_APPS`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="projectId" type="string" required>
+  The `id` of the test project, as returned by [List test projects](/api/test-management/list-projects).
+</ParamField>
+
+## Response {#response}
+
+Status `200` with `{ "data": { "success": true } }`. Only a project that was never executed can be deleted; otherwise it can only be archived.
+
+<RequestExample>
+
+```bash cURL
+curl -X DELETE "https://your-collabase.ch/api/v1/test-management/projects/tp_1" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "success": true
+    }
+}
+```
+
+</ResponseExample>

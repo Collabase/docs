@@ -1,0 +1,85 @@
+---
+title: "Change a queue"
+description: "Change the name, filter, sort or columns of a queue."
+api: "PATCH /api/v1/projects/{projectId}/service/queues/{queueId}"
+---
+
+<Info>
+  Scope `service:write`. The call follows the rights of the person who issued the key and needs the right to change the project settings. Without the Service Management app, for an unknown project, for a project that is no service project and for one the person cannot reach, the call answers `404`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="projectId" type="string" required>
+  The `id` of the service project.
+</ParamField>
+
+<ParamField path="queueId" type="string" required>
+  The `id` of the queue, as returned by [List queues](/api/service-management/list-queues).
+</ParamField>
+
+## Body parameters {#body}
+
+Only the keys you send change. A body or query parameter the call does not know answers `422`.
+
+<ParamField body="name" type="string">
+  1 to 80 characters.
+</ParamField>
+
+<ParamField body="cql" type="string">
+  The filter of the queue, 1 to 4000 characters.
+</ParamField>
+
+<ParamField body="sort" type="object[]">
+  At most 3 sort keys `{ field, direction }`, `direction` being `ASC` or `DESC`.
+</ParamField>
+
+<ParamField body="columns" type="string[]">
+  At most 12 column names.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with the queue after the change. The filter is checked again before it is saved; one that does not compile answers `422`.
+
+<ResponseField name="data" type="object" required>
+  `id`, `name`, `cql`, `sort`, `columns`, `order` and `watching` (whether the key owner watches the queue).
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X PATCH "https://your-collabase.ch/api/v1/projects/clx0proj01/service/queues/clx0queue01" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"name": "Open"}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "id": "clx0queue01",
+        "name": "Open",
+        "cql": "status.category != DONE",
+        "sort": [
+            {
+                "field": "created",
+                "direction": "DESC"
+            }
+        ],
+        "columns": [
+            "key",
+            "title",
+            "status"
+        ],
+        "order": 0,
+        "watching": false
+    }
+}
+```
+
+</ResponseExample>

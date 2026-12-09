@@ -1,0 +1,46 @@
+---
+title: "Migrate the project workflow"
+description: "Move every work item of a project onto another workflow."
+api: "POST /api/v1/projects/{projectId}/migrate-workflow"
+---
+
+<Info>
+    Scope `projects:admin`, which apps never receive. The person who issued the key needs the right to manage workflows. A project that follows a template answers `409 PROJECT_LOCKED_BY_TEMPLATE` on a change to a part the template owns: detach it first. A project the person cannot open answers `404`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="projectId" type="string" required>
+    The project.
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="newWorkflowId" type="string" required>
+    The target workflow.
+</ParamField>
+
+<ParamField body="statusMap" type="object" required>
+    Old status id to new status id, up to 500 entries.
+</ParamField>
+
+<ParamField body="oldWorkflowId" type="string">
+    Omit it to repair work items whose status has no home.
+</ParamField>
+
+No other field is accepted.
+
+## Response {#response}
+
+Status `200` with `{ "data": { "migratedTasks": 42 } }`. The call is refused with `422` when a status in use has no target or a target does not belong to the new workflow; nothing is changed then. Preview the effect with [Check a workflow change](/api/projects/get-workflow-usage) first.
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/projects/clx0proj01/migrate-workflow" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{ "newWorkflowId": "clx0flow02", "statusMap": { "clx0stat01": "clx0stat11" } }'
+```
+
+</RequestExample>

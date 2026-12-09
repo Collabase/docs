@@ -1,0 +1,48 @@
+---
+title: "Set my project order in a space"
+description: "Replace the order of the projects in the sidebar of the owner of the key."
+api: "PUT /api/v1/spaces/{spaceId}/project-order"
+---
+
+<Info>
+    Scope `projects:write`. The key acts as the person who issued it. A space the person cannot view answers `404`. The order grants and hides nothing. An unknown field answers `422`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="spaceId" type="string" required>
+    The `id` of the space, as returned by [List spaces](/api/spaces/list-spaces).
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="projectIds" type="string[]" required>
+    The project ids in the new order, up to the project limit. Ids of other spaces are skipped.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with `{ "data": { "success": true } }`.
+
+<RequestExample>
+
+```bash cURL
+curl -X PUT "https://your-collabase.ch/api/v1/spaces/clx0space01/project-order" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"projectIds": ["clx0proj02", "clx0proj01"]}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "success": true
+    }
+}
+```
+
+</ResponseExample>

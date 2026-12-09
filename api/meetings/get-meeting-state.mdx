@@ -1,0 +1,81 @@
+---
+title: "Get the live state of a meeting"
+description: "Poll the agenda, the participants and who is online in one call."
+api: "GET /api/v1/meetings/{meetingId}/state"
+---
+
+Built for polling a running meeting. The answer carries an `ETag`. Send it back as `If-None-Match` on the next poll: an unchanged meeting answers `304` without a body, the one exception to the response envelope. The state is never cached by a proxy. Rights are checked on every call, so revoked access takes effect with the next poll.
+
+<Info>
+  Scope `meetings:read`. A meeting the token owner may not see answers `404`, exactly like one that does not exist.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="meetingId" type="string" required>
+  The meeting.
+</ParamField>
+
+
+## Headers {#headers}
+
+<ParamField header="If-None-Match" type="string">
+  The `ETag` of the previous answer.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with the state, or `304` with no body when nothing changed. Reading the state records the token owner as online in the live view (`onlineUserIds`); it does not change the attendance that a moderator sets with [Set attendance](/api/meetings/set-attendance).
+
+<ResponseField name="data.version" type="string" required>
+  Changes whenever the meeting, a part of it or the set of people online changes. It is also the `ETag`.
+</ResponseField>
+
+<ResponseField name="data.serverNow" type="string" required>
+  The clock of the server, ISO 8601 in UTC, so timers need no trust in the clock of the client.
+</ResponseField>
+
+<ResponseField name="data.meetingStatus" type="string" required>
+  `DRAFT`, `PLANNED`, `RUNNING`, `CLOSED` or `CANCELLED`.
+</ResponseField>
+
+<ResponseField name="data.agenda" type="object" required>
+  The agenda in the shape of [Get agenda](/api/meetings/agenda/get-agenda).
+</ResponseField>
+
+<ResponseField name="data.participants" type="object" required>
+  The participants in the shape of [List participants](/api/meetings/participants/list-participants).
+</ResponseField>
+
+<ResponseField name="data.onlineUserIds" type="string[]" required>
+  The people seen in the live view within the last seconds.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/meetings/cm2meet0001abcd/state" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H 'If-None-Match: "1767225600000."'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "data": {
+    "version": "1767225600000.",
+    "serverNow": "2026-12-15T09:12:00.000Z",
+    "meetingStatus": "RUNNING",
+    "agenda": {},
+    "participants": {},
+    "onlineUserIds": [
+      "cm1user001"
+    ]
+  }
+}
+```
+
+</ResponseExample>

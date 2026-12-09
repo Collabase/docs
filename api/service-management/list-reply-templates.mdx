@@ -1,0 +1,71 @@
+---
+title: "List reply templates"
+description: "The reply templates of a service project."
+api: "GET /api/v1/projects/{projectId}/service/reply-templates"
+---
+
+<Info>
+  Scope `service:read`. The call follows the rights of the person who issued the key. Without the Service Management app, for an unknown project, for a project that is no service project and for one the person cannot reach, the call answers `404`. Reading needs the right to comment.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="projectId" type="string" required>
+  The `id` of the service project.
+</ParamField>
+
+## Query parameters {#query}
+
+<ParamField query="taskId" type="string">
+  With a ticket the placeholders in the bodies are filled for it.
+</ParamField>
+
+## Response {#response}
+
+Status `200`. A body or query parameter the call does not know answers `422`.
+
+<ResponseField name="data.templates" type="object[]" required>
+  `id`, `name`, `body` (a list of editor blocks) and `updatedAt`.
+</ResponseField>
+
+<ResponseField name="data.canManage" type="boolean" required>
+  Whether the person may change templates.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/projects/clx0proj01/service/reply-templates" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "templates": [
+            {
+                "id": "clx0tpl001",
+                "name": "Thanks",
+                "body": [
+                    {
+                        "type": "p",
+                        "children": [
+                            {
+                                "text": "Hello {{requester.name}}, thank you for your message."
+                            }
+                        ]
+                    }
+                ],
+                "updatedAt": "2026-11-05T09:00:00.000Z"
+            }
+        ],
+        "canManage": true
+    }
+}
+```
+
+</ResponseExample>

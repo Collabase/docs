@@ -1,0 +1,68 @@
+---
+title: "Get the plan of a move"
+description: "Read what moving a work item to another project would change, so a caller can build the status mapping."
+api: "GET /api/v1/tasks/{taskId}/move/plan"
+---
+
+<Info>
+    Scope `tasks:write`. The key acts as the person who issued it, with that person's rights. A work item the person may not open answers `404`. The call also needs the right to move the item to the target, because the plan names the configuration of the target.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="taskId" type="string" required>
+    The `id` of the work item.
+</ParamField>
+
+## Query parameters {#query}
+
+<ParamField query="targetProjectId" type="string" required>
+    The project the item would move to.
+</ParamField>
+
+<ParamField query="targetTaskTypeId" type="string">
+    The work item type in the target. Without it the plan keeps the type.
+</ParamField>
+
+## Response {#response}
+
+The plan is the input of [Move work item](/api/tasks/move-work-item): its `statusMappings` list the statuses you must map, and `baseUpdatedAt` guards against a change made in between. Nothing is written.
+
+<ResponseField name="data" type="object" required>
+    The plan: the item and its sub-items (`subtreeTaskIds`), the `targetKeyPrefix`, `crossSpace` and `sameProject`, the `statusMappings` to decide, the `fields` that stay or go, the `warnings` and `baseUpdatedAt`.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/tasks/clx0task001/move/plan?targetProjectId=clx0proj02" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "taskId": "clx0task001",
+        "taskKey": "WEB-41",
+        "taskTitle": "Check login flow",
+        "sourceProjectId": "clx0proj01",
+        "targetProjectId": "clx0proj02",
+        "crossSpace": false,
+        "sameProject": false,
+        "subtreeTaskIds": [
+            "clx0task001"
+        ],
+        "targetKeyPrefix": "OPS",
+        "statusMappings": [],
+        "fields": [],
+        "warnings": [],
+        "baseUpdatedAt": "2026-12-01T09:00:00.000Z"
+    }
+}
+```
+
+</ResponseExample>

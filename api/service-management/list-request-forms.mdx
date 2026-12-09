@@ -1,0 +1,66 @@
+---
+title: "List request forms"
+description: "The request forms of a service project."
+api: "GET /api/v1/projects/{projectId}/service/request-forms"
+---
+
+<Info>
+  Scope `service:read`. Forms are settings: the call needs the right to change the project settings, also for reads. Without the Service Management app, for an unknown project, for a project that is no service project and for one the person cannot reach, the call answers `404`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="projectId" type="string" required>
+  The `id` of the service project.
+</ParamField>
+
+## Response {#response}
+
+Status `200`. A body or query parameter the call does not know answers `422`.
+
+<ResponseField name="data.forms" type="object[]" required>
+  The forms, each in the shape of [Create a request form](/api/service-management/create-request-form), with `removedFieldIds`.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/projects/clx0proj01/service/request-forms" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "forms": [
+            {
+                "id": "clx0form01",
+                "name": "Report a problem",
+                "description": null,
+                "icon": "bug",
+                "groupName": null,
+                "order": 0,
+                "isActive": true,
+                "taskTypeId": "clx0type01",
+                "fields": [
+                    {
+                        "customFieldId": "clx0cf01",
+                        "required": true,
+                        "order": 0
+                    }
+                ],
+                "defaults": {
+                    "priority": "MEDIUM"
+                },
+                "removedFieldIds": []
+            }
+        ]
+    }
+}
+```
+
+</ResponseExample>

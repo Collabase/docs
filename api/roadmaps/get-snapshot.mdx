@@ -1,0 +1,66 @@
+---
+title: "Get a snapshot"
+description: "One snapshot with its payload and its links as the person sees them today."
+api: "GET /api/v1/roadmaps/{roadmapId}/snapshots/{snapshotId}"
+---
+
+<Info>
+    Scope `roadmaps:read`. The key acts as the person who issued it: a roadmap they cannot open answers `404 NOT_FOUND`, whatever the id, and an id that belongs to another roadmap never opens anything. A parameter the route does not know answers `422`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="roadmapId" type="string" required>
+    The ID of the roadmap.
+</ParamField>
+
+<ParamField path="snapshotId" type="string" required>
+    The ID of the snapshot. It must belong to the roadmap.
+</ParamField>
+
+## Response {#response}
+
+A link is stored as a reference only and resolved when you read the snapshot: a target the person may not open comes back without title or place, and a link of a kind the key has no read scope for comes back as kind and id only.
+
+<ResponseField name="data.snapshot" type="object" required>
+    `id`, `name`, `createdAt` and `createdByName`.
+</ResponseField>
+
+<ResponseField name="data.payload" type="object" required>
+    The frozen state: `lanes`, `statuses`, `types`, `initiatives`, `links`, `relations`, `phases` and `milestones`.
+</ResponseField>
+
+<ResponseField name="data.links" type="object[]" required>
+    The links resolved for the person today.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/roadmaps/clx0road01/snapshots/clx0snap01" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "snapshot": {
+            "id": "clx0snap01",
+            "name": "Board review",
+            "createdAt": "2026-12-01T09:00:00.000Z",
+            "createdByName": "Ada Example"
+        },
+        "payload": {
+            "version": 1,
+            "roadmapName": "Product 2027"
+        },
+        "links": []
+    }
+}
+```
+
+</ResponseExample>

@@ -1,0 +1,48 @@
+---
+title: "Start a discussion"
+description: "Start an inline comment thread that is anchored to text on a page."
+api: "POST /api/v1/pages/{id}/discussions"
+---
+
+<Info>
+    Reading needs `docs:read`, every other call `docs:write`. The key acts as the person who issued it. A page the owner may not open answers `404`. Starting a thread, replying and resolving need the comment right in the space (`403` without it). Unknown fields answer `422`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="id" type="string" required>
+    The `id` of the page, as returned by [List pages](/api/pages/list-pages).
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="id" type="string" required>
+    A token of 8 to 64 characters (letters, digits, `_` and `-`) that you choose. Sending the same `id` again returns the stored thread and writes nothing.
+</ParamField>
+
+<ParamField body="content" type="array" required>
+    The first comment as Plate JSON, at most 64 KB.
+</ParamField>
+
+<ParamField body="anchor" type="object" required>
+    Where the thread sits in the text of the version: `blockId`, optional `endBlockId`, `start`, `end` and `text` (the selected text).
+</ParamField>
+
+<ParamField body="version" type="string" required>
+    `published` or `draft`.
+</ParamField>
+
+## Response {#response}
+
+Status `201` with the thread, with its `comments`, `anchor` and `isResolved`.
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/pages/clx0page01/discussions" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"id": "thread-0001", "content": [{"type": "p", "children": [{"text": "Is this date final?"}]}], "anchor": {"blockId": "blk1", "start": 0, "end": 10, "text": "2026-12-01"}, "version": "published"}'
+```
+
+</RequestExample>

@@ -1,0 +1,40 @@
+---
+title: "Discard a page draft"
+description: "Throw away the unpublished draft of a page."
+api: "POST /api/v1/pages/{id}/discard"
+---
+
+<Info>
+    Reading needs `docs:read`; everything that changes a page needs `docs:write`. The key acts as the person who issued it. A page the owner may not open answers `404`. It also needs the right to edit the page (`403` without it).
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="id" type="string" required>
+    The `id` of the page, as returned by [List pages](/api/pages/list-pages).
+</ParamField>
+
+## Response {#response}
+
+Status `200` with `{ "data": { "success": true } }`. The published body stays.
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/pages/clx0page01/discard" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "success": true
+    }
+}
+```
+
+</ResponseExample>

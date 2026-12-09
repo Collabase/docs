@@ -1,0 +1,62 @@
+---
+title: "List absences"
+description: "List the absences of one person that overlap a date window."
+api: "GET /api/v1/absences"
+---
+
+<Info>
+    Scope `time:read`. An absence takes effect when it is entered: a day inside it carries no capacity, and removing it gives the capacity back. There is no approval. Everyone keeps their own absences, those of someone else need the planner right. Without the planner right, a call for another person answers `403`.
+</Info>
+
+## Query parameters {#query}
+
+<ParamField query="from" type="string" required>
+    Start of the window, `YYYY-MM-DD`.
+</ParamField>
+
+<ParamField query="to" type="string" required>
+    End of the window, `YYYY-MM-DD`.
+</ParamField>
+
+<ParamField query="userId" type="string">
+    Another person. Needs the planner right. The own absences are the default.
+</ParamField>
+
+## Response {#response}
+
+At most 500 absences, oldest start first, of one person whose absences overlap the window. A parameter that is not listed answers `422`.
+
+<ResponseField name="data.items" type="object[]" required>
+    Each absence with `id`, `userId`, `type`, `startDate`, `endDate`, `dayFraction` (`1`, or `0.5` for a half day) and `comment`.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/absences?from=2026-12-01&to=2026-12-31" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "items": [
+            {
+                "id": "clx0abs0001",
+                "userId": "clx0user01",
+                "type": "VACATION",
+                "startDate": "2026-12-21",
+                "endDate": "2026-12-24",
+                "dayFraction": 1,
+                "comment": null
+            }
+        ]
+    }
+}
+```
+
+</ResponseExample>

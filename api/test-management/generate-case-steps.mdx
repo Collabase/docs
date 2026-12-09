@@ -1,0 +1,44 @@
+---
+title: "Generate the steps of a designed case"
+description: "Queue the AI to write the steps of a designed case."
+api: "POST /api/v1/test-management/analyses/{number}/test-cases/{caseId}/steps"
+---
+
+<Info>
+  Scope `tests:write`. The call acts as the person who issued the token and needs the same right as the app. The person needs the right to edit the analysis. A row that was already transferred cannot be edited and answers `422 ALREADY_TRANSFERRED`. The call answers `200` once the job is queued.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="number" type="integer" required>
+  The number of the analysis, a positive integer. Anything else answers `404`.
+</ParamField>
+
+<ParamField path="caseId" type="string" required>
+  The `id` of the designed case.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with the `id` of the case.
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/test-management/analyses/12/test-cases/tc_1/steps" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "id": "tc_1"
+    }
+}
+```
+
+</ResponseExample>

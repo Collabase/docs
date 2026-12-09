@@ -1,0 +1,65 @@
+---
+title: "Add a milestone"
+description: "Add a milestone to a roadmap."
+api: "POST /api/v1/roadmaps/{roadmapId}/milestones"
+---
+
+<Info>
+    Scope `roadmaps:write`. The person needs the edit level on the roadmap: a roadmap they cannot open answers `404 NOT_FOUND`, one they may only view answers `403` on every change, and an id that belongs to another roadmap never opens anything. A body with a field the route does not know, or a value that does not fit, answers `422`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="roadmapId" type="string" required>
+    The ID of the roadmap.
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="name" type="string" required>
+    1 to 120 characters.
+</ParamField>
+
+<ParamField body="date" type="string" required>
+    A calendar day as `YYYY-MM-DD`.
+</ParamField>
+
+<ParamField body="color" type="string">
+    A colour name, up to 32 characters. Default `amber`.
+</ParamField>
+
+## Response {#response}
+
+Status `201` with the milestone: `id`, `roadmapId`, `name`, `date`, `color` and `updatedAt`.
+
+| Status | Code | When |
+|---|---|---|
+| `409` |  | The roadmap already holds 50 milestones. |
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/roadmaps/clx0road01/milestones" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{ "name": "Go live", "date": "2027-03-31" }'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 201
+{
+    "data": {
+        "id": "clx0mile01",
+        "roadmapId": "clx0road01",
+        "name": "Go live",
+        "date": "2027-03-31",
+        "color": "amber",
+        "updatedAt": "2026-12-01T09:00:00.000Z"
+    }
+}
+```
+
+</ResponseExample>

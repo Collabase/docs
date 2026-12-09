@@ -1,0 +1,63 @@
+---
+title: "Submit a topic"
+description: "Propose a topic for the agenda of a meeting."
+api: "POST /api/v1/meetings/{meetingId}/topics"
+---
+
+<Info>
+  Scope `meetings:write`. The rights are those of the app: organizers and co-organizers manage a meeting, participants only what the meeting lets them. A meeting the token owner may not see answers `404`. A body with unknown fields answers `422`. Needs the right to submit topics, which invited people have. A closed meeting takes no topics (`409 MEETING_NOT_WRITABLE`), and neither does one past its submission deadline (`409`).
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="meetingId" type="string" required>
+  The meeting.
+</ParamField>
+
+
+
+## Body parameters {#body}
+
+<ParamField body="title" type="string" required>
+  Up to 200 characters.
+</ParamField>
+
+<ParamField body="description" type="string | null" default="null">
+  Up to 5,000 characters.
+</ParamField>
+
+## Response {#response}
+
+Status `201`. Where the topic goes depends on the meeting: before the deadline it waits for review (`review`) or lands on the agenda when the meeting allows that (`agenda`). While the meeting runs it goes to the backlog for a later meeting (`backlog`); without a backlog the answer is `400 VALIDATION_ERROR`.
+
+<ResponseField name="data.id" type="string" required>
+  The new item.
+</ResponseField>
+
+<ResponseField name="data.submittedTo" type="string" required>
+  `agenda`, `review` or `backlog`.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/meetings/cm2meet0001abcd/topics" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"title":"Budget 2027"}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 201
+{
+  "data": {
+    "id": "cm3item0001",
+    "submittedTo": "review"
+  }
+}
+```
+
+</ResponseExample>

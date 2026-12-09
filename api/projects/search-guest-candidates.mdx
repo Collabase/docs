@@ -1,0 +1,48 @@
+---
+title: "Search guest candidates"
+description: "Find existing guests who are not in the project yet."
+api: "GET /api/v1/projects/{projectId}/guests/candidates"
+---
+
+<Info>
+    Scope `projects:admin`, which apps never receive, because these calls change who may enter the instance. The person who issued the key needs the right to manage the guests of the project. A project the person cannot open answers `404`, one they cannot manage `403`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="projectId" type="string" required>
+    The project.
+</ParamField>
+
+## Query parameters {#query}
+
+<ParamField query="q" type="string">
+    Part of the name or address, at most 100 characters. Any other parameter answers `422`.
+</ParamField>
+
+## Response {#response}
+
+<ResponseField name="data.items" type="object[]" required>
+    Guests who exist already and are not yet in this project: `id`, `name` and `email`. Add one with [Invite a guest](/api/projects/invite-guest) instead of inviting a returning partner twice.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/projects/clx0proj01/guests/candidates?q=partner" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "items": [{ "id": "clx0user08", "name": "Sam Meier", "email": "partner@example.com" }]
+    }
+}
+```
+
+</ResponseExample>

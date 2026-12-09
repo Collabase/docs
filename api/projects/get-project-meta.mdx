@@ -1,0 +1,56 @@
+---
+title: "Get the project meta"
+description: "The name, slug, enabled tabs and template key of a project."
+api: "GET /api/v1/projects/{projectId}/meta"
+---
+
+<Info>
+    Scope `projects:read`. A project the person who issued the key cannot open answers `404`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="projectId" type="string" required>
+    The project.
+</ParamField>
+
+The call takes no query parameters; an unknown one answers `422`.
+
+## Response {#response}
+
+<ResponseField name="data.id" type="string" required>
+    The project; `name` and `slug` identify it for people.
+</ResponseField>
+
+<ResponseField name="data.enabledTabs" type="string[]" required>
+    The tabs the project shows.
+</ResponseField>
+
+<ResponseField name="data.templateKey" type="string | null" required>
+    The key of the template the project was created from, or `null`.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/projects/clx0proj01/meta" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "id": "clx0proj01",
+        "name": "Website relaunch",
+        "slug": "website-relaunch",
+        "enabledTabs": ["board", "timeline"],
+        "templateKey": null
+    }
+}
+```
+
+</ResponseExample>

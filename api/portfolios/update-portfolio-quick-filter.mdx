@@ -1,0 +1,74 @@
+---
+title: "Change a quick filter of a portfolio"
+description: "Rename, re-source or move a quick filter."
+api: "PATCH /api/v1/portfolios/{portfolioId}/quick-filters/{id}"
+---
+
+<Info>
+    Scope `portfolios:write`. The key acts as the person who issued it. A guest or a service account sees no portfolio and gets `404`; rows come only from projects the person may open, and money only where they may see costs. While the portfolios module is off every call answers `404`. Needs the right to manage the portfolio.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="portfolioId" type="string" required>
+    The `id` of the portfolio, as returned by [List portfolios](/api/portfolios/list-portfolios).
+</ParamField>
+
+<ParamField path="id" type="string" required>
+    The `id` of the quick filter.
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="name" type="string">
+    The label of the filter.
+</ParamField>
+
+<ParamField body="cqlText" type="string">
+    The query text. Give either `cqlText` or `searchFilterId`, not both.
+</ParamField>
+
+<ParamField body="searchFilterId" type="string">
+    The id of a saved filter. Give either `cqlText` or `searchFilterId`, not both.
+</ParamField>
+
+<ParamField body="order" type="number">
+    The position among the quick filters.
+</ParamField>
+
+## Response {#response}
+
+Send only what changes. Unknown fields in the body answer `422`.
+
+<ResponseField name="data" type="object" required>
+    The quick filter: `id`, `name`, `order`, `cqlText`, `searchFilterId`, `query` (the query as the person runs it, `null` when unavailable to them) and `unavailable` (`no_access` or `invalid`).
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X PATCH "https://your-collabase.ch/api/v1/portfolios/clx0port001/quick-filters/clx0qf00001" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"name": "Late"}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "id": "clx0qf00001",
+        "name": "Late",
+        "order": 1,
+        "cqlText": "dueDate < now()",
+        "searchFilterId": null,
+        "query": "dueDate < now()",
+        "unavailable": null
+    }
+}
+```
+
+</ResponseExample>

@@ -1,0 +1,78 @@
+---
+title: "List probable duplicates"
+description: "Read one page of CRM records that look like the same company or person."
+api: "GET /api/v1/crm/duplicates"
+---
+
+<Info>
+  Scope `crm:read`. The token owner needs the right to read the type; otherwise the answer is `404 CRM_NOT_FOUND`. Merging stays in the app, or use [Merge records](/api/crm/merge-records). Query parameters that are not listed answer `422`.
+</Info>
+
+
+## Query parameters {#query}
+
+<ParamField query="typeKey" type="string" required>
+  The key of a record type, for example `company`.
+</ParamField>
+
+<ParamField query="cursor" type="string">
+  The `nextCursor` of the previous page: 32 hexadecimal characters. Leave it out for the first page.
+</ParamField>
+
+
+## Response {#response}
+
+Status `200` with one page of groups, 20 at most.
+
+<ResponseField name="data.canMerge" type="boolean" required>
+  Whether the token owner may merge records of this type.
+</ResponseField>
+
+<ResponseField name="data.groups" type="object[]" required>
+  One entry per group of records that look alike: `key` (opaque, a hash of what they share), `reason` (`TITLE`, `EMAIL`, `DOMAIN` or `PHONE`), `total` and `records` (`id`, `title` and `contentUpdatedAt`; at most 10 per group).
+</ResponseField>
+
+<ResponseField name="data.nextCursor" type="string | null" required>
+  Pass it as `cursor` to read the next page. `null` on the last page.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/crm/duplicates?typeKey=company" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "data": {
+    "canMerge": true,
+    "groups": [
+      {
+        "key": "9b1f4c2a7d3e4a5b8c6d0e1f2a3b4c5d",
+        "reason": "DOMAIN",
+        "total": 2,
+        "records": [
+          {
+            "id": "cm3rec0001",
+            "title": "Beispiel AG",
+            "contentUpdatedAt": "2026-11-02T09:30:00.000Z"
+          },
+          {
+            "id": "cm3rec0009",
+            "title": "Beispiel Aktiengesellschaft",
+            "contentUpdatedAt": "2026-11-20T11:00:00.000Z"
+          }
+        ]
+      }
+    ],
+    "nextCursor": null
+  }
+}
+```
+
+</ResponseExample>

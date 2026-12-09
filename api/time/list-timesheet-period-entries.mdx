@@ -1,0 +1,69 @@
+---
+title: "List the entries of a timesheet period"
+description: "Read the time entries of a submitted period, as its reviewer."
+api: "GET /api/v1/timesheet-periods/{id}/entries"
+---
+
+<Info>
+    Scope `time:read`. This route serves the person who reviews: a system administrator, or the lead of a team the employee belongs to. An administrator who signs in with a password and has no second factor yet answers `403` with the code `MFA_REQUIRED`, and anyone else without the right to review answers `403`. Without the right to review, also for an unknown period, the answer is `403`.
+
+    <Warning>
+        An app token never reaches this route, whatever scope it holds: it answers `403` with the code `NOT_AVAILABLE_TO_APPS`. Use an API key or an OAuth grant of the reviewing person.
+    </Warning>
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="id" type="string" required>
+    The `id` of the period.
+</ParamField>
+
+## Response {#response}
+
+A team lead sees project, work item and text only of projects they reach; for the rest those fields are blanked. A system administrator sees everything.
+
+<ResponseField name="data.items" type="object[]" required>
+    The time entries of the period.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/timesheet-periods/clx0per0001/entries" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "items": [
+            {
+                "id": "clx0time001",
+                "startTime": "2026-12-08T09:00:00.000Z",
+                "endTime": "2026-12-08T10:30:00.000Z",
+                "duration": 90,
+                "billable": true,
+                "billablePercent": 100,
+                "description": null,
+                "userId": "clx0user01",
+                "taskId": "clx0task001",
+                "projectId": null,
+                "teamId": null,
+                "accountId": null,
+                "ProjectTask": {
+                    "id": "clx0task001",
+                    "key": "WEB-41",
+                    "title": "Check login flow"
+                },
+                "WorklogAttributeValue": []
+            }
+        ]
+    }
+}
+```
+
+</ResponseExample>

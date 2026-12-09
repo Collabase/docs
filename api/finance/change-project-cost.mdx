@@ -1,0 +1,91 @@
+---
+title: "Change a cost of a project"
+description: "Change a cost booked on the project itself."
+api: "PATCH /api/v1/projects/{projectId}/costs/{costId}"
+---
+
+<Info>
+    Scope `finance:write`. Costs are money, so they follow their own rights. Seeing the work of a project is not enough to see what it costs: the person who issued the key needs the finance view right of the space to read, and the budget right to book or change. A project the person cannot open answers `404` whatever their finance role. While the costs module is off every call answers `404`. Amounts are never written to the server log. Changing needs the right to manage the project budget.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="projectId" type="string" required>
+    The `id` of the project, as returned by [List projects](/api/projects/list-projects).
+</ParamField>
+
+<ParamField path="costId" type="string" required>
+    The `id` of the cost. A cost of a work item or of another project answers `404`.
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="description" type="string">
+    What was paid, up to 300 characters.
+</ParamField>
+
+<ParamField body="amount" type="number">
+    The amount per unit.
+</ParamField>
+
+<ParamField body="currency" type="string">
+    Three letters, for example `CHF`.
+</ParamField>
+
+<ParamField body="incurredOn" type="string">
+    The date of the cost.
+</ParamField>
+
+<ParamField body="quantity" type="number">
+    The number of units, positive.
+</ParamField>
+
+<ParamField body="kind" type="string">
+    `ACTUAL` or `PLANNED`.
+</ParamField>
+
+<ParamField body="costTypeId" type="string">
+    A cost type of the instance.
+</ParamField>
+
+## Response {#response}
+
+Send only what changes. A field you leave out keeps its value. The change is recorded in the audit log. A field that is not listed answers `422`.
+
+<ResponseField name="data" type="object" required>
+    The cost: `id`, `description`, `amount`, `quantity`, `total` (amount times quantity), `currency`, `incurredOn`, `costTypeId`, `costTypeName`, `costTypeIcon`, `createdByName` and `kind`.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X PATCH "https://your-collabase.ch/api/v1/projects/clx0proj01/costs/clx0cost001" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"amount": 520}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "id": "clx0cost001",
+        "description": "Licence",
+        "amount": 520,
+        "quantity": 1,
+        "total": 520,
+        "currency": "CHF",
+        "incurredOn": "2026-12-01T00:00:00.000Z",
+        "costTypeId": null,
+        "costTypeName": null,
+        "costTypeIcon": null,
+        "createdByName": "Anna Muster",
+        "kind": "ACTUAL"
+    }
+}
+```
+
+</ResponseExample>

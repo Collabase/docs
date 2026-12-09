@@ -1,0 +1,57 @@
+---
+title: "Update a roadmap"
+description: "Rename a roadmap or change its description."
+api: "PATCH /api/v1/roadmaps/{roadmapId}"
+---
+
+<Info>
+    Scope `roadmaps:write`. The person needs the edit level on the roadmap: a roadmap they cannot open answers `404 NOT_FOUND`, one they may only view answers `403` on every change, and an id that belongs to another roadmap never opens anything. A body with a field the route does not know, or a value that does not fit, answers `422`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="roadmapId" type="string" required>
+    The ID of the roadmap.
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="name" type="string">
+    1 to 120 characters.
+</ParamField>
+
+<ParamField body="description" type="string | null">
+    Up to 2000 characters; `null` clears it.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with the roadmap as in [Create a roadmap](/api/roadmaps/create-roadmap). A roadmap in the deleted section cannot be changed.
+
+<RequestExample>
+
+```bash cURL
+curl -X PATCH "https://your-collabase.ch/api/v1/roadmaps/clx0road01" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{ "name": "Product 2027 plan" }'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "id": "clx0road01",
+        "name": "Product 2027 plan",
+        "description": null,
+        "ownerId": "clx0user01",
+        "createdAt": "2026-12-01T09:00:00.000Z",
+        "updatedAt": "2026-12-02T09:00:00.000Z"
+    }
+}
+```
+
+</ResponseExample>

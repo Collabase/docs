@@ -1,0 +1,48 @@
+---
+title: "Like a page comment"
+description: "Like a comment, or take the like back."
+api: "POST /api/v1/pages/{id}/comments/{commentId}/like"
+---
+
+<Info>
+    Scope `docs:write`. The key acts as the person who issued it. The owner must be able to open the page (`404` otherwise) and needs the comment right in the space (`403` without it).
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="id" type="string" required>
+    The `id` of the page, as returned by [List pages](/api/pages/list-pages).
+</ParamField>
+
+<ParamField path="commentId" type="string" required>
+    The `id` of the comment, as returned by [List page comments](/api/pages/list-comments).
+</ParamField>
+
+## Response {#response}
+
+Status `200`. Calling it again for a comment the owner already liked takes the like back.
+
+<ResponseField name="data.liked" type="boolean" required>
+    `true` when the owner likes the comment after the call, `false` when the like was taken back.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/pages/clx0page01/comments/c91f0d2a/like" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "liked": true
+    }
+}
+```
+
+</ResponseExample>

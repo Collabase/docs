@@ -1,0 +1,54 @@
+---
+title: "List the members of a workspace"
+description: "The members of a workspace with their roles."
+api: "GET /api/v1/automation/workspaces/{workspaceId}/members"
+---
+
+<Info>
+    Scope `automation:read`. The key acts as the person who issued it, with their role in the workspace, and never does more than that person may. A workspace, flow or run the person cannot see answers `404 NOT_FOUND`. A parameter or body the route does not know answers `422`. The list carries names and addresses. It is never available to an app: an app token answers `403 NOT_AVAILABLE_TO_APPS`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="workspaceId" type="string" required>
+    The ID of the workspace (Space).
+</ParamField>
+
+## Response {#response}
+
+Status `200`.
+
+<ResponseField name="data.items" type="object[]" required>
+    The members. A person is `{ kind: "user", id, userId, name, email, image, role }`, a group is `{ kind: "group", id, groupId, name, role }`. `role` is `ADMIN`, `EDITOR` or `VIEWER`.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/automation/workspaces/clx0work01/members" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "items": [
+            {
+                "kind": "user",
+                "id": "clx0memb01",
+                "userId": "clx0user01",
+                "name": "Ada Example",
+                "email": "ada@example.ch",
+                "image": null,
+                "role": "ADMIN"
+            }
+        ]
+    }
+}
+```
+
+</ResponseExample>

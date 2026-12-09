@@ -1,0 +1,104 @@
+---
+title: "Change a request form"
+description: "Change the named keys of a request form."
+api: "PATCH /api/v1/projects/{projectId}/service/request-forms/{formId}"
+---
+
+<Info>
+  Scope `service:write`. The call follows the rights of the person who issued the key and needs the right to change the project settings. Without the Service Management app, for an unknown project, for a project that is no service project and for one the person cannot reach, the call answers `404`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="projectId" type="string" required>
+  The `id` of the service project.
+</ParamField>
+
+<ParamField path="formId" type="string" required>
+  The `id` of the form, as returned by [List request forms](/api/service-management/list-request-forms).
+</ParamField>
+
+## Body parameters {#body}
+
+Only the keys you send change. A body or query parameter the call does not know answers `422`.
+
+<ParamField body="name" type="string">
+  1 to 80 characters.
+</ParamField>
+
+<ParamField body="taskTypeId" type="string">
+  A work item type the project offers.
+</ParamField>
+
+<ParamField body="description" type="string | null">
+  At most 300 characters.
+</ParamField>
+
+<ParamField body="icon" type="string">
+  The icon of the form.
+</ParamField>
+
+<ParamField body="groupName" type="string | null">
+  The group the form is listed under, at most 80 characters.
+</ParamField>
+
+<ParamField body="fields" type="object[]">
+  The custom fields the form asks for, at most 40: `customFieldId`, `required`, `order` and optionally `label` and `help`.
+</ParamField>
+
+<ParamField body="defaults" type="object">
+  Values a ticket starts with: `priority`, `statusId` (a status of the type's workflow; without it the first status) and `fieldValues`.
+</ParamField>
+
+<ParamField body="isActive" type="boolean">
+  Whether the form is offered. Defaults to `true`.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with the form after the change. The content is checked against the work item type again.
+
+<ResponseField name="data" type="object" required>
+  `id`, `name`, `description`, `icon`, `groupName`, `order`, `isActive`, `taskTypeId`, `fields`, `defaults` and `removedFieldIds`, the fields the form names that its work item type no longer has.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X PATCH "https://your-collabase.ch/api/v1/projects/clx0proj01/service/request-forms/clx0form01" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"isActive": false}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "id": "clx0form01",
+        "name": "Report a problem",
+        "description": null,
+        "icon": "bug",
+        "groupName": null,
+        "order": 0,
+        "isActive": false,
+        "taskTypeId": "clx0type01",
+        "fields": [
+            {
+                "customFieldId": "clx0cf01",
+                "required": true,
+                "order": 0
+            }
+        ],
+        "defaults": {
+            "priority": "MEDIUM"
+        },
+        "removedFieldIds": []
+    }
+}
+```
+
+</ResponseExample>

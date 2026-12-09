@@ -1,0 +1,82 @@
+---
+title: "Merge records"
+description: "Merge CRM records of one type into the one that is kept."
+api: "POST /api/v1/crm/records/merge"
+---
+
+Everything that points at a merged record moves to the kept one, field by field as you choose, and the merged records go to the trash. Restoring a merged record from the trash does not undo the merge: it comes back without what moved.
+
+<Info>
+  Scope `crm:write`. The token owner needs the right to change and delete records of the type. Not available to apps: an app token answers `403` with the code `NOT_AVAILABLE_TO_APPS`.
+</Info>
+
+
+
+
+## Body parameters {#body}
+
+<ParamField body="keepId" type="string" required>
+  The record that stays.
+</ParamField>
+
+<ParamField body="mergeIds" type="string[]" required>
+  The records merged into it. They must be of the same type, must not contain `keepId` and must not repeat.
+</ParamField>
+
+<ParamField body="fieldChoices" type="object" default="{}">
+  What to take per value, by `key` as in [Preview a merge of two records](/api/crm/get-merge-preview): `KEEP` keeps the value of `keepId`, `MERGE` takes the value of a merged record. A value without a choice keeps the value of `keepId` and takes a merged value only where `keepId` has none.
+</ParamField>
+
+<ParamField body="baseUpdatedAt" type="object" required>
+  The version you read of every record: `contentUpdatedAt` by record id, for `keepId` and every id in `mergeIds`. A missing version answers `422`.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with the result. A record that does not exist, that the token owner may not read, or of another type than `keepId` answers `422 CRM_VALIDATION`. A record changed since you read it answers `409` with the code `CRM_CONFLICT_VERSION` and `error.staleIds`; nothing is merged then. Read the records again and send the call again.
+
+<ResponseField name="data.keepId" type="string" required>
+  The record that stays.
+</ResponseField>
+
+<ResponseField name="data.mergedIds" type="string[]" required>
+  The records that were merged and moved to the trash.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/crm/records/merge" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"keepId":"cm3rec0001","mergeIds":["cm3rec0009"],"fieldChoices":{"annualRevenue":"MERGE"},"baseUpdatedAt":{"cm3rec0001":"2026-11-02T09:30:00.000Z","cm3rec0009":"2026-11-20T11:00:00.000Z"}}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "data": {
+    "keepId": "cm3rec0001",
+    "mergedIds": [
+      "cm3rec0009"
+    ]
+  }
+}
+```
+
+```json 409
+{
+  "error": {
+    "code": "CRM_CONFLICT_VERSION",
+    "message": "A record was changed by someone else since it was loaded.",
+    "staleIds": [
+      "cm3rec0009"
+    ]
+  }
+}
+```
+
+</ResponseExample>

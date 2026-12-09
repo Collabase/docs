@@ -1,0 +1,40 @@
+---
+title: "Delete a work calendar"
+description: "Remove a calendar that no SLA goal uses."
+api: "DELETE /api/v1/service-management/calendars/{id}"
+---
+
+<Info>
+  Scope `service:admin`, which an app never holds: an app is refused with `403` whatever it was granted. The call needs a system administrator. Without the Service Management app the call answers `404`, so the app does not reveal itself.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="id" type="string" required>
+  The `id` of the calendar.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with `{ "data": { "success": true } }`. A calendar an SLA goal uses answers `409`, and the 24/7 calendar cannot be deleted.
+
+<RequestExample>
+
+```bash cURL
+curl -X DELETE "https://your-collabase.ch/api/v1/service-management/calendars/clx0cal001" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "success": true
+    }
+}
+```
+
+</ResponseExample>

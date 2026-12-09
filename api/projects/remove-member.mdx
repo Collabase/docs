@@ -1,0 +1,32 @@
+---
+title: "Remove a project member"
+description: "Take a member out of a project."
+api: "DELETE /api/v1/projects/{projectId}/members/{userId}"
+---
+
+<Info>
+    Scope `projects:admin`, which apps never receive. The person who issued the key needs the right to manage the members of the project. A project the person cannot open answers `404`.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="projectId" type="string" required>
+    The project.
+</ParamField>
+
+<ParamField path="userId" type="string" required>
+    The member. A person who is not a member of the project answers `404`.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with `{ "data": { "success": true } }`. The person keeps their place in the space.
+
+<RequestExample>
+
+```bash cURL
+curl -X DELETE "https://your-collabase.ch/api/v1/projects/clx0proj01/members/clx0user02" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
