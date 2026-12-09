@@ -1,0 +1,50 @@
+---
+title: "Delete a file"
+description: "Delete a file together with its stored content and its converted preview."
+api: "DELETE /api/v1/attachments/{id}"
+---
+
+Removes the file, its row and its converted PDF preview.
+
+<Info>Scope `attachments:write`. The token owner must be able to see the file and needs the right to delete it, which the owner of a page or work item may not have. A file the token owner may not see answers `404`; a visible file they may not delete answers `403`.</Info>
+
+## Path parameters {#path}
+
+<ParamField path="id" type="string" required>
+    The file.
+</ParamField>
+
+## Response {#response}
+
+<ResponseField name="data.success" type="boolean" required>
+    `true` once the file is deleted.
+</ResponseField>
+
+| Status | Code        | When                                                          |
+| ------ | ----------- | ------------------------------------------------------------- |
+| `403`  | `FORBIDDEN` | The token owner may not delete this file.                     |
+| `404`  | `NOT_FOUND` | The file does not exist or is not visible to the token owner. |
+
+<RequestExample>
+
+```bash cURL
+curl -X DELETE "https://your-collabase.ch/api/v1/attachments/7c0f6a7e-52f4-4d6c-9a43-0d0f0b5b1f10" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": { "success": true }
+}
+```
+
+</ResponseExample>
+
+## Related
+
+- [Download a file](/api/attachments/download-attachment)
+- [List files](/api/attachments/list-attachments)

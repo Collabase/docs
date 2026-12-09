@@ -60,10 +60,6 @@ api: "PATCH /api/v1/time-entries/{id}"
 
 Status `200` with the entry after the change. `userId` and `teamId` are accepted but never change an existing entry: the owner and the team of an entry stay as booked. A change of `attributeValues` replaces all extra field values of the entry. Unknown fields in the body answer `422`.
 
-<Warning>
-    The fields `billable` and `billablePercent` carry the defaults of the booking (`true` and `100`) even in a change. A change that leaves them out sets them to these values, so send both whenever the entry is billed in part or not at all.
-</Warning>
-
 <ResponseField name="data" type="object" required>
     The time entry: `id`, `startTime`, `endTime`, `duration` in minutes, `billable`, `billablePercent`, `description`, the ids of user, work item, project, team and account, the related `Project`, `ProjectTask` and `TimeAccount`, and the `WorklogAttributeValue` list.
 </ResponseField>

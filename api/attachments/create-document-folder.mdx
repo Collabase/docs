@@ -1,0 +1,68 @@
+---
+title: "Create a folder"
+description: "Create a folder in the Documents area of a space."
+api: "POST /api/v1/documents/spaces/{spaceId}/folders"
+---
+
+Creates a folder under another folder or at the top level. The name is trimmed, control characters are removed, and it may be at most 120 characters. Names are unique per level, ignoring case, among the siblings the token owner can see.
+
+<Info>Scope `attachments:write`. The token owner needs the right to upload attachments in the space and must reach its files, otherwise `403` or `404`.</Info>
+
+## Path parameters {#path}
+
+<ParamField path="spaceId" type="string" required>
+    The space.
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="name" type="string" required>
+    The folder name, 1 to 120 characters after trimming.
+</ParamField>
+<ParamField body="parentId" type="string | null" required>
+    The folder to create it in, or `null` for the top level.
+</ParamField>
+
+## Response {#response}
+
+`201` with the folder.
+
+<ResponseField name="data.id" type="string" required>
+    The folder.
+</ResponseField>
+<ResponseField name="data.name" type="string" required>
+    The normalized name.
+</ResponseField>
+
+| Status | Code               | When                                                                   |
+| ------ | ------------------ | ---------------------------------------------------------------------- |
+| `403`  | `FORBIDDEN`        | The token owner may not manage files in this space.                    |
+| `404`  | `NOT_FOUND`        | The space or the parent folder is not visible to the token owner.      |
+| `409`  | `CONFLICT`         | A folder with this name already exists at this level.                  |
+| `422`  | `VALIDATION_ERROR` | The name is empty or too long, or the body has an unknown field.       |
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/documents/spaces/cm3space01/folders" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{ "name": "Contracts", "parentId": null }'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 201
+{
+    "data": { "id": "cm3fold0001", "name": "Contracts" }
+}
+```
+
+</ResponseExample>
+
+## Related
+
+- [Update a folder](/api/attachments/update-document-folder)
+- [List folder level](/api/attachments/list-document-folder-level)

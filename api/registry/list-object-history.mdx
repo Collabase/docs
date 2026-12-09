@@ -1,0 +1,49 @@
+---
+title: "List the history of a registry object"
+description: "The changes of one registry object, newest first."
+api: "GET /api/v1/registry/schemas/{schemaId}/objects/{objectId}/history"
+---
+
+<Info>
+    Scope `registry:read`. An object of a schema the owner of the key may not open, or of another schema than the one in
+    the path, answers `404`. The history shows people by id and name only.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="schemaId" type="string" required>
+    The schema.
+</ParamField>
+
+<ParamField path="objectId" type="string" required>
+    The object.
+</ParamField>
+
+## Query parameters {#query}
+
+<ParamField query="limit" type="integer">
+    Rows per page, from `1` to `100`. A larger value is cut down to `100`. Default `20`.
+</ParamField>
+
+<ParamField query="cursor" type="string">
+    The `nextCursor` of the previous page. A value the API did not hand out answers `422`.
+</ParamField>
+
+## Response {#response}
+
+<ResponseField name="data.items" type="object[]" required>
+    One entry per change, newest first: `id`, `action`, `details`, `createdAt` and `user` (`id` and `name`).
+</ResponseField>
+
+<ResponseField name="data.nextCursor" type="string | null" required>
+    Pass it as `cursor` to read the next page. `null` on the last page.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/registry/schemas/clx0schema1/objects/clx0object1/history?limit=2" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>

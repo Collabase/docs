@@ -1,0 +1,66 @@
+---
+title: "Get the document drill-down of a space"
+description: "List the pages and work items of a space that hold files, with file counts."
+api: "GET /api/v1/documents/spaces/{spaceId}/drilldown"
+---
+
+Returns the derived structure of one space: the pages and work items that hold files the token owner may see, with counts, and the number of files uploaded to the space itself. At most 500 pages and 500 work items are counted.
+
+<Info>Scope `attachments:read`. A space the token owner does not reach answers `404`, so it does not reveal whether the space has files.</Info>
+
+## Path parameters {#path}
+
+<ParamField path="spaceId" type="string" required>
+    The space.
+</ParamField>
+
+## Response {#response}
+
+<ResponseField name="data" type="object" required>
+    <Expandable title="properties">
+        <ResponseField name="pages" type="array" required>
+            Pages with files, sorted by title. Each has `id`, `title`, `icon` (string or `null`) and `count`.
+        </ResponseField>
+        <ResponseField name="projects" type="array" required>
+            Projects with files on work items, sorted by name. Each has `id`, `name`, `icon` and `workItems`, a list of `id`, `key`, `title` and `count`.
+        </ResponseField>
+        <ResponseField name="unlinkedCount" type="number" required>
+            Files uploaded to the space itself, attached to neither a page nor a work item.
+        </ResponseField>
+    </Expandable>
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/documents/spaces/cm3space01/drilldown" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "pages": [{ "id": "cm3page0001", "title": "Release plan", "icon": null, "count": 2 }],
+        "projects": [
+            {
+                "id": "clx0proj01",
+                "name": "Platform",
+                "icon": "rocket",
+                "workItems": [{ "id": "cm3task0001", "key": "PLAT-12", "title": "Add export", "count": 1 }]
+            }
+        ],
+        "unlinkedCount": 3
+    }
+}
+```
+
+</ResponseExample>
+
+## Related
+
+- [List files at a location](/api/attachments/list-document-attachments)
+- [List document spaces](/api/attachments/list-document-spaces)

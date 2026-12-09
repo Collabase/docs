@@ -1,0 +1,55 @@
+---
+title: "Upload an image"
+description: "Store a PNG, JPEG, GIF or WebP image that belongs to no page or work item."
+api: "POST /api/v1/upload"
+---
+
+Stores an image that has no owner, such as a banner or a picture inside page content, and returns its address. The request is `multipart/form-data` with the single field `file`. Only images whose content matches PNG, JPEG, GIF or WebP are accepted. Any other file needs an owner and goes through [Upload a file](/api/attachments/upload-attachment).
+
+<Info>Scope `attachments:write`. Send no field besides `file`.</Info>
+
+## Body parameters {#body}
+
+<ParamField body="file" type="file" required>
+    The image, at most 25 MB.
+</ParamField>
+
+## Response {#response}
+
+`201` with the address of the image.
+
+<ResponseField name="data.url" type="string" required>
+    The address of the stored image, `/api/uploads/<filename>`. Read it back with [Get an uploaded image](/api/attachments/get-uploaded-image) using the file name.
+</ResponseField>
+
+| Status | Code                | When                                                           |
+| ------ | ------------------- | -------------------------------------------------------------- |
+| `413`  | `FILE_TOO_LARGE`    | The request is declared far above the limit.                   |
+| `422`  | `FILE_TOO_LARGE`    | The image is over 25 MB.                                       |
+| `422`  | `UNSUPPORTED_FILE`  | The content is not a PNG, JPEG, GIF or WebP image.             |
+| `422`  | `VALIDATION_ERROR`  | The `file` field is missing, or another field is sent.         |
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/upload" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -F "file=@banner.png"
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 201
+{
+    "data": { "url": "/api/uploads/1764580364000-3f2b8c1e-6a4d-4d6e-8a77-2b1f0c9d5e11.png" }
+}
+```
+
+</ResponseExample>
+
+## Related
+
+- [Get an uploaded image](/api/attachments/get-uploaded-image)
+- [Upload a file](/api/attachments/upload-attachment)

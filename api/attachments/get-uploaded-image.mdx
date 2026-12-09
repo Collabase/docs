@@ -1,0 +1,33 @@
+---
+title: "Get an uploaded image"
+description: "Read an image stored with the image upload, by its file name."
+api: "GET /api/v1/uploads/{filename}"
+---
+
+Returns an image stored by [Upload an image](/api/attachments/upload-image), by the file name at the end of the returned address. Responses are sent with `Cache-Control: private, no-store`.
+
+<Info>Scope `attachments:read`. Internal people read every upload. A guest or customer reads only an upload that is public. Whatever the token owner may not read answers `404`, like a missing file.</Info>
+
+## Path parameters {#path}
+
+<ParamField path="filename" type="string" required>
+    The file name of the address returned by the upload, for example `1764580364000-3f2b8c1e-6a4d-4d6e-8a77-2b1f0c9d5e11.png`.
+</ParamField>
+
+## Response {#response}
+
+`200` with the bytes of the image, served as `image/png`, `image/jpeg`, `image/gif` or `image/webp` by its extension. A file name with a slash, a missing file or an upload the token owner may not read answers `404 NOT_FOUND`.
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/uploads/1764580364000-3f2b8c1e-6a4d-4d6e-8a77-2b1f0c9d5e11.png" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -o banner.png
+```
+
+</RequestExample>
+
+## Related
+
+- [Upload an image](/api/attachments/upload-image)

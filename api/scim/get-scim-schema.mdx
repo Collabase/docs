@@ -1,0 +1,57 @@
+---
+title: "Get a SCIM schema"
+description: "Read the attribute definition of one supported SCIM schema by its URN."
+api: "GET /api/scim/v2/Schemas/{id}"
+---
+
+<Info>
+  Needs no bearer token. The call still needs an Enterprise licence and **Enable SCIM provisioning** switched on under **Admin → Identity Providers**: without the licence the endpoints answer `404`, with an expired licence `403`, and with the switch off `403`. Errors use the SCIM error schema.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="id" type="string" required>
+  The URN of the schema, one of the `id` values of [List SCIM schemas](/api/scim/list-scim-schemas), for example `urn:ietf:params:scim:schemas:core:2.0:User`.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with the schema. An unknown `id` answers `404` with the detail `Schema not found`.
+
+<ResponseField name="id" type="string" required>
+  The URN of the schema.
+</ResponseField>
+
+<ResponseField name="name" type="string" required>
+  `User`, `EnterpriseUser` or `Group`.
+</ResponseField>
+
+<ResponseField name="attributes" type="object[]" required>
+  The attributes of the schema with their type, mutability and sub-attributes.
+</ResponseField>
+
+<ResponseField name="meta" type="object" required>
+  `resourceType` and `location` of the schema.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/scim/v2/Schemas/urn:ietf:params:scim:schemas:core:2.0:Group"
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "id": "urn:ietf:params:scim:schemas:core:2.0:Group",
+    "name": "Group",
+    "meta": {
+        "resourceType": "Schema"
+    }
+}
+```
+
+</ResponseExample>

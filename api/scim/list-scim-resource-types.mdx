@@ -1,0 +1,60 @@
+---
+title: "List SCIM resource types"
+description: "Read the two resource types Collabase exposes through SCIM: User and Group."
+api: "GET /api/scim/v2/ResourceTypes"
+---
+
+<Info>
+  Needs no bearer token. The call still needs an Enterprise licence and **Enable SCIM provisioning** switched on under **Admin → Identity Providers**: without the licence the endpoints answer `404`, with an expired licence `403`, and with the switch off `403`. Errors use the SCIM error schema.
+</Info>
+
+## Response {#response}
+
+Status `200` with a SCIM list response of the supported resource types. The list is not paginated.
+
+<ResponseField name="totalResults" type="integer" required>
+  The number of entries.
+</ResponseField>
+
+<ResponseField name="startIndex" type="integer" required>
+  Always `1`.
+</ResponseField>
+
+<ResponseField name="itemsPerPage" type="integer" required>
+  The number of entries in the response.
+</ResponseField>
+
+<ResponseField name="Resources" type="object[]" required>
+  The entries. `User` with the endpoint `/Users`, the core user schema and the enterprise extension, and `Group` with the endpoint `/Groups` and the core group schema. Fetch one with [Get a SCIM resource type](/api/scim/get-scim-resource-type).
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/scim/v2/ResourceTypes"
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "schemas": [
+        "urn:ietf:params:scim:api:messages:2.0:ListResponse"
+    ],
+    "totalResults": 2,
+    "startIndex": 1,
+    "itemsPerPage": 2,
+    "Resources": [
+        {
+            "id": "Group",
+            "name": "Group",
+            "endpoint": "/Groups",
+            "schema": "urn:ietf:params:scim:schemas:core:2.0:Group"
+        }
+    ]
+}
+```
+
+</ResponseExample>

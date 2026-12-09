@@ -16,7 +16,7 @@ api: "DELETE /api/scim/v2/Groups/{id}"
 
 ## Response {#response}
 
-Deleting a group does not delete the users inside it. The users only lose the permissions that were attached to that group.
+Status `204` with no body. An unknown `id` answers `404`. The group of the same name in Collabase is removed with it, so its members lose the permissions that were attached to that group. The users themselves stay.
 
 <RequestExample>
 

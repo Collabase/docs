@@ -19,12 +19,36 @@ api: "PATCH /api/scim/v2/Groups/{id}"
 Collabase supports both common styles of member removal: a `remove` operation with a `members` value array, and a `remove` operation with a filtered path such as `members[value eq "<id>"]` and no value body, the form Microsoft Entra ID sends. `displayName` can also be updated, either as a `replace` operation with a `path` or as a no-path object replace.
 
 <ParamField body="Operations" type="object[]" required>
-  SCIM patch operations that add or remove members, or change `displayName`.
+  SCIM patch operations (`add`, `replace`, `remove`) that change `members`, `displayName` or `externalId`. A `replace` on `members` swaps the whole list, a `remove` on `members` without a value empties it. The body also carries `schemas` set to `["urn:ietf:params:scim:api:messages:2.0:PatchOp"]`.
 </ParamField>
 
 ## Response {#response}
 
 Status `200` with the group as a SCIM resource.
+
+<ResponseField name="schemas" type="string[]" required>
+  Always `urn:ietf:params:scim:schemas:core:2.0:Group`.
+</ResponseField>
+
+<ResponseField name="id" type="string" required>
+  The SCIM `id` of the group.
+</ResponseField>
+
+<ResponseField name="externalId" type="string">
+  The identifier of the provider for this group, when one was sent.
+</ResponseField>
+
+<ResponseField name="displayName" type="string" required>
+  The group name.
+</ResponseField>
+
+<ResponseField name="members" type="object[]" required>
+  The direct members, each with `value` (the SCIM `id` of the user), `$ref`, `display` and `type` set to `User`. A group holds at most 1000 direct members.
+</ResponseField>
+
+<ResponseField name="meta" type="object" required>
+  `resourceType`, `created`, `lastModified` and `location` of the resource.
+</ResponseField>
 
 <RequestExample>
 

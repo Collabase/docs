@@ -36,6 +36,22 @@ Unknown fields answer `422`.
 
 Status `200` with the guest's switches after the change: `canComment`, `canEditTasks`, `canReadDocs` and `expiresOn`.
 
+<ResponseField name="data.canComment" type="boolean" required>
+  Whether the guest can comment.
+</ResponseField>
+
+<ResponseField name="data.canEditTasks" type="boolean" required>
+  Whether the guest can edit tasks.
+</ResponseField>
+
+<ResponseField name="data.canReadDocs" type="boolean" required>
+  Whether the guest can read documents.
+</ResponseField>
+
+<ResponseField name="data.expiresOn" type="string | null" required>
+  The last day of access as `YYYY-MM-DD`, or `null` for no end.
+</ResponseField>
+
 <RequestExample>
 
 ```bash cURL

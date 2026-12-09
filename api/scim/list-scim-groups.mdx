@@ -11,20 +11,28 @@ api: "GET /api/scim/v2/Groups"
 ## Query parameters {#query}
 
 <ParamField query="filter" type="string">
-  A SCIM filter to find specific groups.
+  A SCIM filter with the `eq` operator on `id`, `displayName` or `externalId`, for example `displayName eq "Engineering"`. The value is a quoted string and the comparison ignores case. Up to 10 expressions can be joined with `and`. Other operators and attributes answer `400` with `scimType` `invalidFilter`.
 </ParamField>
 
 <ParamField query="startIndex" type="integer">
-  The first entry to return, starting at 1.
+  The first entry to return, starting at 1. Defaults to `1`.
 </ParamField>
 
 <ParamField query="count" type="integer">
-  The number of entries per page.
+  The number of entries per page, at most `100`. Defaults to `100`.
+</ParamField>
+
+<ParamField query="attributes" type="string">
+  A comma-separated list of attributes to return. Cannot be combined with `excludedAttributes`.
+</ParamField>
+
+<ParamField query="excludedAttributes" type="string">
+  A comma-separated list of attributes to leave out, for example `members`. Cannot be combined with `attributes`.
 </ParamField>
 
 ## Response {#response}
 
-Status `200` with a SCIM list response.
+Status `200` with a SCIM list response. A single group is available from [Get a group via SCIM](/api/scim/get-scim-group). Errors use the SCIM error schema `urn:ietf:params:scim:api:messages:2.0:Error`.
 
 <ResponseField name="totalResults" type="integer" required>
   The number of groups that match.

@@ -1,0 +1,77 @@
+---
+title: "Get a SCIM resource type"
+description: "Read the endpoint and schema of one SCIM resource type, User or Group."
+api: "GET /api/scim/v2/ResourceTypes/{id}"
+---
+
+<Info>
+  Needs no bearer token. The call still needs an Enterprise licence and **Enable SCIM provisioning** switched on under **Admin → Identity Providers**: without the licence the endpoints answer `404`, with an expired licence `403`, and with the switch off `403`. Errors use the SCIM error schema.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="id" type="string" required>
+  The resource type, `User` or `Group`.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with the resource type. An unknown `id` answers `404` with the detail `Resource type not found`.
+
+<ResponseField name="id" type="string" required>
+  `User` or `Group`.
+</ResponseField>
+
+<ResponseField name="name" type="string" required>
+  The name of the resource type.
+</ResponseField>
+
+<ResponseField name="endpoint" type="string" required>
+  `/Users` or `/Groups`, relative to the base URL `https://your-collabase.ch/api/scim/v2`.
+</ResponseField>
+
+<ResponseField name="schema" type="string" required>
+  The URN of the core schema.
+</ResponseField>
+
+<ResponseField name="schemaExtensions" type="object[]">
+  Only on `User`: the enterprise extension `urn:ietf:params:scim:schemas:extension:enterprise:2.0:User`, not required.
+</ResponseField>
+
+<ResponseField name="meta" type="object" required>
+  `resourceType` and `location` of the resource type.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/scim/v2/ResourceTypes/User"
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "schemas": [
+        "urn:ietf:params:scim:schemas:core:2.0:ResourceType"
+    ],
+    "id": "User",
+    "name": "User",
+    "endpoint": "/Users",
+    "description": "User Account",
+    "schema": "urn:ietf:params:scim:schemas:core:2.0:User",
+    "schemaExtensions": [
+        {
+            "schema": "urn:ietf:params:scim:schemas:extension:enterprise:2.0:User",
+            "required": false
+        }
+    ],
+    "meta": {
+        "resourceType": "ResourceType"
+    }
+}
+```
+
+</ResponseExample>

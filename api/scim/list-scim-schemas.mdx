@@ -1,0 +1,58 @@
+---
+title: "List SCIM schemas"
+description: "Read the three SCIM schemas Collabase supports: core user, enterprise user extension and group."
+api: "GET /api/scim/v2/Schemas"
+---
+
+<Info>
+  Needs no bearer token. The call still needs an Enterprise licence and **Enable SCIM provisioning** switched on under **Admin → Identity Providers**: without the licence the endpoints answer `404`, with an expired licence `403`, and with the switch off `403`. Errors use the SCIM error schema.
+</Info>
+
+## Response {#response}
+
+Status `200` with a SCIM list response of all supported schemas. The list is not paginated.
+
+<ResponseField name="totalResults" type="integer" required>
+  The number of entries.
+</ResponseField>
+
+<ResponseField name="startIndex" type="integer" required>
+  Always `1`.
+</ResponseField>
+
+<ResponseField name="itemsPerPage" type="integer" required>
+  The number of entries in the response.
+</ResponseField>
+
+<ResponseField name="Resources" type="object[]" required>
+  The entries. The schemas `urn:ietf:params:scim:schemas:core:2.0:User`, `urn:ietf:params:scim:schemas:extension:enterprise:2.0:User` and `urn:ietf:params:scim:schemas:core:2.0:Group`, each with its `id`, `name`, `attributes` and `meta`. Fetch one with [Get a SCIM schema](/api/scim/get-scim-schema).
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/scim/v2/Schemas"
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "schemas": [
+        "urn:ietf:params:scim:api:messages:2.0:ListResponse"
+    ],
+    "totalResults": 3,
+    "startIndex": 1,
+    "itemsPerPage": 3,
+    "Resources": [
+        {
+            "id": "urn:ietf:params:scim:schemas:core:2.0:User",
+            "name": "User"
+        }
+    ]
+}
+```
+
+</ResponseExample>

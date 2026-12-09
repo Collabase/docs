@@ -32,6 +32,10 @@ Unknown fields answer `422`.
 
 Status `201` with `{ "data": { "invited": true } }`. The answer is the same for every address and for a guest who is already in the project, so it never reveals whether an address has an account. Too many invitations answer `429 RATE_LIMITED`.
 
+<ResponseField name="data.invited" type="boolean" required>
+  Always `true`.
+</ResponseField>
+
 <RequestExample>
 
 ```bash cURL

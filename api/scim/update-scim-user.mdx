@@ -28,12 +28,50 @@ Collabase applies changes to these attributes:
 | `department` (enterprise extension) | Department |
 
 <ParamField body="Operations" type="object[]" required>
-  One or more SCIM patch operations (`add` or `replace`) with a `path`, or the no-path form that replaces several attributes in a single object.
+  One or more SCIM patch operations (`add`, `replace` or `remove`) with a `path`, or the no-path form that replaces several attributes in a single object. The body also carries `schemas` set to `["urn:ietf:params:scim:api:messages:2.0:PatchOp"]`.
 </ParamField>
 
 ## Response {#response}
 
 Status `200` with the user as a SCIM resource. `userName` (the email address) is not updatable via PATCH: email is the matching key that links SCIM users to accounts, so changing it through the sync could silently repoint a profile at the wrong person. Make email changes directly in Collabase. To deactivate a user without losing their data, send a `PATCH` that sets `active` to `false`: the person loses access at once, while documents and work items stay.
+
+<ResponseField name="schemas" type="string[]" required>
+  Always contains `urn:ietf:params:scim:schemas:core:2.0:User`, plus the enterprise extension when it holds data.
+</ResponseField>
+
+<ResponseField name="id" type="string" required>
+  The SCIM `id` of the user.
+</ResponseField>
+
+<ResponseField name="externalId" type="string">
+  The identifier of the provider for this user, when one was sent.
+</ResponseField>
+
+<ResponseField name="userName" type="string" required>
+  The email address the user was provisioned with.
+</ResponseField>
+
+<ResponseField name="displayName" type="string" required>
+  The full name.
+</ResponseField>
+
+<ResponseField name="active" type="boolean" required>
+  Whether the account is enabled. `false` means the account is locked.
+</ResponseField>
+
+<ResponseField name="name" type="object">
+  `formatted`, `givenName`, `familyName`, `middleName`, `honorificPrefix` and `honorificSuffix`, as far as they were sent.
+</ResponseField>
+
+<ResponseField name="emails" type="object[]">
+  The email addresses, each with `value`, `type` and `primary`.
+</ResponseField>
+
+<ResponseField name="meta" type="object" required>
+  `resourceType`, `created`, `lastModified` and `location` of the resource.
+</ResponseField>
+
+The resource also carries the other attributes the provider stored (`title`, `userType`, `preferredLanguage`, `locale`, `timezone`, `phoneNumbers`, `addresses`, `roles`, `entitlements`) and, when sent, the enterprise extension `urn:ietf:params:scim:schemas:extension:enterprise:2.0:User`. Collabase shows `title` as the job title and the extension's `department` on the person. It never turns `roles` or `entitlements` into rights.
 
 <RequestExample>
 

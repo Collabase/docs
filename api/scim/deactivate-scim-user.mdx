@@ -16,7 +16,7 @@ api: "DELETE /api/scim/v2/Users/{id}"
 
 ## Response {#response}
 
-Despite the HTTP method, this does not permanently delete the user or their content. It has the same effect as a `PATCH` that sets `active` to `false`: the account is deactivated and can be re-activated later by re-provisioning it. To remove the account for good, delete it under **Admin → Users** in Collabase. That anonymizes the account and keeps everything the person created.
+Status `204` with no body. An unknown `id` answers `404`. Despite the HTTP method, this does not permanently delete the user or their content. It has the same effect as a `PATCH` that sets `active` to `false`: the account is deactivated and can be re-activated later by re-provisioning it. To remove the account for good, delete it under **Admin → Users** in Collabase. That anonymizes the account and keeps everything the person created.
 
 <RequestExample>
 

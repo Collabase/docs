@@ -1196,7 +1196,10 @@
                   "api/registry/list-schemas",
                   "api/registry/get-schema",
                   "api/registry/list-objects",
+                  "api/registry/list-objects-of-type",
                   "api/registry/get-object",
+                  "api/registry/list-object-history",
+                  "api/registry/list-object-linked-tasks",
                   {
                     "group": "Write objects",
                     "pages": [
@@ -1652,7 +1655,30 @@
                   "api/attachments/overview",
                   "api/attachments/list-attachments",
                   "api/attachments/upload-attachment",
-                  "api/attachments/get-attachment-text"
+                  "api/attachments/get-attachment-text",
+                  "api/attachments/download-attachment",
+                  "api/attachments/preview-attachment",
+                  "api/attachments/delete-attachment",
+                  {
+                    "group": "Images",
+                    "pages": [
+                      "api/attachments/upload-image",
+                      "api/attachments/get-uploaded-image"
+                    ]
+                  },
+                  {
+                    "group": "Documents area",
+                    "pages": [
+                      "api/attachments/list-document-spaces",
+                      "api/attachments/get-document-drilldown",
+                      "api/attachments/list-document-attachments",
+                      "api/attachments/list-document-folder-level",
+                      "api/attachments/create-document-folder",
+                      "api/attachments/update-document-folder",
+                      "api/attachments/delete-document-folder",
+                      "api/attachments/move-attachment-to-folder"
+                    ]
+                  }
                 ]
               },
               {
@@ -1936,6 +1962,8 @@
                     "pages": [
                       "api/scim/list-scim-users",
                       "api/scim/create-scim-user",
+                      "api/scim/get-scim-user",
+                      "api/scim/replace-scim-user",
                       "api/scim/update-scim-user",
                       "api/scim/deactivate-scim-user"
                     ]
@@ -1945,8 +1973,20 @@
                     "pages": [
                       "api/scim/list-scim-groups",
                       "api/scim/create-scim-group",
+                      "api/scim/get-scim-group",
+                      "api/scim/replace-scim-group",
                       "api/scim/update-scim-group",
                       "api/scim/delete-scim-group"
+                    ]
+                  },
+                  {
+                    "group": "Discovery",
+                    "pages": [
+                      "api/scim/get-scim-service-provider-config",
+                      "api/scim/list-scim-schemas",
+                      "api/scim/get-scim-schema",
+                      "api/scim/list-scim-resource-types",
+                      "api/scim/get-scim-resource-type"
                     ]
                   }
                 ]
@@ -3208,7 +3248,10 @@
                   "api/registry/list-schemas",
                   "api/registry/get-schema",
                   "api/registry/list-objects",
+                  "api/registry/list-objects-of-type",
                   "api/registry/get-object",
+                  "api/registry/list-object-history",
+                  "api/registry/list-object-linked-tasks",
                   {
                     "group": "Write objects",
                     "pages": [
@@ -3664,7 +3707,30 @@
                   "api/attachments/overview",
                   "api/attachments/list-attachments",
                   "api/attachments/upload-attachment",
-                  "api/attachments/get-attachment-text"
+                  "api/attachments/get-attachment-text",
+                  "api/attachments/download-attachment",
+                  "api/attachments/preview-attachment",
+                  "api/attachments/delete-attachment",
+                  {
+                    "group": "Images",
+                    "pages": [
+                      "api/attachments/upload-image",
+                      "api/attachments/get-uploaded-image"
+                    ]
+                  },
+                  {
+                    "group": "Documents area",
+                    "pages": [
+                      "api/attachments/list-document-spaces",
+                      "api/attachments/get-document-drilldown",
+                      "api/attachments/list-document-attachments",
+                      "api/attachments/list-document-folder-level",
+                      "api/attachments/create-document-folder",
+                      "api/attachments/update-document-folder",
+                      "api/attachments/delete-document-folder",
+                      "api/attachments/move-attachment-to-folder"
+                    ]
+                  }
                 ]
               },
               {
@@ -3948,6 +4014,8 @@
                     "pages": [
                       "api/scim/list-scim-users",
                       "api/scim/create-scim-user",
+                      "api/scim/get-scim-user",
+                      "api/scim/replace-scim-user",
                       "api/scim/update-scim-user",
                       "api/scim/deactivate-scim-user"
                     ]
@@ -3957,8 +4025,20 @@
                     "pages": [
                       "api/scim/list-scim-groups",
                       "api/scim/create-scim-group",
+                      "api/scim/get-scim-group",
+                      "api/scim/replace-scim-group",
                       "api/scim/update-scim-group",
                       "api/scim/delete-scim-group"
+                    ]
+                  },
+                  {
+                    "group": "Discovery",
+                    "pages": [
+                      "api/scim/get-scim-service-provider-config",
+                      "api/scim/list-scim-schemas",
+                      "api/scim/get-scim-schema",
+                      "api/scim/list-scim-resource-types",
+                      "api/scim/get-scim-resource-type"
                     ]
                   }
                 ]

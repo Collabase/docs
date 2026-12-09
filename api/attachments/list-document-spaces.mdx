@@ -1,0 +1,52 @@
+---
+title: "List document spaces"
+description: "List the spaces whose files the token owner may browse in the Documents area."
+api: "GET /api/v1/documents/spaces"
+---
+
+Returns the spaces the token owner reaches through documents or work items and that hold at least one file, sorted by name.
+
+<Info>Scope `attachments:read`. A space appears only when the token owner may view its documents or work items.</Info>
+
+## Response {#response}
+
+<ResponseField name="data" type="array" required>
+    <Expandable title="properties">
+        <ResponseField name="id" type="string" required>
+            The space.
+        </ResponseField>
+        <ResponseField name="name" type="string" required>
+            The name of the space.
+        </ResponseField>
+        <ResponseField name="slug" type="string" required>
+            The slug of the space.
+        </ResponseField>
+        <ResponseField name="icon" type="string" required>
+            The asset path of the space icon.
+        </ResponseField>
+    </Expandable>
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/documents/spaces" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": [{ "id": "cm3space01", "name": "Engineering", "slug": "engineering", "icon": "/icons/space.svg" }]
+}
+```
+
+</ResponseExample>
+
+## Related
+
+- [Get the document drill-down of a space](/api/attachments/get-document-drilldown)
+- [List folder level](/api/attachments/list-document-folder-level)

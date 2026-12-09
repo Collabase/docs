@@ -31,20 +31,20 @@ delete that file, which the owner of a page or work item may not have.
 | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
 | `GET /api/v1/attachments`                                   | The files of one page or work item, newest first, with a cursor.                           |
 | `POST /api/v1/attachments`                                  | Uploads a file (multipart).                                                                |
-| `GET /api/v1/attachments/{id}`                              | The file itself, or its description with `?meta=true`.                                     |
-| `DELETE /api/v1/attachments/{id}`                           | Deletes a file.                                                                            |
-| `GET /api/v1/attachments/{id}/preview`                      | An Office file as PDF.                                                                     |
+| [`GET /api/v1/attachments/{id}`](/api/attachments/download-attachment)                              | The file itself, or its description with `?meta=true`.                                     |
+| [`DELETE /api/v1/attachments/{id}`](/api/attachments/delete-attachment)                           | Deletes a file.                                                                            |
+| [`GET /api/v1/attachments/{id}/preview`](/api/attachments/preview-attachment)                      | An Office file as PDF.                                                                     |
 | `GET /api/v1/attachments/{id}/text`                         | The text of a PDF or Word file.                                                            |
-| `POST /api/v1/upload`                                       | Stores a PNG, JPEG, GIF or WebP image that belongs to nothing yet and returns its address. |
-| `GET /api/v1/uploads/{filename}`                            | An image stored with `POST /api/v1/upload`, by the file name of the returned address.      |
-| `GET /api/v1/documents/spaces`                              | The spaces whose files the token owner may browse.                                         |
-| `GET /api/v1/documents/spaces/{spaceId}/drilldown`          | Pages and work items of a space that hold files, with counts.                              |
-| `GET /api/v1/documents/spaces/{spaceId}/attachments`        | One page of the files at a location.                                                       |
-| `GET /api/v1/documents/spaces/{spaceId}/folders`            | One level of folders and files.                                                            |
-| `POST /api/v1/documents/spaces/{spaceId}/folders`           | Creates a folder.                                                                          |
-| `PATCH /api/v1/documents/folders/{folderId}`                | Renames or moves a folder.                                                                 |
-| `DELETE /api/v1/documents/folders/{folderId}`               | Deletes a folder.                                                                          |
-| `PATCH /api/v1/documents/attachments/{attachmentId}/folder` | Files an attachment into a folder.                                                         |
+| [`POST /api/v1/upload`](/api/attachments/upload-image)                                       | Stores a PNG, JPEG, GIF or WebP image that belongs to nothing yet and returns its address. |
+| [`GET /api/v1/uploads/{filename}`](/api/attachments/get-uploaded-image)                            | An image stored with `POST /api/v1/upload`, by the file name of the returned address.      |
+| [`GET /api/v1/documents/spaces`](/api/attachments/list-document-spaces)                              | The spaces whose files the token owner may browse.                                         |
+| [`GET /api/v1/documents/spaces/{spaceId}/drilldown`](/api/attachments/get-document-drilldown)          | Pages and work items of a space that hold files, with counts.                              |
+| [`GET /api/v1/documents/spaces/{spaceId}/attachments`](/api/attachments/list-document-attachments)        | One page of the files at a location.                                                       |
+| [`GET /api/v1/documents/spaces/{spaceId}/folders`](/api/attachments/list-document-folder-level)            | One level of folders and files.                                                            |
+| [`POST /api/v1/documents/spaces/{spaceId}/folders`](/api/attachments/create-document-folder)           | Creates a folder.                                                                          |
+| [`PATCH /api/v1/documents/folders/{folderId}`](/api/attachments/update-document-folder)                | Renames or moves a folder.                                                                 |
+| [`DELETE /api/v1/documents/folders/{folderId}`](/api/attachments/delete-document-folder)               | Deletes a folder.                                                                          |
+| [`PATCH /api/v1/documents/attachments/{attachmentId}/folder`](/api/attachments/move-attachment-to-folder) | Files an attachment into a folder.                                                         |
 
 ## Limits
 

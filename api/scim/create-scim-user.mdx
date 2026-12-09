@@ -10,7 +10,7 @@ api: "POST /api/scim/v2/Users"
 
 ## Body parameters {#body}
 
-The body is a SCIM user resource. Collabase matches an incoming user in this order: first by `externalId`, if the provider sends one and an account with that `externalId` already exists; then by email address (`userName`) if no `externalId` matched. If neither matches, a new account is created.
+The body is a SCIM user resource. Collabase links an incoming user to an existing account only through `externalId`, when the provider sends one and an account with that `externalId` already exists. Otherwise it creates a new account.
 
 <ParamField body="userName" type="string" required>
   The email address. It is the only required field.
@@ -30,7 +30,45 @@ The body is a SCIM user resource. Collabase matches an incoming user in this ord
 
 ## Response {#response}
 
-Status `201` with the user as a SCIM resource. If the provider sends an `externalId` that has no match, Collabase creates a new account and does not check for an existing account with the same email address first. If a local account with that email already exists (created manually, via LDAP or another origin), the request fails instead of linking. This matters most on the first sync: make sure pre-existing Collabase accounts that your directory provisions do not collide, or let Collabase create them fresh.
+Status `201` with the user as a SCIM resource. Collabase never links on the email address. If a local account with that email already exists (created manually, via LDAP or another origin) and carries no matching `externalId`, the request fails with `409` and `scimType` `uniqueness`, and the rejection is listed in the audit log. This matters most on the first sync: resolve pre-existing Collabase accounts that your directory provisions before you switch provisioning on. When the licensed user limit is reached the call answers `403`. An account that already exists is read with [Get a user via SCIM](/api/scim/get-scim-user).
+
+<ResponseField name="schemas" type="string[]" required>
+  Always contains `urn:ietf:params:scim:schemas:core:2.0:User`, plus the enterprise extension when it holds data.
+</ResponseField>
+
+<ResponseField name="id" type="string" required>
+  The SCIM `id` of the user.
+</ResponseField>
+
+<ResponseField name="externalId" type="string">
+  The identifier of the provider for this user, when one was sent.
+</ResponseField>
+
+<ResponseField name="userName" type="string" required>
+  The email address the user was provisioned with.
+</ResponseField>
+
+<ResponseField name="displayName" type="string" required>
+  The full name.
+</ResponseField>
+
+<ResponseField name="active" type="boolean" required>
+  Whether the account is enabled. `false` means the account is locked.
+</ResponseField>
+
+<ResponseField name="name" type="object">
+  `formatted`, `givenName`, `familyName`, `middleName`, `honorificPrefix` and `honorificSuffix`, as far as they were sent.
+</ResponseField>
+
+<ResponseField name="emails" type="object[]">
+  The email addresses, each with `value`, `type` and `primary`.
+</ResponseField>
+
+<ResponseField name="meta" type="object" required>
+  `resourceType`, `created`, `lastModified` and `location` of the resource.
+</ResponseField>
+
+The resource also carries the other attributes the provider stored (`title`, `userType`, `preferredLanguage`, `locale`, `timezone`, `phoneNumbers`, `addresses`, `roles`, `entitlements`) and, when sent, the enterprise extension `urn:ietf:params:scim:schemas:extension:enterprise:2.0:User`. Collabase shows `title` as the job title and the extension's `department` on the person. It never turns `roles` or `entitlements` into rights.
 
 <RequestExample>
 

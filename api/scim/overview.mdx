@@ -32,6 +32,32 @@ To connect your identity provider to Collabase, you need two things:
   </Step>
 </Steps>
 
+## Authentication, scopes and errors
+
+Every call to `/Users` and `/Groups` carries the token as `Authorization: Bearer <token>`. A token is valid for 365 days and has the scopes `scim.users.read`, `scim.users.write`, `scim.groups.read` and `scim.groups.write`: reads need the `read` scope of the resource, every other method the `write` scope. Generating a new token ends the previous one at once, so update your identity provider before its next run. The discovery endpoints need no token.
+
+Requests with a body use the content type `application/scim+json` or `application/json`, anything else answers `415`. Errors use the SCIM error schema `urn:ietf:params:scim:api:messages:2.0:Error`, with `status`, `detail` and, where it applies, `scimType`.
+
+| Status | Meaning |
+|---|---|
+| `400` | Invalid body, filter or attribute list (`scimType` `invalidValue`, `invalidFilter`, `invalidPath`, `mutability`, `noTarget`) |
+| `401` | The token is missing, invalid, expired or revoked |
+| `403` | The token lacks the scope, SCIM provisioning is switched off, the licence has expired, or the licensed user limit is reached |
+| `404` | Unknown `id`, or the instance has no Enterprise licence |
+| `409` | A `userName`, `externalId` or group name is already in use (`scimType` `uniqueness`), or an account with the same email exists outside the directory |
+| `415` | Unsupported content type |
+| `500` | Collabase could not apply a committed group change completely. Send it again |
+
+## Endpoints
+
+| Resource | Calls |
+|---|---|
+| Users | [List](/api/scim/list-scim-users), [create](/api/scim/create-scim-user), [get](/api/scim/get-scim-user), [replace](/api/scim/replace-scim-user), [update](/api/scim/update-scim-user), [deactivate](/api/scim/deactivate-scim-user) |
+| Groups | [List](/api/scim/list-scim-groups), [create](/api/scim/create-scim-group), [get](/api/scim/get-scim-group), [replace](/api/scim/replace-scim-group), [update](/api/scim/update-scim-group), [delete](/api/scim/delete-scim-group) |
+| Discovery | [Service provider configuration](/api/scim/get-scim-service-provider-config), [schemas](/api/scim/list-scim-schemas) ([one schema](/api/scim/get-scim-schema)), [resource types](/api/scim/list-scim-resource-types) ([one type](/api/scim/get-scim-resource-type)) |
+
+Bulk requests, sorting, ETags and password changes are not supported, and filters understand only the `eq` operator.
+
 ## Provider setup guides
 
 We have gathered the official setup guides for the most common providers to help you get started:

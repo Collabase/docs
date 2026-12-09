@@ -1,0 +1,110 @@
+---
+title: "Replace a group via SCIM"
+description: "Overwrite the name and the complete member list of a provisioned group."
+api: "PUT /api/scim/v2/Groups/{id}"
+---
+
+<Info>
+  Authenticated with the SCIM token of the identity provider connection, not with a personal API token. The call needs an Enterprise licence and **Enable SCIM provisioning** switched on under **Admin → Identity Providers**: without the licence the endpoints answer `404`, with an expired licence `403`, and with the switch off `403` even for a valid token. Errors use the SCIM error schema.
+</Info>
+
+Needs the `scim.groups.write` scope. Use [Update a group via SCIM](/api/scim/update-scim-group) to add or remove single members.
+
+## Path parameters {#path}
+
+<ParamField path="id" type="string" required>
+  The SCIM `id` of the group, as returned by [List groups via SCIM](/api/scim/list-scim-groups).
+</ParamField>
+
+## Query parameters {#query}
+
+<ParamField query="attributes" type="string">
+  A comma-separated list of attributes to return. Cannot be combined with `excludedAttributes`.
+</ParamField>
+
+<ParamField query="excludedAttributes" type="string">
+  A comma-separated list of attributes to leave out of the response. Cannot be combined with `attributes`.
+</ParamField>
+
+## Body parameters {#body}
+
+The body is the complete SCIM group resource. The member list in the body replaces the current one: members that are missing from it are removed from the group, new ones are added.
+
+<ParamField body="schemas" type="string[]" required>
+  Exactly one entry, `urn:ietf:params:scim:schemas:core:2.0:Group`.
+</ParamField>
+
+<ParamField body="displayName" type="string" required>
+  The group name. It cannot be empty and must not be held by another group of the directory.
+</ParamField>
+
+<ParamField body="externalId" type="string">
+  The identifier of the provider for this group.
+</ParamField>
+
+<ParamField body="members" type="object[]">
+  The members, each with `value` set to the SCIM `id` of a user of this directory. A `type` other than `User` is rejected. At most 1000 direct members.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with the replaced group as a SCIM resource and its address in the `Location` header. Collabase then brings the group of the same name in Collabase in line: members are added and removed, and a group that was created by hand with the same name is taken over by the directory. An unknown `id` answers `404`. A `displayName` or `externalId` that another group already holds answers `409` with `scimType` `uniqueness`. A member that is not a user of the directory, an empty `displayName` or more than 1000 members answers `400` with `scimType` `invalidValue`. If Collabase cannot apply the change after the directory committed it, the call answers `500` and the provider sends it again. Errors use the SCIM error schema `urn:ietf:params:scim:api:messages:2.0:Error` with `status`, `detail` and, where it applies, `scimType`. A missing or invalid token answers `401`, a token without the required scope `403`.
+
+<ResponseField name="schemas" type="string[]" required>
+  Always `urn:ietf:params:scim:schemas:core:2.0:Group`.
+</ResponseField>
+
+<ResponseField name="id" type="string" required>
+  The SCIM `id` of the group.
+</ResponseField>
+
+<ResponseField name="externalId" type="string">
+  The identifier of the provider for this group, when one was sent.
+</ResponseField>
+
+<ResponseField name="displayName" type="string" required>
+  The group name.
+</ResponseField>
+
+<ResponseField name="members" type="object[]" required>
+  The direct members, each with `value` (the SCIM `id` of the user), `$ref`, `display` and `type` set to `User`. A group holds at most 1000 direct members.
+</ResponseField>
+
+<ResponseField name="meta" type="object" required>
+  `resourceType`, `created`, `lastModified` and `location` of the resource.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X PUT "https://your-collabase.ch/api/scim/v2/Groups/clx0group01" \
+  -H "Authorization: Bearer YOUR_SCIM_TOKEN" \
+  -H "Content-Type: application/scim+json" \
+  -d '{"schemas": ["urn:ietf:params:scim:schemas:core:2.0:Group"], "displayName": "Engineering", "members": [{"value": "clx0user01"}]}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "schemas": [
+        "urn:ietf:params:scim:schemas:core:2.0:Group"
+    ],
+    "id": "clx0group01",
+    "displayName": "Engineering",
+    "members": [
+        {
+            "value": "clx0user01",
+            "display": "Alex Example",
+            "type": "User"
+        }
+    ],
+    "meta": {
+        "resourceType": "Group"
+    }
+}
+```
+
+</ResponseExample>

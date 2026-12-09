@@ -1,0 +1,57 @@
+---
+title: "File an attachment into a folder"
+description: "Move a file into a folder of its space, or back to the top level."
+api: "PATCH /api/v1/documents/attachments/{attachmentId}/folder"
+---
+
+Files an attachment into a folder of its own space, or back to the top level with `folderId: null`.
+
+<Info>Scope `attachments:write`. The token owner must see the file, and needs the right to upload attachments in its space. A file or folder they cannot see answers `404`.</Info>
+
+## Path parameters {#path}
+
+<ParamField path="attachmentId" type="string" required>
+    The file.
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="folderId" type="string | null" required>
+    The target folder, or `null` for the top level.
+</ParamField>
+
+## Response {#response}
+
+`200` with `data: null`.
+
+| Status | Code               | When                                                           |
+| ------ | ------------------ | -------------------------------------------------------------- |
+| `403`  | `FORBIDDEN`        | The token owner may not manage files in this space.            |
+| `404`  | `NOT_FOUND`        | The file or the folder is not visible to the token owner.      |
+| `422`  | `VALIDATION_ERROR` | `folderId` is missing, or the body has an unknown field.       |
+
+<RequestExample>
+
+```bash cURL
+curl -X PATCH "https://your-collabase.ch/api/v1/documents/attachments/7c0f6a7e-52f4-4d6c-9a43-0d0f0b5b1f10/folder" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{ "folderId": "cm3fold0001" }'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": null
+}
+```
+
+</ResponseExample>
+
+## Related
+
+- [List folder level](/api/attachments/list-document-folder-level)
+- [Create a folder](/api/attachments/create-document-folder)

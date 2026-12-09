@@ -1,0 +1,98 @@
+---
+title: "Get the SCIM service provider configuration"
+description: "Read which SCIM features Collabase supports: patch, filter, bulk, sort, ETag, password change and authentication scheme."
+api: "GET /api/scim/v2/ServiceProviderConfig"
+---
+
+<Info>
+  Needs no bearer token. The call still needs an Enterprise licence and **Enable SCIM provisioning** switched on under **Admin → Identity Providers**: without the licence the endpoints answer `404`, with an expired licence `403`, and with the switch off `403`. Errors use the SCIM error schema.
+</Info>
+
+## Response {#response}
+
+Status `200` with the configuration. The values are fixed.
+
+<ResponseField name="patch" type="object" required>
+  `supported` is `true`: the `PATCH` operations `add`, `remove` and `replace` are available on users and groups.
+</ResponseField>
+
+<ResponseField name="bulk" type="object" required>
+  `supported` is `false`. Bulk requests are not available.
+</ResponseField>
+
+<ResponseField name="filter" type="object" required>
+  `supported` is `true` and `maxResults` is `100`. Filters use the `eq` operator only, see [List users via SCIM](/api/scim/list-scim-users).
+</ResponseField>
+
+<ResponseField name="changePassword" type="object" required>
+  `supported` is `false`.
+</ResponseField>
+
+<ResponseField name="sort" type="object" required>
+  `supported` is `false`.
+</ResponseField>
+
+<ResponseField name="etag" type="object" required>
+  `supported` is `false`.
+</ResponseField>
+
+<ResponseField name="authenticationSchemes" type="object[]" required>
+  One scheme: type `oauthbearertoken`, the SCIM token sent as `Authorization: Bearer`.
+</ResponseField>
+
+<ResponseField name="meta" type="object" required>
+  `resourceType` and `location` of the resource.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/scim/v2/ServiceProviderConfig"
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "schemas": [
+        "urn:ietf:params:scim:schemas:core:2.0:ServiceProviderConfig"
+    ],
+    "patch": {
+        "supported": true
+    },
+    "bulk": {
+        "supported": false,
+        "maxOperations": 0,
+        "maxPayloadSize": 0
+    },
+    "filter": {
+        "supported": true,
+        "maxResults": 100
+    },
+    "changePassword": {
+        "supported": false
+    },
+    "sort": {
+        "supported": false
+    },
+    "etag": {
+        "supported": false
+    },
+    "authenticationSchemes": [
+        {
+            "name": "OAuth Bearer Token",
+            "description": "Authentication using a bearer token in the Authorization header.",
+            "specUri": "https://www.rfc-editor.org/info/rfc6750",
+            "type": "oauthbearertoken",
+            "primary": true
+        }
+    ],
+    "meta": {
+        "resourceType": "ServiceProviderConfig"
+    }
+}
+```
+
+</ResponseExample>

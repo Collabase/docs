@@ -1,0 +1,39 @@
+---
+title: "List the work items linked to a registry object"
+description: "The work items that reference one registry object and that the owner of the key may see."
+api: "GET /api/v1/registry/schemas/{schemaId}/objects/{objectId}/linked-tasks"
+---
+
+<Info>
+    Scope `registry:read`. An object of a schema the owner of the key may not open, or of another schema than the one in
+    the path, answers `404`. Only work items the owner of the key may see are listed.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="schemaId" type="string" required>
+    The schema.
+</ParamField>
+
+<ParamField path="objectId" type="string" required>
+    The object.
+</ParamField>
+
+## Response {#response}
+
+<ResponseField name="data.items" type="object[]" required>
+    One entry per work item: `id`, `key`, `title`, the status and the project and space slugs.
+</ResponseField>
+
+<ResponseField name="data.nextCursor" type="null" required>
+    Always `null`. The list is capped by the Registry and has no further pages.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/registry/schemas/clx0schema1/objects/clx0object1/linked-tasks" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>

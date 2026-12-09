@@ -1,0 +1,109 @@
+---
+title: "List files at a location"
+description: "List one page of the files of a page, a work item or the space itself, newest first."
+api: "GET /api/v1/documents/spaces/{spaceId}/attachments"
+---
+
+Returns one page of 50 files at a location of the Documents area, newest first, with a cursor.
+
+<Info>Scope `attachments:read`. A space the token owner does not reach answers `404`. A location they cannot see comes back empty, because the visibility filter applies to every row.</Info>
+
+## Path parameters {#path}
+
+<ParamField path="spaceId" type="string" required>
+    The space.
+</ParamField>
+
+## Query parameters {#query}
+
+<ParamField query="kind" type="string" required>
+    `page`, `task` or `unlinked` (files uploaded to the space itself).
+</ParamField>
+<ParamField query="id" type="string">
+    The page or work item. Required for `page` and `task`, not allowed for `unlinked`.
+</ParamField>
+<ParamField query="cursor" type="string">
+    The `nextCursor` of the previous page.
+</ParamField>
+
+## Response {#response}
+
+<ResponseField name="data" type="object" required>
+    <Expandable title="properties">
+        <ResponseField name="items" type="array" required>
+            <Expandable title="properties">
+                <ResponseField name="id" type="string" required>
+                    The file.
+                </ResponseField>
+                <ResponseField name="name" type="string" required>
+                    The file name.
+                </ResponseField>
+                <ResponseField name="url" type="string" required>
+                    The stored address of the file.
+                </ResponseField>
+                <ResponseField name="size" type="number" required>
+                    Size in bytes.
+                </ResponseField>
+                <ResponseField name="type" type="string" required>
+                    The MIME type.
+                </ResponseField>
+                <ResponseField name="createdAt" type="string" required>
+                    ISO 8601 in UTC.
+                </ResponseField>
+                <ResponseField name="author" type="object | null" required>
+                    `name` and `image` of the uploader, or `null`.
+                </ResponseField>
+                <ResponseField name="source" type="object | null" required>
+                    `kind` (`page` or `task`) and `href` of the page or work item, `null` for files of the space itself.
+                </ResponseField>
+                <ResponseField name="canDelete" type="boolean" required>
+                    Whether the token owner may delete the file.
+                </ResponseField>
+            </Expandable>
+        </ResponseField>
+        <ResponseField name="nextCursor" type="string | null" required>
+            `null` on the last page.
+        </ResponseField>
+    </Expandable>
+</ResponseField>
+
+An unknown or missing query field answers `422 VALIDATION_ERROR`.
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/documents/spaces/cm3space01/attachments?kind=page&id=cm3page0001" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "items": [
+            {
+                "id": "7c0f6a7e-52f4-4d6c-9a43-0d0f0b5b1f10",
+                "name": "plan.pdf",
+                "url": "/api/attachments/7c0f6a7e-52f4-4d6c-9a43-0d0f0b5b1f10",
+                "size": 183204,
+                "type": "application/pdf",
+                "createdAt": "2026-12-01T09:12:44.000Z",
+                "author": { "name": "Anna Muster", "image": null },
+                "source": { "kind": "page", "href": "/engineering/pages/cm3page0001" },
+                "canDelete": true
+            }
+        ],
+        "nextCursor": null
+    }
+}
+```
+
+</ResponseExample>
+
+## Related
+
+- [Get the document drill-down of a space](/api/attachments/get-document-drilldown)
+- [Download a file](/api/attachments/download-attachment)

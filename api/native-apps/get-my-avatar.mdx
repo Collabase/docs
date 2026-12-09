@@ -12,6 +12,14 @@ api: "GET /api/v1/me/avatar"
 
 Status `200` with an image (`webp`, `png` or `jpeg`), sent with `Cache-Control: private, no-cache`, so ask again to see a changed picture. The call answers `404` when the picture is not stored on your Collabase (an external `image` address is loaded directly from its provider) or the file is gone.
 
+<ResponseField name="Content-Type" type="header" required>
+  `image/webp`, `image/png` or `image/jpeg`. The body is the image itself, not a JSON envelope; only an error answer carries the usual `{ "error": { "code", "message" } }` JSON.
+</ResponseField>
+
+<ResponseField name="Cache-Control" type="header" required>
+  Always `private, no-cache`.
+</ResponseField>
+
 <RequestExample>
 
 ```bash cURL

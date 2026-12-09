@@ -15,8 +15,8 @@ The fields of an entry in [List registry objects](/api/registry/list-objects).
 
 ## Related reads {#related}
 
-- `GET /api/v1/registry/schemas/{schemaId}/objects/{objectId}/history` lists the changes of the object, newest first, with `id`, `action`, `details`, `createdAt` and `user` (`id` and `name`). It takes `limit` and `cursor` like the lists. The history shows people by id and name only.
-- `GET /api/v1/registry/schemas/{schemaId}/objects/{objectId}/linked-tasks` lists the work items that reference the object and that the owner of the key may see, with `id`, `key`, `title`, the status and the project and space slugs. The list is capped by the Registry and has no further pages; `nextCursor` is always `null`.
+- [List the history of a registry object](/api/registry/list-object-history): the changes of the object, newest first.
+- [List the work items linked to a registry object](/api/registry/list-object-linked-tasks): the work items that reference it.
 
 <RequestExample>
 

@@ -1,0 +1,76 @@
+---
+title: "List folder level"
+description: "Read one level of folders and files of the Documents area of a space."
+api: "GET /api/v1/documents/spaces/{spaceId}/folders"
+---
+
+Returns the folders and the first page of files of one level, newest files first, 50 files per page.
+
+<Info>Scope `attachments:read`. A space the token owner does not reach, and a folder they cannot see, answer `404`, so a folder id cannot be used to probe for folders someone else organised.</Info>
+
+## Path parameters {#path}
+
+<ParamField path="spaceId" type="string" required>
+    The space.
+</ParamField>
+
+## Query parameters {#query}
+
+<ParamField query="folder" type="string">
+    A folder to open. Without it, the top level of the space.
+</ParamField>
+<ParamField query="cursor" type="string">
+    The `nextCursor` of the previous page of files.
+</ParamField>
+
+## Response {#response}
+
+<ResponseField name="data" type="object" required>
+    <Expandable title="properties">
+        <ResponseField name="path" type="array" required>
+            Root-first path to the open folder as `id` and `name`; empty at the top level.
+        </ResponseField>
+        <ResponseField name="folders" type="array" required>
+            The visible sub-folders of this level, each with `id` and `name`.
+        </ResponseField>
+        <ResponseField name="tree" type="array" required>
+            Every folder of the space the token owner may see, with `id`, `name` and `parentId`, as move targets.
+        </ResponseField>
+        <ResponseField name="files" type="object" required>
+            `items` and `nextCursor`, in the shape of [List files at a location](/api/attachments/list-document-attachments).
+        </ResponseField>
+        <ResponseField name="canManage" type="boolean" required>
+            Whether the token owner may create, rename, delete and move here.
+        </ResponseField>
+    </Expandable>
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/documents/spaces/cm3space01/folders" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "path": [],
+        "folders": [{ "id": "cm3fold0001", "name": "Contracts" }],
+        "tree": [{ "id": "cm3fold0001", "name": "Contracts", "parentId": null }],
+        "files": { "items": [], "nextCursor": null },
+        "canManage": true
+    }
+}
+```
+
+</ResponseExample>
+
+## Related
+
+- [Create a folder](/api/attachments/create-document-folder)
+- [File an attachment into a folder](/api/attachments/move-attachment-to-folder)

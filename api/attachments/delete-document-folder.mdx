@@ -1,0 +1,47 @@
+---
+title: "Delete a folder"
+description: "Delete a folder without deleting the files and folders inside it."
+api: "DELETE /api/v1/documents/folders/{folderId}"
+---
+
+Deletes a folder. Nothing in it is deleted: its files and sub-folders move one level up, including files the token owner cannot see, which stay where they were visible from.
+
+<Info>Scope `attachments:write`. The token owner needs the right to upload attachments in the space and must see the folder.</Info>
+
+## Path parameters {#path}
+
+<ParamField path="folderId" type="string" required>
+    The folder.
+</ParamField>
+
+## Response {#response}
+
+`200` with `data: null`.
+
+| Status | Code        | When                                                          |
+| ------ | ----------- | ------------------------------------------------------------- |
+| `403`  | `FORBIDDEN` | The token owner may not manage files in this space.           |
+| `404`  | `NOT_FOUND` | The folder does not exist or is not visible to the token owner. |
+
+<RequestExample>
+
+```bash cURL
+curl -X DELETE "https://your-collabase.ch/api/v1/documents/folders/cm3fold0001" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": null
+}
+```
+
+</ResponseExample>
+
+## Related
+
+- [Update a folder](/api/attachments/update-document-folder)

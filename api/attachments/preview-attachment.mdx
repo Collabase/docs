@@ -1,0 +1,49 @@
+---
+title: "Preview a file as PDF"
+description: "Render an Office file as a PDF."
+api: "GET /api/v1/attachments/{id}/preview"
+---
+
+Returns an Office file (Word, Excel, PowerPoint, OpenDocument or RTF) rendered as PDF, as `application/pdf` with an inline disposition and the file name `<filename>.pdf`. The first call converts the file and may take several seconds.
+
+<Info>Scope `attachments:read`. A file the token owner may not see answers `404`.</Info>
+
+## Path parameters {#path}
+
+<ParamField path="id" type="string" required>
+    The file.
+</ParamField>
+
+## Response {#response}
+
+`200` with the bytes of the PDF.
+
+| Status | Code             | When                                                                       |
+| ------ | ---------------- | -------------------------------------------------------------------------- |
+| `404`  | `NOT_FOUND`      | The file does not exist, is not visible, or its type has no preview.       |
+| `502`  | `PREVIEW_FAILED` | The document service could not render the file.                            |
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/attachments/7c0f6a7e-52f4-4d6c-9a43-0d0f0b5b1f10/preview" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -o preview.pdf
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 502
+{
+    "error": { "code": "PREVIEW_FAILED", "message": "The preview could not be created" }
+}
+```
+
+</ResponseExample>
+
+## Related
+
+- [Download a file](/api/attachments/download-attachment)
+- [Get the text of a file](/api/attachments/get-attachment-text)

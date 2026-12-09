@@ -1,0 +1,102 @@
+---
+title: "Download a file"
+description: "Download the content of a file, or read its description with meta=true."
+api: "GET /api/v1/attachments/{id}"
+---
+
+Returns the file itself as a stream, or with `meta=true` its description as JSON. The stored type is served inline only for types that are safe to render; every other type, and every file requested with `download=true`, is served as `application/octet-stream` with a download disposition. Responses are sent with `Cache-Control: private, no-store`.
+
+<Info>Scope `attachments:read`. A file the token owner may not see answers `404`, exactly like a file that does not exist.</Info>
+
+## Path parameters {#path}
+
+<ParamField path="id" type="string" required>
+    The file.
+</ParamField>
+
+## Query parameters {#query}
+
+<ParamField query="meta" type="boolean">
+    `true` returns the description of the file as JSON instead of its content.
+</ParamField>
+<ParamField query="download" type="boolean">
+    `true` forces a download instead of an inline display.
+</ParamField>
+
+## Response {#response}
+
+Without `meta`, `200` with the bytes of the file and the headers `Content-Type`, `Content-Disposition` and `X-Content-Type-Options: nosniff`. With `meta=true`, `200` with the description:
+
+<ResponseField name="data" type="object" required>
+    <Expandable title="properties">
+        <ResponseField name="id" type="string" required>
+            The file.
+        </ResponseField>
+        <ResponseField name="filename" type="string" required>
+            The name it was uploaded with.
+        </ResponseField>
+        <ResponseField name="mimeType" type="string" required>
+            The type, read from the content.
+        </ResponseField>
+        <ResponseField name="size" type="number" required>
+            Size in bytes.
+        </ResponseField>
+        <ResponseField name="spaceId" type="string" required>
+            The space.
+        </ResponseField>
+        <ResponseField name="pageId" type="string | null" required>
+            The page, if the file belongs to one.
+        </ResponseField>
+        <ResponseField name="taskId" type="string | null" required>
+            The work item, if the file belongs to one.
+        </ResponseField>
+        <ResponseField name="authorId" type="string" required>
+            Who uploaded it.
+        </ResponseField>
+        <ResponseField name="createdAt" type="string" required>
+            ISO 8601 in UTC.
+        </ResponseField>
+        <ResponseField name="url" type="string" required>
+            The address of the file, `/api/v1/attachments/{id}`.
+        </ResponseField>
+    </Expandable>
+</ResponseField>
+
+A file that is not visible, missing, or whose content is gone from storage answers `404 NOT_FOUND`.
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/attachments/7c0f6a7e-52f4-4d6c-9a43-0d0f0b5b1f10?download=true" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -o requirements.pdf
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200 (meta=true)
+{
+    "data": {
+        "id": "7c0f6a7e-52f4-4d6c-9a43-0d0f0b5b1f10",
+        "filename": "requirements.pdf",
+        "mimeType": "application/pdf",
+        "size": 183204,
+        "spaceId": "cm3space01",
+        "pageId": null,
+        "taskId": "cm3task0001",
+        "authorId": "cm3user0001",
+        "createdAt": "2026-12-01T09:12:44.000Z",
+        "url": "/api/v1/attachments/7c0f6a7e-52f4-4d6c-9a43-0d0f0b5b1f10"
+    }
+}
+```
+
+</ResponseExample>
+
+## Related
+
+- [List files](/api/attachments/list-attachments)
+- [Preview a file as PDF](/api/attachments/preview-attachment)
+- [Delete a file](/api/attachments/delete-attachment)

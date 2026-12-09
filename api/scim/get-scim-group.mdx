@@ -1,0 +1,88 @@
+---
+title: "Get a group via SCIM"
+description: "Read one group the identity provider has provisioned, with its members, by its SCIM id."
+api: "GET /api/scim/v2/Groups/{id}"
+---
+
+<Info>
+  Authenticated with the SCIM token of the identity provider connection, not with a personal API token. The call needs an Enterprise licence and **Enable SCIM provisioning** switched on under **Admin → Identity Providers**: without the licence the endpoints answer `404`, with an expired licence `403`, and with the switch off `403` even for a valid token. Errors use the SCIM error schema.
+</Info>
+
+Needs the `scim.groups.read` scope.
+
+## Path parameters {#path}
+
+<ParamField path="id" type="string" required>
+  The SCIM `id` of the group, as returned by [List groups via SCIM](/api/scim/list-scim-groups).
+</ParamField>
+
+## Query parameters {#query}
+
+<ParamField query="attributes" type="string">
+  A comma-separated list of attributes to return. Cannot be combined with `excludedAttributes`.
+</ParamField>
+
+<ParamField query="excludedAttributes" type="string">
+  A comma-separated list of attributes to leave out of the response. Cannot be combined with `attributes`.
+</ParamField>
+
+## Response {#response}
+
+Status `200` with the group as a SCIM resource. An unknown `id` answers `404` with the detail `SCIM Group not found`; an invalid `attributes` list answers `400` with `scimType` `invalidValue`. Errors use the SCIM error schema `urn:ietf:params:scim:api:messages:2.0:Error` with `status`, `detail` and, where it applies, `scimType`. A missing or invalid token answers `401`, a token without the required scope `403`.
+
+<ResponseField name="schemas" type="string[]" required>
+  Always `urn:ietf:params:scim:schemas:core:2.0:Group`.
+</ResponseField>
+
+<ResponseField name="id" type="string" required>
+  The SCIM `id` of the group.
+</ResponseField>
+
+<ResponseField name="externalId" type="string">
+  The identifier of the provider for this group, when one was sent.
+</ResponseField>
+
+<ResponseField name="displayName" type="string" required>
+  The group name.
+</ResponseField>
+
+<ResponseField name="members" type="object[]" required>
+  The direct members, each with `value` (the SCIM `id` of the user), `$ref`, `display` and `type` set to `User`. A group holds at most 1000 direct members.
+</ResponseField>
+
+<ResponseField name="meta" type="object" required>
+  `resourceType`, `created`, `lastModified` and `location` of the resource.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/scim/v2/Groups/clx0group01" \
+  -H "Authorization: Bearer YOUR_SCIM_TOKEN"
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "schemas": [
+        "urn:ietf:params:scim:schemas:core:2.0:Group"
+    ],
+    "id": "clx0group01",
+    "displayName": "Engineering",
+    "members": [
+        {
+            "value": "clx0user01",
+            "display": "Alex Example",
+            "type": "User"
+        }
+    ],
+    "meta": {
+        "resourceType": "Group"
+    }
+}
+```
+
+</ResponseExample>

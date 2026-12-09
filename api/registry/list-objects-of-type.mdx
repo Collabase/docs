@@ -1,0 +1,47 @@
+---
+title: "List registry objects of one type"
+description: "The objects of one object type of a schema, newest first."
+api: "GET /api/v1/registry/schemas/{schemaId}/{typeId}/objects"
+---
+
+<Info>
+    Scope `registry:read`. Only objects of schemas the owner of the key may open are listed; any other schema answers
+    `404`. The call is the same as [List registry objects](/api/registry/list-objects) with the type in the path.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="schemaId" type="string" required>
+    The schema.
+</ParamField>
+
+<ParamField path="typeId" type="string" required>
+    The object type. A type of another schema answers `404`.
+</ParamField>
+
+## Query parameters {#query}
+
+<ParamField query="search" type="string">
+    Only objects whose label contains this text, ignoring case. Between 1 and 200 characters.
+</ParamField>
+
+<ParamField query="limit" type="integer">
+    Rows per page, from `1` to `100`. A larger value is cut down to `100`. Default `20`.
+</ParamField>
+
+<ParamField query="cursor" type="string">
+    The `nextCursor` of the previous page. A value the API did not hand out answers `422`.
+</ParamField>
+
+## Response {#response}
+
+The fields of the list in [List registry objects](/api/registry/list-objects): `data.items` with one entry per object and `data.nextCursor`, `null` on the last page.
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/registry/schemas/clx0schema1/clx0type01/objects?limit=2" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>

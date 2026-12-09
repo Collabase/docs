@@ -22,6 +22,30 @@ api: "POST /api/scim/v2/Groups"
 
 Status `201` with the group as a SCIM resource. Collabase creates the group and adds all the users included in the request.
 
+<ResponseField name="schemas" type="string[]" required>
+  Always `urn:ietf:params:scim:schemas:core:2.0:Group`.
+</ResponseField>
+
+<ResponseField name="id" type="string" required>
+  The SCIM `id` of the group.
+</ResponseField>
+
+<ResponseField name="externalId" type="string">
+  The identifier of the provider for this group, when one was sent.
+</ResponseField>
+
+<ResponseField name="displayName" type="string" required>
+  The group name.
+</ResponseField>
+
+<ResponseField name="members" type="object[]" required>
+  The direct members, each with `value` (the SCIM `id` of the user), `$ref`, `display` and `type` set to `User`. A group holds at most 1000 direct members.
+</ResponseField>
+
+<ResponseField name="meta" type="object" required>
+  `resourceType`, `created`, `lastModified` and `location` of the resource.
+</ResponseField>
+
 <RequestExample>
 
 ```bash cURL

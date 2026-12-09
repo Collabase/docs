@@ -22,6 +22,10 @@ api: "DELETE /api/v1/guests/{projectId}/{userId}"
 
 Status `200` with `{ "data": { "removed": true } }`. The switches and the viewer membership go in one step, and the guest gets a notice by mail. A guest left without any project is locked, which starts the same anonymization deadline as any other lock.
 
+<ResponseField name="data.removed" type="boolean" required>
+  Always `true`.
+</ResponseField>
+
 <RequestExample>
 
 ```bash cURL

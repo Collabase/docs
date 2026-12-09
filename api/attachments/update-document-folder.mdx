@@ -1,0 +1,61 @@
+---
+title: "Update a folder"
+description: "Rename a folder or move it under another folder."
+api: "PATCH /api/v1/documents/folders/{folderId}"
+---
+
+Renames a folder or moves it. Send exactly one of `name` and `parentId`.
+
+<Info>Scope `attachments:write`. The token owner needs the right to upload attachments in the space and must see the folder.</Info>
+
+## Path parameters {#path}
+
+<ParamField path="folderId" type="string" required>
+    The folder.
+</ParamField>
+
+## Body parameters {#body}
+
+<ParamField body="name" type="string">
+    The new name, at most 120 characters after trimming. Renames the folder and returns it.
+</ParamField>
+<ParamField body="parentId" type="string | null">
+    The folder to move it under, a folder of the same space, or `null` for the top level.
+</ParamField>
+
+## Response {#response}
+
+`200`. A rename returns the folder as `data.id` and `data.name`. A move returns `data: null`.
+
+| Status | Code               | When                                                                      |
+| ------ | ------------------ | ------------------------------------------------------------------------- |
+| `403`  | `FORBIDDEN`        | The token owner may not manage files in this space.                       |
+| `404`  | `NOT_FOUND`        | The folder or the target folder is not visible to the token owner.        |
+| `409`  | `CONFLICT`         | A folder with this name already exists at the target level.               |
+| `422`  | `VALIDATION_ERROR` | The name is invalid, the folder would move into itself, or both or neither field is sent. |
+
+<RequestExample>
+
+```bash cURL
+curl -X PATCH "https://your-collabase.ch/api/v1/documents/folders/cm3fold0001" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{ "name": "Signed contracts" }'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": { "id": "cm3fold0001", "name": "Signed contracts" }
+}
+```
+
+</ResponseExample>
+
+## Related
+
+- [Delete a folder](/api/attachments/delete-document-folder)
+- [Create a folder](/api/attachments/create-document-folder)
