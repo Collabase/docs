@@ -1,0 +1,89 @@
+---
+title: "List spaces"
+description: "The spaces the owner of the key sees in Collabase, one page at a time."
+api: "GET /api/v1/spaces"
+---
+
+<Info>
+    Scope `spaces:read`. The key acts as the person who issued it: the list holds the spaces that person sees in the
+    app, never a deleted space. The scope only narrows what the owner may do, it never adds rights.
+</Info>
+
+## Query parameters {#query}
+
+<ParamField query="limit" type="integer">
+    Rows per page, from `1` to `100`. A larger value is cut down to `100`. Default `20`.
+</ParamField>
+
+<ParamField query="cursor" type="string">
+    The `nextCursor` of the previous page. Leave it out for the first page. A value the API did not hand out answers
+    `422`.
+</ParamField>
+
+## Response {#response}
+
+Spaces come newest first. A space created while you page through the list never shifts a page, because the cursor marks a position and not an offset.
+
+<ResponseField name="data.items" type="object[]" required>
+    One entry per space: `id`, `slug`, `name`, `icon` and `createdAt` (ISO 8601). Description, members and rights are
+    not part of the list.
+</ResponseField>
+
+<ResponseField name="data.nextCursor" type="string | null" required>
+    Pass it as `cursor` to read the next page. `null` on the last page.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/spaces?limit=2" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "items": [
+            {
+                "id": "clx0space02",
+                "slug": "operations",
+                "name": "Operations",
+                "icon": "🛠️",
+                "createdAt": "2026-11-02T08:15:00.000Z"
+            },
+            {
+                "id": "clx0space01",
+                "slug": "marketing",
+                "name": "Marketing",
+                "icon": "📣",
+                "createdAt": "2026-10-12T13:40:21.000Z"
+            }
+        ],
+        "nextCursor": "MjAyNi0xMC0xMlQxMzo0MDoyMS4wMDBafGNseDBzcGFjZTAx"
+    }
+}
+```
+
+```json 401
+{
+    "error": { "code": "UNAUTHENTICATED", "message": "Invalid, expired or missing credentials." }
+}
+```
+
+```json 403
+{
+    "error": { "code": "INSUFFICIENT_SCOPE", "message": "This token lacks the scope \"spaces:read\"." }
+}
+```
+
+```json 422
+{
+    "error": { "code": "VALIDATION_ERROR", "message": "Invalid cursor" }
+}
+```
+
+</ResponseExample>

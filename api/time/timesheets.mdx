@@ -1,0 +1,49 @@
+---
+title: "Timesheets API"
+sidebarTitle: "Timesheets"
+description: "Read your timesheet periods and submit one for review through /api/v1."
+---
+
+A timesheet period is one month of the person who issued the key. The first part covers the own periods; the last part is for reviewers, and apps never reach it.
+
+<Info>Reading the list needs `time:read`. Reading the current period and submitting need `time:write`.</Info>
+
+## List the periods {#list}
+
+`GET /api/v1/timesheet-periods` returns `data.items`, newest month first, with the status and the total minutes of each.
+
+## The current period {#current}
+
+`GET /api/v1/timesheet-periods/current` returns the period of the current month. It creates the draft when it does not exist yet, which is why it needs `time:write`.
+
+## Submit a period {#submit}
+
+`POST /api/v1/timesheet-periods/{id}/submit` hands the period over for review and returns it. A period of someone else answers `404`, a period that is no draft answers `409`.
+
+## Review periods {#review}
+
+These routes serve the person who reviews: a system administrator, or the lead of a team the employee belongs to. The right is the one of the app: an administrator who signs in with a password and has no second factor yet answers `403` with the code `MFA_REQUIRED`, and anyone else without the right to review answers `403`.
+
+<Warning>
+    An app token never reaches these routes, whatever scope it holds: they answer `403` with the code
+    `NOT_AVAILABLE_TO_APPS`. Use an API key or an OAuth grant of the reviewing person.
+</Warning>
+
+| Route                                        | Needs        | Returns                                                                                                       |
+| -------------------------------------------- | ------------ | ------------------------------------------------------------------------------------------------------------- |
+| `GET /api/v1/timesheet-periods/pending`      | `time:read`  | `data.items`, the submitted periods of everyone. System administrators only.                                  |
+| `GET /api/v1/timesheet-periods/reviews`      | `time:read`  | `data.items` the person has to review, and `data.isReviewer`.                                                 |
+| `GET /api/v1/timesheet-periods/team-pending` | `time:read`  | `data.items`, the submitted periods of the teams the person leads.                                            |
+| `GET /api/v1/timesheet-periods/{id}/entries` | `time:read`  | `data.items`, the entries of the period. A team lead sees project, task and text only of projects they reach. |
+| `POST /api/v1/timesheet-periods/{id}/review` | `time:write` | The period after the decision.                                                                                |
+
+The review body takes `action` (`approve` or `reject`) and an optional `comment` of up to 2000 characters; a field that is not listed answers `422`. A period that is not waiting for a review answers `409`.
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/timesheet-periods/clx0per01/submit" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>

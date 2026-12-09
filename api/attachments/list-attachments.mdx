@@ -1,0 +1,114 @@
+---
+title: "List files"
+description: "List the files of one page or work item, newest first, with a cursor."
+api: "GET /api/v1/attachments"
+---
+
+Returns the files of one page or one work item. A space-wide list does not exist, because it would mix
+in files of restricted pages and private projects. To browse a whole space, use the
+[Documents calls](/api/attachments/overview#calls).
+
+<Info>Scope `attachments:read`. A page or work item the token owner may not open answers `404`.</Info>
+
+## Query parameters
+
+<ParamField query="spaceId" type="string" required>
+    The space the page or work item lives in.
+</ParamField>
+<ParamField query="pageId" type="string">
+    The page. Send exactly one of `pageId` and `taskId`.
+</ParamField>
+<ParamField query="taskId" type="string">
+    The work item.
+</ParamField>
+<ParamField query="cursor" type="string">
+    The `nextCursor` of the previous page.
+</ParamField>
+<ParamField query="limit" type="number" default="20">
+    1 to 100; more is cut down to 100.
+</ParamField>
+
+## Response
+
+<ResponseField name="data" type="object" required>
+    <Expandable title="properties">
+        <ResponseField name="items" type="array" required>
+            <Expandable title="properties">
+                <ResponseField name="id" type="string" required>
+                    The file.
+                </ResponseField>
+                <ResponseField name="filename" type="string" required>
+                    The name it was uploaded with.
+                </ResponseField>
+                <ResponseField name="mimeType" type="string" required>
+                    The type, read from the content.
+                </ResponseField>
+                <ResponseField name="size" type="number" required>
+                    Size in bytes.
+                </ResponseField>
+                <ResponseField name="spaceId" type="string" required>
+                    The space.
+                </ResponseField>
+                <ResponseField name="pageId" type="string | null" required>
+                    The page, if the file belongs to one.
+                </ResponseField>
+                <ResponseField name="taskId" type="string | null" required>
+                    The work item, if the file belongs to one.
+                </ResponseField>
+                <ResponseField name="authorId" type="string" required>
+                    Who uploaded it.
+                </ResponseField>
+                <ResponseField name="createdAt" type="string" required>
+                    ISO 8601 in UTC.
+                </ResponseField>
+                <ResponseField name="url" type="string" required>
+                    The address to download the file from, `/api/v1/attachments/{id}`.
+                </ResponseField>
+            </Expandable>
+        </ResponseField>
+        <ResponseField name="nextCursor" type="string | null" required>
+            `null` on the last page.
+        </ResponseField>
+    </Expandable>
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/attachments?spaceId=cm3space01&taskId=cm3task0001" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "items": [
+            {
+                "id": "7c0f6a7e-52f4-4d6c-9a43-0d0f0b5b1f10",
+                "filename": "requirements.pdf",
+                "mimeType": "application/pdf",
+                "size": 183204,
+                "spaceId": "cm3space01",
+                "pageId": null,
+                "taskId": "cm3task0001",
+                "authorId": "cm3user0001",
+                "createdAt": "2026-12-01T09:12:44.000Z",
+                "url": "/api/v1/attachments/7c0f6a7e-52f4-4d6c-9a43-0d0f0b5b1f10"
+            }
+        ],
+        "nextCursor": null
+    }
+}
+```
+
+```json 404
+{
+    "error": { "code": "NOT_FOUND", "message": "Attachment owner not found" }
+}
+```
+
+</ResponseExample>

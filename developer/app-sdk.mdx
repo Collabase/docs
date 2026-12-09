@@ -2,13 +2,15 @@
 title: "App SDK"
 sidebarTitle: "App SDK"
 icon: "app-window"
-description: "Build your own apps for Collabase in TypeScript and React: what an app can add, how it stays safe and when the App SDK is published."
+description: "Build your own apps for Collabase in TypeScript and React: what an app can add, how it stays safe and how it is released."
 ---
 
 The App SDK is a typed TypeScript and React toolkit for apps that run inside Collabase, on any instance, in the cloud or on your own server. An app adds pages, panels, gadgets and automations without changing the core.
 
 <Note>
-  The App SDK is announced for **Q4 2026**, together with the Plug SDK, Collakit and AgentKit. The repository on GitHub is public. The npm packages are published from Q4 2026. The SDK is open source under the MIT licence.
+    The App SDK (`@getcollabase/app-sdk`), its contract, the CLI and the scaffold are built. The npm packages are
+    published with the first release through the release pipeline. Until then, use the repository. The SDK is open
+    source under the Apache-2.0 licence.
 </Note>
 
 ## What an app can add
@@ -33,12 +35,14 @@ The App SDK is a typed TypeScript and React toolkit for apps that run inside Col
 
 ## How you work with it
 
-You scaffold an app with `npm create collabase-app`, develop it against a local instance with `npm run dev` and build the package with `npm run package`. An administrator uploads the package. No app store is needed.
+You scaffold an app with `npm create collabase-app`, develop it against a local instance with `npm run dev` and build the package with `npm run package`. An administrator uploads the package. No app store is needed. [Your first app](/developer/apps/get-started) walks through it.
 
 ## Related
 
 - [Developers](/developer/overview)
+- [Build an app](/developer/apps/overview)
 - [Collakit](/developer/collakit)
 - [App clients](/developer/app-clients)
+- [Typed API clients](/developer/api-clients)
 - [AgentKit](/developer/agentkit)
 - [The page on the website](https://collabase.ch/platform/developers/app-sdk)

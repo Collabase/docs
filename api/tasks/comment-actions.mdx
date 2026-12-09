@@ -1,0 +1,49 @@
+---
+title: "Change and react to comments"
+description: "Edit, delete, like, react to and withdraw comments of a work item."
+---
+
+<Info>
+    Scope `comments:write`. The key acts as the person who issued it. A work item the person may not open answers `404`,
+    and so does a comment that does not belong to it. Editing or deleting someone else's comment needs the matching
+    permission in the Space; otherwise the answer is `403`.
+</Info>
+
+## Edit {#edit}
+
+`PATCH /api/v1/tasks/{taskId}/comments/{commentId}` replaces the text and answers `200` with the comment.
+
+<ParamField body="body" type="string" required>
+    Plain text, 1 to 20,000 characters. Lines become paragraphs.
+</ParamField>
+
+## Delete {#delete}
+
+`DELETE /api/v1/tasks/{taskId}/comments/{commentId}` answers `200` with `{ "data": { "success": true } }`.
+
+## Like and react {#react}
+
+`POST /api/v1/tasks/{taskId}/comments/{commentId}/like` toggles the like of the person and answers `{ "data": { "liked": true } }`.
+
+`POST /api/v1/tasks/{taskId}/comments/{commentId}/reactions` toggles an emoji and answers `{ "data": { "reacted": true } }`.
+
+<ParamField body="emoji" type="string" required>
+    The emoji, 1 to 16 characters.
+</ParamField>
+
+## Withdraw from the portal {#visibility}
+
+`PATCH /api/v1/tasks/{taskId}/comments/{commentId}/visibility` takes a public comment back out of the portal. Send `{ "publicInPortal": false }`; any other value answers `422`, because a private comment never becomes public afterwards.
+
+Unknown fields in a request body answer `422`.
+
+<RequestExample>
+
+```bash cURL
+curl -X PATCH "https://your-collabase.ch/api/v1/tasks/clx0task001/comments/clx0comment1" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{ "body": "Reviewed, ready to ship." }'
+```
+
+</RequestExample>

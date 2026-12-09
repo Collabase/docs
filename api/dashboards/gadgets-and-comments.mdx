@@ -1,0 +1,80 @@
+---
+title: "Dashboard gadgets, comments and sharing"
+description: "Star and copy a dashboard, build its gadgets, read who it is shared with, comment on gadgets and hand a dashboard over."
+---
+
+These calls extend the [Dashboards API](/api/dashboards/overview). They apply to free dashboards only and run as the person who issued the token. A dashboard or gadget that person may not read, and the gadgets of a home, answer `404 NOT_FOUND`, the same as an ID that does not exist.
+
+<Info>
+    Reading needs `dashboards:read`, every other call `dashboards:write`. Changing a dashboard also needs the right to
+    edit it. The hand-over and the people list are not available to apps and answer `403 NOT_AVAILABLE_TO_APPS`.
+</Info>
+
+## Calls {#calls}
+
+| Call                                                                | Description                                                                                          |
+| ------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `GET /api/v1/dashboards/{id}/shares`                                | Who the dashboard is shared with. Owner and editors only.                                            |
+| `PUT /api/v1/dashboards/{id}/favorite`                              | Stars the dashboard for the token owner. Repeating it changes nothing.                               |
+| `DELETE /api/v1/dashboards/{id}/favorite`                           | Removes the star.                                                                                    |
+| `POST /api/v1/dashboards/{id}/duplicate`                            | Copies the dashboard with its gadgets into a private one. Shares, comments and links are not copied. |
+| `PUT /api/v1/dashboards/{id}/owner`                                 | Hands the dashboard to another person who can already edit it. Owner only, never an app.             |
+| `GET /api/v1/dashboards/{id}/mention-candidates`                    | The people who can be mentioned in a comment. Never an app.                                          |
+| `POST /api/v1/dashboards/{id}/gadgets`                              | Adds a gadget from a preset or of its own.                                                           |
+| `PATCH /api/v1/dashboards/{id}/gadgets/{gadgetId}`                  | Changes title, emoji, colour, configuration or fold state.                                           |
+| `DELETE /api/v1/dashboards/{id}/gadgets/{gadgetId}`                 | Removes a gadget.                                                                                    |
+| `POST /api/v1/dashboards/{id}/gadgets/{gadgetId}/duplicate`         | Copies a gadget right below itself.                                                                  |
+| `GET /api/v1/dashboards/gadgets/{gadgetId}/comments`                | Threads on a gadget, newest first.                                                                   |
+| `POST /api/v1/dashboards/gadgets/{gadgetId}/comments`               | Writes a comment, or a reply when `parentId` is set.                                                 |
+| `PATCH /api/v1/dashboards/gadgets/{gadgetId}/comments/{commentId}`  | Edits a comment. Its author only.                                                                    |
+| `DELETE /api/v1/dashboards/gadgets/{gadgetId}/comments/{commentId}` | Deletes a comment. Its author, or whoever may edit the dashboard.                                    |
+| `PUT /api/v1/dashboards/gadgets/{gadgetId}/preference`              | Folds or unfolds one gadget for the token owner only.                                                |
+
+## Gadgets {#gadgets}
+
+Adding and changing a gadget names the version that was read: send the `updatedAt` of the dashboard (add) or of the gadget (change, copy) as `baseUpdatedAt`. A newer version answers `409 CONFLICT`. The configuration of a gadget is checked as in the app; a configuration that does not fit its type answers `422`. Unknown fields answer `422 VALIDATION_ERROR`.
+
+<ParamField body="presetKey" type="string">
+    On `POST`: a gadget from the catalog. Use this or `type` with `config`, `title` and `emoji`.
+</ParamField>
+<ParamField body="placement" type="object">
+    Where the gadget goes. Without it the gadget is placed at the end.
+</ParamField>
+<ParamField body="baseUpdatedAt" type="string" required>
+    ISO timestamp of the version you read.
+</ParamField>
+
+## Comments {#comments}
+
+<ParamField query="cursor" type="string">
+    The `nextCursor` of the previous page.
+</ParamField>
+<ParamField query="limit" type="number">
+    Cut down to the page maximum.
+</ParamField>
+<ParamField body="content" type="object" required>
+    The text as rich text; it must contain at least one character.
+</ParamField>
+<ParamField body="parentId" type="string">
+    On `POST`: the comment to reply to.
+</ParamField>
+
+The list answers `items` and `nextCursor` (`null` on the last page). Writing answers `201`. Mentioned people are notified as for a comment written in the app. Writing a comment is not idempotent.
+
+## Hand-over {#owner}
+
+<ParamField body="userId" type="string" required>
+    The new owner. They must already be able to edit the dashboard. The previous owner keeps an edit share and a link
+    that was open stops.
+</ParamField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/dashboards/d7a1/duplicate" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{ "name": "Steering committee (draft)" }'
+```
+
+</RequestExample>

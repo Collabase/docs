@@ -1,0 +1,18 @@
+---
+title: "Around a record"
+description: "Read the timeline, files, external links and meeting guests of a CRM record."
+---
+
+All reads need the `crm:read` scope and the right to read the record, otherwise they answer `404`. Uploading a file and adding a link stay in the app.
+
+| Request                                             | Returns                                                                                                                                                    |
+| --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/v1/crm/records/{id}/timeline?cursor=`     | A page of the timeline, newest first. Entries the token owner may not see are not in it, and the page does not say how many there were.                    |
+| `GET /api/v1/crm/records/{id}/files?cursor=&limit=` | A page of the attached files, newest first. `limit` is 1 to 100.                                                                                           |
+| `GET /api/v1/crm/records/{id}/external-links`       | The links to projects, pages and registry objects the token owner may open.                                                                                |
+| `GET /api/v1/crm/records/{id}/meetings`             | The guests that can be invited to a meeting from this record. It also needs the `meetings:read` scope and the right to create meetings (`403` without it). |
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/crm/records/RECORD_ID/timeline" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```

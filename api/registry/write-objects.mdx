@@ -1,0 +1,67 @@
+---
+title: "Create, change and delete registry objects"
+description: "Write objects of a schema with the role of the person behind the key."
+---
+
+<Info>
+    Scope `registry:write`. The key acts as the person who issued it, who needs the contributor role in the schema. A
+    person who may only view the schema gets `403`; a schema the person may not open answers `404`.
+</Info>
+
+## Create {#create}
+
+`POST /api/v1/registry/schemas/{schemaId}/{typeId}/objects` answers `201` with the object.
+
+<ParamField body="label" type="string">
+    Label of the object, 1 to 500 characters. Without it the object takes the value of its label field, or "Untitled".
+</ParamField>
+
+<ParamField body="fieldValues" type="object">
+    Values by `customFieldId`, as strings of up to 10,000 characters, at most 200 entries. A field the object type does
+    not carry answers `422`.
+</ParamField>
+
+## Change {#update}
+
+`PATCH /api/v1/registry/schemas/{schemaId}/objects/{objectId}` answers `200` with the object. Send a `label`, a list `fieldValues` of `customFieldId` and `value`, or both. An empty change answers `422`.
+
+## Delete {#delete}
+
+`DELETE /api/v1/registry/schemas/{schemaId}/objects/{objectId}` answers `200` with `{ "data": { "success": true } }`.
+
+Unknown fields in a request body answer `422`.
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/registry/schemas/clx0schema1/clx0type01/objects" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{ "label": "Laptop 13", "fieldValues": { "clx0field01": "SN-5678" } }'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 201
+{
+    "data": {
+        "id": "clx0object2",
+        "objectTypeId": "clx0type01",
+        "objectKey": "LAP-13",
+        "label": "Laptop 13",
+        "createdAt": "2026-12-08T08:00:00.000Z",
+        "updatedAt": "2026-12-08T08:00:00.000Z",
+        "fieldValues": [{ "customFieldId": "clx0field01", "name": "Serial number", "type": "TEXT", "value": "SN-5678" }]
+    }
+}
+```
+
+```json 403
+{
+    "error": { "code": "FORBIDDEN", "message": "You may not change objects of this schema." }
+}
+```
+
+</ResponseExample>

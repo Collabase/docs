@@ -1,0 +1,31 @@
+---
+title: "Page field values"
+description: "Read and set the custom field values of a page."
+---
+
+A space switches custom field collections on for its pages. These calls read the fields and set their
+values on one page. Every call runs with the rights of the token owner.
+
+<Info>
+    Reading needs `docs:read`; setting needs `docs:write` and the right to edit the page (`403` without it). A page the
+    owner may not open answers `404`.
+</Info>
+
+## Calls
+
+| Call                                  | Description                                                                                                 |
+| ------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `GET /api/v1/pages/{id}/field-values` | The fields of the space with the value of this page. The list is bounded by the space, so it has no cursor. |
+| `PUT /api/v1/pages/{id}/field-values` | Sets the values of the named fields and answers the stored values.                                          |
+
+## Set values
+
+<ParamField body="values" type="array" required>
+    1 to 200 entries of `fieldId` and `value`. Each field may appear once.
+</ParamField>
+
+A `value` is any JSON value; `null` clears it. A field the space does not use for pages answers `422`
+and nothing is written. Unknown fields answer `422`.
+
+Each entry of `items` in the response has `fieldId`, `name`, `description`, `type`, `options`,
+`isRequired`, `collectionName` and `value`.

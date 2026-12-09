@@ -1,0 +1,114 @@
+---
+title: "App manifest"
+sidebarTitle: "Manifest"
+icon: "file-json"
+description: "What goes in the collabase field of package.json, what the build generates from your folder, and the rules the manifest must meet."
+---
+
+Every uploaded app carries a `manifest.json`. You do not write it. `collabase build` generates it into `dist/manifest.json` from your folder and checks it with the same rules the upload applies, so a rule you break fails the build and names the file.
+
+## Where each part comes from
+
+| Manifest field                                                                      | Source                                                                                                                                                                                 |
+| ----------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`, `slug`, `platform`, `vendor`, `name`, `summary`, `description`, `permissions` | The `collabase` field of `package.json`                                                                                                                                                |
+| `version`                                                                           | The `version` field of `package.json`                                                                                                                                                  |
+| `pages`                                                                             | One entry per `definePage` call. The key must match the file: `src/pages/<key>.tsx` or `src/pages/<key>/page.tsx`. Title and icon come from `collabase.pages.<key>` in `package.json`. |
+| `functions`                                                                         | One entry per `export const name = defineServerFunction(...)` in `src/server.ts`                                                                                                       |
+| `settings`                                                                          | `src/settings/global.json`, `space.json` and `project.json`, each one optional                                                                                                         |
+| `collections`                                                                       | `src/collections.json`                                                                                                                                                                 |
+| `platformVersion`                                                                   | Always `"1"`, the format of the manifest                                                                                                                                               |
+
+| `panels`, `menuItems`, `gadgets`, `triggers`, `actions`, `events`, `webhooks`, `jobs`, `queryFunctions`, `reportTypes`, `exportFormats` | One JSON file per entry, see [One file per entry](#one-file-per-entry) |
+
+If you remove `definePage` calls or functions, they disappear from the manifest on the next build. An older scaffold with a hand-kept `manifest.json` still builds, with a warning that asks you to move its content into `package.json`.
+
+## One file per entry
+
+Every other area is declared as one JSON file per entry, in a folder named after the area. The file name is the key: `notes.json` declares the key `notes`. The file holds the other properties, and a `key` inside it is optional but must equal the file name. Events have no key and hold their `type`.
+
+| Folder under `src/`                                                  | Manifest field                                                 | Where the file sits                                       |
+| -------------------------------------------------------------------- | -------------------------------------------------------------- | --------------------------------------------------------- |
+| `panels/`                                                            | `taskPanels`                                                   | Directly in the folder: the panel of the work item        |
+| `panels/<place>/`                                                    | `panels`                                                       | In the folder of its place, with a `.tsx` view next to it |
+| `menu-items/<place>/`                                                | `menuItems`                                                    | In the folder of its place                                |
+| `gadgets/`, `triggers/`, `actions/`, `webhooks/`, `jobs/`, `events/` | `gadgets`, `triggers`, `actions`, `webhooks`, `jobs`, `events` | Directly in the folder                                    |
+| `query-functions/`, `report-types/`, `export-formats/`               | `queryFunctions`, `reportTypes`, `exportFormats`               | Directly in the folder                                    |
+
+For a place, the folder names it, so the file needs no `location` property. A wrong folder, a key that differs from the file name or a file that is not one JSON object fails the build and names the file. Panels and menu entries are described in [Panels and menu items](/developer/apps/locations). Query functions, report types and export formats are described in [Queries, reports and exports](/developer/queries-reports-exports).
+
+Webhooks, events, triggers, actions and jobs are described in [Connections of an app](/developer/apps/connections), and webhooks in detail in [Incoming webhooks for apps](/developer/apps/webhooks). Gadgets and the work item panel are described in [Entry points of an app](/developer/apps/entry-points).
+
+## The collabase field
+
+This is the part of `package.json` the scaffold writes for you:
+
+```json title="package.json"
+{
+    "name": "my-app",
+    "version": "0.1.0",
+    "collabase": {
+        "id": "example.my-app",
+        "vendor": { "name": "Example" },
+        "permissions": { "reads": [], "writes": [] },
+        "pages": {
+            "home": { "title": "pages.home", "icon": "home" }
+        }
+    }
+}
+```
+
+| Property                         | Required | Meaning                                                                                                                                    |
+| -------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `id`                             | Yes      | Two lowercase names joined by a dot, `vendor.app`, at most 64 characters, for example `acme.hello`. It identifies the app on the instance. |
+| `vendor`                         | Yes      | `name` (1 to 80 characters) and an optional `url` that must start with `https`.                                                            |
+| `slug`                           | No       | 3 to 40 lowercase letters, digits and single hyphens, starting with a letter. Defaults to the npm name without its scope.                                          |
+| `platform`                       | No       | The range of platform versions the app runs on. Defaults to `^1.0.0`. The platform version today is `1.0.0`.                               |
+| `name`, `summary`, `description` | No       | Text keys, resolved in `i18n/<language>.json`. Default to `app.name` and `app.summary`.                                                    |
+| `permissions`                    | No       | What the app asks for, see below.                                                                                                          |
+| `pages`                          | No       | Per page key: `title` (text key, default `pages.<key>`), `icon` (default `app`), `group` (text key) and `weight` (0 to 999, default 100).  |
+
+The field accepts no other property. An unknown property fails the build.
+
+## Permissions
+
+An administrator sees the permissions in full before the app is activated. Whatever the code uses must be declared, or the build stops.
+
+| Property       | Meaning                                                                                   |
+| -------------- | ----------------------------------------------------------------------------------------- |
+| `reads`        | API areas the app may read, at most 30                                                    |
+| `writes`       | API areas the app may write, at most 30                                                   |
+| `capabilities` | Any of `notify`, `notify:urgent`, `audit`, `ai`, `search`                                 |
+| `hosts`        | Hosts `ctx.fetch` may reach, for example `api.example.com` or `*.example.com`, at most 20 |
+| `sendsToAi`    | `true` when content of the instance goes to the AI provider                               |
+| `aiBackground` | `true` when the app uses AI without a person starting it                                  |
+
+These areas can be declared. Each one allows the levels shown, and no area ever allows `admin`:
+
+| Level          | Areas                                                                                                                                                                                                                                                               |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Read only      | `spaces`, `reports`, `search`, `groups`, `capture`, `activity`                                                                                                                                                                                                      |
+| Read and write | `projects`, `tasks`, `comments`, `attachments`, `time`, `finance`, `sprints`, `boards`, `docs`, `tests`, `blog`, `registry`, `intranet`, `automation`, `meetings`, `filters`, `dashboards`, `notifications`, `crm`, `roadmaps`, `portfolios`, `capacity`, `service` |
+
+The areas `users`, `guests`, `audit`, `apps`, `me`, `appgroups` and `appclients` are never open to an app. Declaring an area for a level it does not allow, for example `spaces` in `writes`, fails the build.
+
+An area is a part of the [API](/api/introduction). A server function that calls `/api/v1/tasks` needs `tasks` in `reads` or `writes`, and the person who runs the function needs the matching right themselves.
+
+## Rules the build checks in your code
+
+| Rule                                             | Message                                                                  |
+| ------------------------------------------------ | ------------------------------------------------------------------------ |
+| An API area used in code is declared             | `The API area "tasks" is not declared in the permissions.`               |
+| A capability used in code is declared            | `The capability "ai" is not declared in the permissions.`                |
+| A literal host passed to `ctx.fetch` is declared | `The host "api.example.com" is not declared in the permissions.`         |
+| Only elements the platform knows are used        | `Unknown component Ghost: the platform has no such element.`             |
+| No stylesheets                                   | `Stylesheets cannot be imported: apps have no styles of their own.`      |
+| English texts exist and every key resolves       | `The text "pages.home" is used by the manifest but missing.` (a warning) |
+
+Each message carries the file and the line. A missing `de.json`, `fr.json` or `it.json` is a warning: that language falls back to English.
+
+## Next steps
+
+- [Server functions](/developer/apps/server-functions)
+- [App data and settings](/developer/apps/data-and-settings)
+- [Build, package and logs](/developer/apps/build-and-package)

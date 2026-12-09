@@ -22,46 +22,193 @@ The App Store adds apps to your Collabase installation. Every app ships with Col
 
 Open **Settings → Extensibility → App Store**. Under the title you see how many apps are installed, for example **1 of 1 apps installed**. The apps are listed by topic, one row per app, with its name, a short description and a button on the right: **View** for an app that is not installed, **Open** for one that is.
 
-| Control | Details |
-|---|---|
-| **Search apps** | Searches the app names, the short descriptions and the vendor names |
-| **Topic** | Shows the apps of one topic, for example **Requirements engineering** |
-| **Price** | **Included** or **Paid**. The label is information only: installing an app does not check a licence |
-| **Vendor** | Shows the apps of one vendor |
+| Control         | Details                                                                                             |
+| --------------- | --------------------------------------------------------------------------------------------------- |
+| **Search apps** | Searches the app names, the short descriptions and the vendor names                                 |
+| **Topic**       | Shows the apps of one topic, for example **Requirements engineering**                               |
+| **Price**       | **Included** or **Paid**. The label is information only: installing an app does not check a licence |
+| **Vendor**      | Shows the apps of one vendor                                                                        |
 
 Click an app row or **View** to open its details. The dialog shows the app with a row of facts, **About this app** and **Access and data**. The facts:
 
-| Field | Details |
-|---|---|
-| **Vendor** | Who builds the app |
-| **Topic** | The area the app belongs to |
-| **Price** | **Included** or **Paid** |
-| **Version** | The app's version in your Collabase build |
+| Field        | Details                                                                                                        |
+| ------------ | -------------------------------------------------------------------------------------------------------------- |
+| **Vendor**   | Who builds the app                                                                                             |
+| **Topic**    | The area the app belongs to                                                                                    |
+| **Price**    | **Included** or **Paid**                                                                                       |
+| **Version**  | The app's version in your Collabase build                                                                      |
 | **Requires** | What the installation needs before the app can be installed, for example **Collabase AI enabled**, or **None** |
-| **Status** | **Installed** or **Not installed** |
+| **Status**   | **Installed** or **Not installed**                                                                             |
 
 **Access and data** lists, as cards, what the app reads, what it creates or changes when someone confirms it, and which content it sends to the AI provider you configured. Read it before you install.
 
 ## Install an app {#install}
 
 <Steps>
-  <Step title="Open the app">
-    In **Settings → Extensibility → App Store**, click the app row.
-  </Step>
-  <Step title="Check the requirements">
-    Read **Requires**. If the installation does not meet a requirement, the dialog says so, for example **This app needs Collabase AI.**, and **Install** stays disabled. Follow the link next to the message, such as **Enable Collabase AI**, then come back.
-  </Step>
-  <Step title="Install">
-    Click **Install**. The dialog shows **Checking requirements**, **Activating the app** and **Finishing setup** and stays open until it is done.
-  </Step>
+    <Step title="Open the app">In **Settings → Extensibility → App Store**, click the app row.</Step>
+    <Step title="Check the requirements">
+        Read **Requires**. If the installation does not meet a requirement, the dialog says so, for example **This app
+        needs Collabase AI.**, and **Install** stays disabled. Follow the link next to the message, such as **Enable
+        Collabase AI**, then come back.
+    </Step>
+    <Step title="Install">
+        Click **Install**. The dialog shows **Checking requirements**, **Activating the app** and **Finishing setup**
+        and stays open until it is done.
+    </Step>
 </Steps>
 
 <Check>
-  **Checkpoint.** The dialog says **Installed. The app now appears for everyone under More.** and offers **Open app**. Apps with their own settings also show **Settings**. If it says **Installation failed.**, click **Try again**.
+    **Checkpoint.** The dialog says **Installed. The app now appears for everyone under More.** and offers **Open app**.
+    Apps with their own settings also show **Settings**. If it says **Installation failed.**, click **Try again**.
 </Check>
 
 <Note>
-  An app that needs Collabase AI stays installed when AI is switched off later. It then tells its users itself that AI is missing.
+    An app that needs Collabase AI stays installed when AI is switched off later. It then tells its users itself that AI
+    is missing.
+</Note>
+
+## Upload an app {#upload}
+
+With the app platform switched on, **App Store** shows **Upload app**. Use it for an app package (a `.zip` file) from your own developers or a vendor.
+
+<Steps>
+    <Step title="Choose the package">
+        Click **Upload app**, drop the `.zip` file into the dialog or choose it with **Choose file**, then click
+        **Upload and check**.
+    </Step>
+    <Step title="Read the result">
+        A package that passes every check opens the app's page. A package that does not is refused with **Why the
+        package was refused**: one line for each reason, such as a missing manifest or a file that is too large. Nothing
+        is installed.
+    </Step>
+</Steps>
+
+<Check>
+    **Checkpoint.** The page of the app shows **Waiting for confirmation**. The app does not run before you confirm its
+    permissions.
+</Check>
+
+## Confirm permissions {#consent}
+
+On the page of the app, click **Review and confirm**. The dialog **Confirm permissions** lists the vendor, the version, the signature, what the app reads and changes, the hosts its server functions may reach (always in full), whether content goes to Collabase AI, and the pages it adds. An unsigned package carries a warning.
+
+Click **Confirm and activate** to switch the app on. The server checks the summary again, so a package that changed after you opened the dialog is not activated, and you check it again. **Cancel** changes nothing. **Discard** on the page removes a waiting package.
+
+<Note>
+    An app that needs Collabase AI cannot be activated while the instance has no AI provider. The dialog says so and the
+    button stays disabled.
+</Note>
+
+## New version {#new-version}
+
+Upload a higher version of an installed app in the same way. If it asks for nothing new, it takes over at once and keeps its data and settings. If it asks for more permissions, hosts or capabilities, the running version stays active and the other system administrators are told. **Confirm new version** shows only what is new, what is no longer included, and stored settings that no longer fit the new version. A version that is not higher than the running one is refused.
+
+## Control access {#access}
+
+On the page of an uploaded app, the **Access** tab chooses who may open the app. Tick the groups that should see it, then click **Save**. System administrators always can. With no group ticked, only system administrators see the app. The search field narrows the list, the arrow keys move through it and **Enter** ticks a group.
+
+<Check>
+    **Checkpoint.** **Access saved** appears. People in a ticked group find the app under **More**, everyone else does
+    not.
+</Check>
+
+## Read the logs {#logs}
+
+The **Logs** tab starts with **Model use**, the calls and tokens the app used through Collabase AI in the last 24 hours. Below it, **Background jobs** lists the jobs of the app (see [Follow background jobs](#jobs)). The list of failed runs follows, newest first, with the time in your own time zone, the kind of run, the handler, the duration, the result and an error code. **Filter by kind** narrows the list to functions, events, webhooks, actions or renderings. **Load more** shows older entries. Entries are kept for 14 days. An app that runs without errors has an empty list, and the tab says so.
+
+A notification about a suspended app opens this tab, so you see the failures first.
+
+## Follow background jobs {#jobs}
+
+**Background jobs** in the **Logs** tab lists what the app started or what its schedule fired: the job, its status, a progress bar, when it was created and how long it ran. Statuses are **Waiting**, **Running**, **Done**, **Failed** and **Cancelled**. **Load more** shows older jobs.
+
+| Action | When it is offered | What it does |
+|---|---|---|
+| **Cancel** | The job is **Waiting** or **Running** | Stops the job. The tab says **The job was cancelled**. |
+| **Retry** | The job **Failed** | Starts the job again. The tab says **The job was started again**. |
+
+A job with a schedule shows the schedule next to its key. An installation without a job queue shows **Background jobs are not available**, and apps cannot run jobs there. How an app declares jobs is described in [Connections of an app](/developer/apps/connections#background-jobs).
+
+## Renew webhook secrets {#webhooks}
+
+An app that declares webhooks has a **Webhooks** tab. It lists every webhook with its address, the state of its secret and two actions. Click the copy button next to an address to hand it to the sending system.
+
+<Steps>
+    <Step title="Create or renew the secret">
+        Click **Generate secret** for a webhook without a secret, or **Renew secret** and confirm. The old secret keeps
+        working for 24 hours, so you can update the sender without a gap. The row shows **Previous secret valid until**
+        with the time.
+    </Step>
+    <Step title="Revoke after a leak">
+        Click **Revoke** and confirm with **Revoke and create new**. The old secret stops working at once, and the
+        sender cannot deliver until you give it the new one.
+    </Step>
+    <Step title="Copy the secret">
+        The dialog **Secret for** shows the new secret once, with an example call. Copy it now: Collabase stores only a
+        hash and cannot show it again.
+    </Step>
+</Steps>
+
+<Check>
+    **Checkpoint.** The row says **Renewed** with the date, and a call that carries the new secret in its header is
+    accepted. How a sender calls a webhook is on [Incoming webhooks for apps](/developer/apps/webhooks).
+</Check>
+
+## Watch clients, storage and sessions {#clients}
+
+An app that declares clients (desktop apps or agents that sign in to it) has a **Clients** tab. Three blocks sit on it.
+
+| Block | What it shows |
+|---|---|
+| **Storage** | The size and the number of files the clients of the app uploaded, each against its quota: 50 GiB and 10,000 files per app. Files that are still uploading count towards the quota. |
+| **Load** | **Open sessions**, **Online now** (seen in the last 90 seconds), **Active leases**, **Waiting calls** (of at most 100) and **Parts in flight** (of at most 4). The last two are counted on the server that answered, so with several servers they show its share. |
+| **Signed-in devices** | One row per open session: **Device**, **Type** (**Desktop** or **Agent**), **Platform**, **Person**, **Last seen** and **Signed in**. Newest first, **Load more** shows older sessions. |
+
+To end a session, click the delete button in its row, read **Revoke the session of** and confirm with **Revoke**. The device signs out, and the consent of that person for this client is withdrawn, so their other devices that use the same client sign out too. The tab says **Session revoked.**
+
+<Note>
+    Only system administrators see the sessions of all people. A person sees their own devices under **Connected apps** in their profile, see [Connected apps](/concepts/profile). Files of a collection with `retentionDays` are deleted after that many days, see [Files and leases for clients](/developer/app-files-and-leases).
+</Note>
+
+## Disable and unlock {#disable-and-unlock}
+
+The **Status** tab switches the app off and on. **Disable** stops the app for everyone and keeps its data, **Enable** starts it again. An app that fails too often or hits its limits too often suspends itself. The tab then shows the reason. Click **Unlock**, read the reason once more and click **Unlock the app** to let it run again.
+
+<Warning>
+    Unlock a suspended app only after the cause is fixed, for example with a new version. Otherwise it suspends itself
+    again.
+</Warning>
+
+## Switch an app on in a Space {#space-activation}
+
+An uploaded app that brings a panel, a gadget, settings or events into a Space does nothing there until someone switches it on for that Space. Installing and confirming the app is not enough.
+
+<Steps>
+    <Step title="Open the Space settings">
+        Open **Settings** of the Space and select the **Features** tab. You need the right to manage the Space settings.
+    </Step>
+    <Step title="Switch the app on">
+        Under **Apps**, switch on the app. The row says **On**, who turned it on and when, for example **Turned on by
+        Alex, 8 Dec 2026**. A Space without such an app does not show the block.
+    </Step>
+</Steps>
+
+Switching on adds the account of the app to the Space as a member with the member role. Switching off removes that membership, while what the app stored stays. The member list shows the membership as locked, so nobody changes it by hand. Nothing else decides here: people who manage the Space can switch on an app even when they are not in one of its access groups, and the app still appears only to the people who may open it. Events of the Space and calls made in the Space reach the app only while it is switched on.
+
+<Check>
+    **Checkpoint.** The switch stays on after you reload the page, and the app's panels appear in the Space. If the
+    page says **The setting could not be saved.**, switch again. If it says **The apps could not be loaded.**, click
+    **Try again**.
+</Check>
+
+## Read the app activity of a Space {#space-audit}
+
+The **App activity** tab in the Space settings lists who switched which app on or off in this Space, newest first, in the same table as the [audit log](/admin/audit-log). Filter it by app or by action (**App activated in a space**, **App deactivated in a space**). People who manage the Space read the entries of their own Space and never those of another one. People who may read the global audit log also see them.
+
+<Note>
+    The tab appears only while the app platform is switched on. It reads `GET /api/spaces/{slug}/apps/audit` with the
+    session of the signed-in person; the endpoint takes `cursor`, `limit` (50 by default, at most 200), `action` and
+    `appId`, and is not part of the API for API keys.
 </Note>
 
 ## Configure an installed app {#configure}
@@ -73,16 +220,46 @@ Apps that have settings of their own say so in their dialog. Settings of the AI 
 ## Uninstall an app {#uninstall}
 
 <Steps>
-  <Step title="Open the app">
-    In **Settings → Extensibility → App Store**, click the app row.
-  </Step>
-  <Step title="Uninstall">
-    Click **Uninstall**, read **Uninstall this app?** and confirm with **Uninstall**.
-  </Step>
+    <Step title="Open the app">In **Settings → Extensibility → App Store**, click the app row.</Step>
+    <Step title="Uninstall">Click **Uninstall**, read **Uninstall this app?** and confirm with **Uninstall**.</Step>
 </Steps>
 
 <Check>
-  **Checkpoint.** The message **App uninstalled** appears and the app is gone from **More** for everyone. Its data is kept and returns when you install the app again.
+    **Checkpoint.** The message **App uninstalled** appears and the app is gone from **More** for everyone. Its data is
+    kept and returns when you install the app again.
+</Check>
+
+## Export the data of an uploaded app {#export-data}
+
+Open an uploaded app and select the **Data** tab. **Download export** saves one ZIP file named `<app id>-export.zip`. It holds:
+
+| Entry | Content |
+|---|---|
+| `export.json` | The documents, entries and settings of the app, grouped by kind, with the app id and the time of the export. Secret settings appear by name only, never with their value. |
+| `files/<file id>/<file name>` | The bytes of every file the clients of the app uploaded and finished. Files that are still uploading are not included. |
+
+The export works while the app is installed and after you uninstall it. Collabase streams it, so a large export does not wait for the whole archive. If reading the records fails halfway, `export.json` ends with `"error": "EXPORT_FAILED"` and no further records, so check that member before you rely on the copy. Each finished export is written to the audit log as **App data exported**, with the number of records per kind.
+
+## Uninstall and delete the data of an uploaded app {#delete-data}
+
+<Steps>
+    <Step title="Uninstall">
+        In the **Data** tab, click **Uninstall** and confirm. The app disappears for everyone, its data stays.
+    </Step>
+    <Step title="Export first">Click **Download export** if you need a copy of the data.</Step>
+    <Step title="Delete the data">
+        Click **Delete data**, type the app id and confirm. The tab shows how many records are removed so far. If a run
+        stops, click **Try again** or the continue button and it carries on where it ended.
+    </Step>
+</Steps>
+
+<Warning>
+    Deleting the data cannot be undone. Documents, entries, settings, logs and files of the app are erased for good.
+</Warning>
+
+<Check>
+    **Checkpoint.** The message **The data of the app was deleted** appears and you return to the App Store. The audit
+    log holds one entry for the deletion.
 </Check>
 
 ## Server-side extensions {#server-side-extensions}
@@ -91,23 +268,23 @@ The App Store holds apps built into Collabase. Extensions that your own develope
 
 ## Troubleshooting {#troubleshooting}
 
-| What you see | Cause | What to do |
-|---|---|---|
-| **Install** is disabled and the dialog says **This app needs Collabase AI.** | No AI provider is set up for the installation | Click **Enable Collabase AI** and set up a provider, see [AI configuration](/admin/ai-configuration) |
-| **Installation failed.** **The app could not be activated. Please try again.** | Activation did not complete | Click **Try again**. If it fails again, check the logs, see [Troubleshooting](/admin/troubleshooting) |
-| **The app could not be uninstalled** | Uninstalling did not complete | Try again, then check the logs |
-| **No apps found** | The search or a filter excludes every app | Change the search or reset the filters |
+| What you see                                                                   | Cause                                         | What to do                                                                                            |
+| ------------------------------------------------------------------------------ | --------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| **Install** is disabled and the dialog says **This app needs Collabase AI.**   | No AI provider is set up for the installation | Click **Enable Collabase AI** and set up a provider, see [AI configuration](/admin/ai-configuration)  |
+| **Installation failed.** **The app could not be activated. Please try again.** | Activation did not complete                   | Click **Try again**. If it fails again, check the logs, see [Troubleshooting](/admin/troubleshooting) |
+| **The app could not be uninstalled**                                           | Uninstalling did not complete                 | Try again, then check the logs                                                                        |
+| **No apps found**                                                              | The search or a filter excludes every app     | Change the search or reset the filters                                                                |
 
 ## Related pages
 
 <CardGroup cols={2}>
-  <Card title="AI configuration" icon="brain" href="/admin/ai-configuration">
-    Set up the AI provider that apps such as the Requirement Traceability Matrix need.
-  </Card>
-  <Card title="Updates" icon="refresh-cw" href="/admin/updates">
-    New apps and new app versions arrive with Collabase updates.
-  </Card>
-  <Card title="Licence and editions" icon="key-round" href="/admin/editions-and-license">
-    What the Enterprise licence unlocks.
-  </Card>
+    <Card title="AI configuration" icon="brain" href="/admin/ai-configuration">
+        Set up the AI provider that apps such as the Requirement Traceability Matrix need.
+    </Card>
+    <Card title="Updates" icon="refresh-cw" href="/admin/updates">
+        New apps and new app versions arrive with Collabase updates.
+    </Card>
+    <Card title="Licence and editions" icon="key-round" href="/admin/editions-and-license">
+        What the Enterprise licence unlocks.
+    </Card>
 </CardGroup>

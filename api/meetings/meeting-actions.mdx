@@ -1,0 +1,64 @@
+---
+title: "Agenda actions and run"
+description: "Park, carry, duplicate and link agenda items, and run a meeting: attendance, timer, end, note, topics, polls and time proposals."
+---
+
+All endpoints need the `meetings:write` scope and act as the token owner. The rights are those of the app: organizers and co-organizers manage a meeting, participants only what the meeting lets them. A meeting the token owner may not see answers `404`, a body with unknown fields `422`.
+
+## Agenda items
+
+| Endpoint                                                           | What it does                                                                                                                                                                            |
+| ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `POST /meetings/{meetingId}/agenda/items/{itemId}/park`            | Parks the item in the meeting backlog.                                                                                                                                                  |
+| `POST /meetings/{meetingId}/backlog/{itemId}/pull`                 | Pulls a parked item into the agenda.                                                                                                                                                    |
+| `POST /meetings/{meetingId}/agenda/items/{itemId}/duplicate`       | Duplicates the item, answers `201`.                                                                                                                                                     |
+| `POST /meetings/{meetingId}/agenda/sections/{sectionId}/duplicate` | Duplicates a section with its items, answers `201`.                                                                                                                                     |
+| `POST /meetings/{meetingId}/agenda/items/{itemId}/carry`           | Copies or moves the item to the next occurrence or another meeting. Body: `target` (`{ "kind": "next" }` or `{ "kind": "meeting", "meetingId": "..." }`) and `mode` (`copy` or `move`). |
+| `POST /meetings/{meetingId}/agenda/items/{itemId}/links`           | Links a work item or a page to the item.                                                                                                                                                |
+| `POST /meetings/{meetingId}/agenda/items/{itemId}/page`            | Starts a page in the meeting's space from the item and links it.                                                                                                                        |
+| `POST /meetings/{meetingId}/agenda/items/from-target`              | Adds an item titled after a work item or page and linked to it.                                                                                                                         |
+| `DELETE /meetings/{meetingId}/links/{linkId}`                      | Removes the link from the agenda item; the work item or page stays.                                                                                                                     |
+| `POST /meetings/{meetingId}/agenda/suggestions`                    | Proposes agenda items from the series history and writes nothing. Not available to apps, it may use the AI budget.                                                                      |
+| `POST /meetings/{meetingId}/agenda/suggestions/accept`             | Takes one proposal into the agenda, answers `201`. Body `kind`: `carry` (`sourceMeetingId`, `itemId`), `backlog` (`itemId`) or `task` (`taskId`).                                       |
+| `POST /meetings/{meetingId}/briefing`                              | The AI briefing of the meeting; the optional body `{ "fresh": true }` skips the stored one. Not available to apps, it uses the AI budget.                                               |
+
+Candidates for links come from `GET /meetings/{meetingId}/links/search` (see [Lookups](/api/meetings/lookups)).
+
+## Running a meeting
+
+| Endpoint                                | What it does                                                                                                        |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `POST /meetings/{meetingId}/attendance` | Body `participantId` and `attendance` (`UNKNOWN`, `PRESENT`, `PARTIAL`, `ABSENT`).                                  |
+| `POST /meetings/{meetingId}/timer`      | Body `command`: `start` (with `itemId`), `pause`, `next` or `previous`. The last command wins.                      |
+| `POST /meetings/{meetingId}/end`        | Closes a running meeting. In a series the optional `carryItemIds` name open items handed on to the next occurrence. |
+| `POST /meetings/{meetingId}/organizer`  | Body `userId`: hands the meeting to another organizer. Not available to apps.                                       |
+
+## Note
+
+`POST /meetings/{meetingId}/note` writes the meeting note now, optionally into the space `spaceId`. `POST /meetings/{meetingId}/note/publish` publishes the draft: the page opens to its readers and participants get a mail.
+
+## Outcomes
+
+`POST /meetings/{meetingId}/outcomes/{outcomeId}/task` answers `201`. Send `taskId` to link an existing work item, or `projectId` with optional `assigneeId` and `dueDate` to create one from the outcome.
+
+## Topics, polls and time proposals
+
+| Endpoint                                                         | What it does                                                         |
+| ---------------------------------------------------------------- | -------------------------------------------------------------------- |
+| `POST /meetings/{meetingId}/topics`                              | Submits a topic for the agenda, answers `201`.                       |
+| `POST /meetings/{meetingId}/topics/{itemId}/review`              | Accepts or rejects a submitted topic.                                |
+| `PUT /meetings/{meetingId}/polls/{pollId}/vote`                  | Casts the token owner's vote, or replaces it while the poll is open. |
+| `DELETE /meetings/{meetingId}/polls/{pollId}`                    | Deletes the poll with its votes.                                     |
+| `POST /meetings/{meetingId}/time-proposals/{proposalId}/book`    | Books a proposed time, answers `201`.                                |
+| `POST /meetings/{meetingId}/time-proposals/{proposalId}/dismiss` | Sets a proposed time aside.                                          |
+| `POST /meetings/{meetingId}/suggestions/{suggestionId}/accept`   | Accepts a suggestion, answers `201`.                                 |
+| `POST /meetings/{meetingId}/suggestions/{suggestionId}/dismiss`  | Sets a suggestion aside.                                             |
+
+Paths are relative to `/api/v1`.
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/meetings/cm2meet0001abcd/timer" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{ "command": "start", "itemId": "cm3item0001" }'
+```

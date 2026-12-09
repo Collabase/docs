@@ -1,0 +1,61 @@
+---
+title: "Link pages and work items"
+description: "List, create and remove the links between a page and its work items."
+api: "GET /api/v1/pages/{id}/tasks"
+---
+
+A page can be linked to work items, so a requirement document and its tasks find each other. Three calls
+cover the links of one page.
+
+| Call                                       | Description                                                                                            | Scope        |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------ | ------------ |
+| `GET /api/v1/pages/{id}/tasks`             | Lists the linked work items, newest link first, with a `cursor` and a `limit` of up to 100.            | `docs:read`  |
+| `POST /api/v1/pages/{id}/tasks`            | Links a work item. Send `{ "taskId": "..." }`. Answers `201` for a new link and `200` when it existed. | `docs:write` |
+| `DELETE /api/v1/pages/{id}/tasks/{taskId}` | Removes the link between the page and the work item.                                                   | `docs:write` |
+
+<Info>
+    Every call also needs the scope `tasks:read`. The token owner must be able to open both the page and the work item,
+    and linking needs the right to link work items in the space. The scope only narrows what the owner may do, it never
+    adds rights.
+</Info>
+
+A page or work item the owner may not open answers `404 NOT_FOUND`, exactly like one that does not exist.
+A work item they may not see never appears in the list. Linking and unlinking are written to the audit log
+of the work item.
+
+| Status | Code                 | When                                                                               |
+| ------ | -------------------- | ---------------------------------------------------------------------------------- |
+| `403`  | `INSUFFICIENT_SCOPE` | The token lacks `docs:read`, `docs:write` or `tasks:read`.                         |
+| `403`  | `FORBIDDEN`          | The space does not let the owner link work items.                                  |
+| `404`  | `NOT_FOUND`          | The page, the work item or the link is not visible to the owner or does not exist. |
+| `422`  | `VALIDATION_ERROR`   | `taskId` is missing, a field is unknown or the cursor is invalid.                  |
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/pages/3b9d0c1e-0f4a-4f6e-9d1a-2a7f5b8c9d10/tasks" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{ "taskId": "7c0f6a7e-52f4-4d6c-9a43-0d0f0b5b1f10" }'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 201
+{
+    "data": {
+        "linkId": "c2f1a8e0-6f0c-4b0e-8f3a-4d9a7d3e1b22",
+        "taskId": "7c0f6a7e-52f4-4d6c-9a43-0d0f0b5b1f10",
+        "key": "REQ-12",
+        "title": "Export as PDF",
+        "statusId": "b7a4c3d2",
+        "projectSlug": "reporting",
+        "spaceSlug": "docs",
+        "createdAt": "2026-12-08T10:15:00.000Z"
+    }
+}
+```
+
+</ResponseExample>

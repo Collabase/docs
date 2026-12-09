@@ -1,0 +1,65 @@
+---
+title: "Upload app package"
+description: "Upload an app package, and install it for development on an instance in dev mode."
+api: "POST /api/v1/admin/apps/packages"
+---
+
+Uploads the package of an app (a `.zip` built by the app CLI) and returns what the package asks for. Without further steps the app waits for the consent of a system administrator in the app store. With `?install=dev` the package is installed at once, without that consent, which only an instance in dev mode allows.
+
+<Info>
+    Your API key needs the `apps:admin` scope, and its owner must be a system administrator at the time of the call. The
+    scope only narrows what the owner may do, it never adds rights. An app can never hold this scope. Pass your API key
+    as a Bearer token in the `Authorization` header.
+</Info>
+
+## Request
+
+Send the package as multipart form data in the field `file`. The package may be up to 20 MB.
+
+<ParamField query="install" type="string">
+    Set to `dev` to install the package without the consent step. The instance must run in dev mode (the environment
+    variable `COLLABASE_DEV_MODE` is `true`), otherwise the call answers `403` with the code `DEV_MODE_REQUIRED` and
+    stores nothing. Any other value answers `422`.
+</ParamField>
+
+```bash
+curl -X POST "https://collabase.example.com/api/v1/admin/apps/packages?install=dev" \
+  -H "Authorization: Bearer $COLLABASE_API_KEY" \
+  -F "file=@hello-1.0.0.zip"
+```
+
+## Response
+
+<ResponseField name="packageId" type="string">
+    The id of the stored package.
+</ResponseField>
+
+<ResponseField name="summary" type="object">
+    What the package asks for: the rights it reads and writes, the hosts it calls, its pages and functions.
+</ResponseField>
+
+<ResponseField name="summaryHash" type="string">
+    A SHA-256 hash of the summary, which the consent must repeat.
+</ResponseField>
+
+<ResponseField name="diff" type="object">
+    Only for an app that already runs: what changed against the active version.
+</ResponseField>
+
+<ResponseField name="installation" type="object">
+    Only with `install=dev`: the `status` (`ACTIVE`), the `version` and the `scopes` the app now holds.
+</ResponseField>
+
+## Errors
+
+| Status | Code                      | Meaning                                                                                                                                  |
+| ------ | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `401`  | `UNAUTHENTICATED`         | The key is missing, invalid or expired.                                                                                                  |
+| `403`  | `INSUFFICIENT_SCOPE`      | The key lacks `apps:admin`.                                                                                                              |
+| `403`  | `FORBIDDEN`               | The owner of the key is not a system administrator.                                                                                      |
+| `403`  | `DEV_MODE_REQUIRED`       | `install=dev` on an instance that is not in dev mode.                                                                                    |
+| `409`  | `DEV_INSTALL_NOT_ALLOWED` | The app was confirmed by an administrator. A dev install never replaces it; upload it without `install=dev` and confirm the new version. |
+| `413`  | `PACKAGE_TOO_LARGE`       | The package is larger than 20 MB.                                                                                                        |
+| `422`  | (package code)            | The package is invalid. The code names the reason.                                                                                       |
+
+See also [Get app status](/api/apps/get-app-status).

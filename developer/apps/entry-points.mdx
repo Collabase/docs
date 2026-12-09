@@ -1,0 +1,96 @@
+---
+title: "Entry points of an app"
+sidebarTitle: "Entry points"
+icon: "layout-panel-top"
+description: "Every place an app can show itself in Collabase, with the file that declares it, the call that draws it and its limits."
+---
+
+An app reaches people through entry points. Each one is declared as a file in the app folder, `collabase build` reads the files into the [manifest](/developer/apps/manifest), and the host shows the entry only to a person who may use the app and see the object. Where the object belongs to a space, the app must also be active in that space.
+
+## Overview
+
+| Entry point             | Declared in                         | Drawn by                     | Limit per app                    |
+| ----------------------- | ----------------------------------- | ---------------------------- | -------------------------------- |
+| Page in the app window  | `collabase.pages` in `package.json` | `definePage` in `src/pages/` | 20 pages                         |
+| Work item panel         | `src/panels/<key>.json`             | The page with the same key   | 5 panels                         |
+| Panel on another object | `src/panels/<place>/<key>.json`     | `definePanel`                | 10 panels                        |
+| Menu entry              | `src/menu-items/<place>/<key>.json` | Nothing, it runs a target    | 20 menu and bar entries together |
+| Action bar button       | `src/menu-items/<place>/<key>.json` | Nothing, it runs a target    | 20 menu and bar entries together |
+| Gadget                  | `src/gadgets/<key>.json`            | `defineGadget`               | 10 gadgets                       |
+
+The file name is the key. A `key` inside the file is optional and must equal the file name.
+
+## Pages
+
+A page is the window of the app, with its own entry in the app drawer. Pages come from `definePage` calls and from `collabase.pages` in `package.json`. See [App manifest](/developer/apps/manifest) for their properties and [Your first app](/developer/apps/get-started) for the walkthrough.
+
+## Panels and menu entries on objects
+
+Panels on pages, projects, registry objects and spaces, and menu and action bar entries on work items, pages, projects and registry objects, are described with every place, property and build check in [Panels and menu items](/developer/apps/locations). The places are a closed list: `page.panel`, `project.panel`, `registryObject.panel`, `space.panel`, `task.menu`, `page.menu`, `project.menu`, `registryObject.menu`, `task.bar`, `page.bar` and `registryObject.bar`.
+
+## Work item panel
+
+A panel on a work item is not a place. It is a JSON file directly in `src/panels/`, and it opens the page of the app that has the same key. The window receives the id of the work item.
+
+```json title="src/panels/review.json"
+{
+    "title": "panels.review",
+    "icon": "task",
+    "weight": 10,
+    "when": { "taskTypes": ["Bug"] }
+}
+```
+
+| Property | Required | Meaning                                                                                               |
+| -------- | -------- | ----------------------------------------------------------------------------------------------------- |
+| `title`  | Yes      | Text key for the title, resolved in `i18n/<language>.json`. Panels of a place use `titleKey` instead. |
+| `icon`   | Yes      | The name of an icon                                                                                   |
+| `weight` | No       | 0 to 999, default 100. A lower weight comes first.                                                    |
+| `when`   | No       | `taskTypes`: 1 to 50 names of work item types. Without `when` the panel shows on every work item.     |
+
+A type name matches without regard to case. A work item without a type shows no panel that has a `when`.
+
+## Gadgets
+
+A gadget is a tile that a person places on a dashboard or on the cockpit of a space. It is declared as a JSON file and drawn with `defineGadget`.
+
+```json title="src/gadgets/open-items.json"
+{
+    "title": "gadgets.openItems",
+    "description": "gadgets.openItemsHint",
+    "size": "medium",
+    "config": {
+        "type": "object",
+        "properties": {
+            "limit": { "type": "number", "title": "gadgets.limit", "minimum": 1, "maximum": 20, "default": 5 }
+        }
+    }
+}
+```
+
+| Property      | Required | Meaning                                                                                                                                           |
+| ------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `title`       | Yes      | Text key for the name in the gadget catalog                                                                                                       |
+| `description` | No       | Text key for a hint in the catalog                                                                                                                |
+| `size`        | No       | `small`, `medium` (default) or `large`                                                                                                            |
+| `config`      | No       | The settings a person fills in when placing the gadget. It has the same shape as a [settings schema](/developer/apps/data-and-settings#settings). |
+
+The view receives the saved settings as `config` and through `useGadgetConfig()`. They are input of a person, so read each value defensively:
+
+```tsx title="src/gadgets/open-items.tsx"
+import { Text, defineGadget } from "@getcollabase/app-sdk";
+
+export const openItems = defineGadget({
+    key: "open-items",
+    component: ({ config }) => <Text>{`Showing ${typeof config.limit === "number" ? config.limit : 5} items`}</Text>,
+});
+```
+
+Hand the view to `startPageWorker` in `src/index.ts`, like a page. A gadget lists in the catalog only for a person who may use the app, and for a gadget in a space only when the app is active in that space. A gadget that is not bound to a space sees only data the app keeps without a space. The settings of one placed gadget may hold up to 4,000 characters as JSON.
+
+## Related
+
+- [Panels and menu items](/developer/apps/locations)
+- [App manifest](/developer/apps/manifest)
+- [App data and platform reference](/developer/apps/data-reference)
+- [Connections of an app](/developer/apps/connections)

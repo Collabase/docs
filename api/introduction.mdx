@@ -1,10 +1,12 @@
 ---
 title: "API Reference"
-description: "The Collabase REST API — integrate and automate your Collabase instance."
+description: "The Collabase REST API: integrate and automate your Collabase instance."
 ---
 
 <Warning>
-  **The Collabase API is currently in closed beta.** Access is available to selected customers only and is not yet generally available. If you are interested in API access, [reach out to us](https://collabase.featurebase.app/en) and we will add you to the beta program.
+    **The Collabase API is currently in closed beta.** Access is available to selected customers only and is not yet
+    generally available. If you are interested in API access, [reach out to us](https://collabase.featurebase.app/en)
+    and we will add you to the beta program.
 </Warning>
 
 The Collabase REST API lets you integrate Collabase with your other tools and automate tasks programmatically.
@@ -56,6 +58,13 @@ For each area you choose a level: **Read**, **Read and write**, or **Administer*
 | Notifications | `notifications:read`, `notifications:write` |
 | Search | `search:read` (and the scope of the kind of object searched) |
 | Saved filters | `filters:read`, `filters:write` |
+| Roadmaps           | `roadmaps:read`, `roadmaps:write`, `roadmaps:admin`          |
+| Portfolios         | `portfolios:read`, `portfolios:write`, `portfolios:admin`    |
+| Capacity           | `capacity:read`, `capacity:write`                            |
+| Service management | `service:read`, `service:write`, `service:admin`             |
+| Activity           | `activity:read`                                              |
+
+Apps installed from the App Store can hold the same areas except the `admin` levels, and never the areas for users, guests, the audit log, apps and the own profile.
 
 Each endpoint states the scope it needs. Studio connections hold stored credentials, so reading or changing them needs `automation:admin`.
 
@@ -70,11 +79,13 @@ You can revoke a token at any time in the same place. Systems using it lose acce
 All responses return JSON.
 
 **Success:**
+
 ```json
 { "data": { ... } }
 ```
 
 **Error:**
+
 ```json
 { "error": { "code": "INSUFFICIENT_SCOPE", "message": "This token lacks the scope \"time:read\"." } }
 ```
@@ -103,7 +114,7 @@ Requests are limited per signed-in person, so colleagues behind the same office 
     Projects, test cases, test runs, results, and milestones.
   </Card>
   <Card title="Health" icon="heart-pulse" href="/api/health">
-    Service health check — no authentication required.
+        Service health check, no authentication required.
   </Card>
   <Card title="SCIM" icon="users" href="/api/scim/users">
     User and group provisioning for Okta, Microsoft Entra, and any SCIM 2.0 provider.

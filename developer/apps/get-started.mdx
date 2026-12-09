@@ -1,0 +1,109 @@
+---
+title: "Your first app"
+sidebarTitle: "Your first app"
+icon: "rocket"
+description: "Scaffold an app with create-collabase-app, run it against a local Collabase instance and change it, in about ten minutes."
+---
+
+This page takes you from an empty folder to an app that runs inside a local Collabase instance. You change a server function and see the result without restarting anything.
+
+## Before you start
+
+- Node.js and npm.
+- Docker with the compose plugin, running. `collabase dev` starts the instance in containers.
+- The dev licence of the instance. `collabase dev` reads it from `.collabase/license` in your app folder and stops if the file is missing.
+
+## Create and run the app
+
+<Steps>
+  <Step title="Scaffold the project">
+    ```bash
+    npm create collabase-app my-app
+    cd my-app
+    npm install
+    ```
+
+    The name is the folder, the npm package and the slug of the app. Use 3 to 40 lowercase letters, digits and single hyphens, starting with a letter. The command refuses an invalid name (exit code 7) and a folder that is not empty (exit code 8) and writes nothing.
+
+  </Step>
+  <Step title="Add the dev licence">
+    Create the file `.collabase/license` and put the licence key in it. The folder `.collabase` is in the `.gitignore` of the project, so the key stays out of git.
+  </Step>
+  <Step title="Start the instance">
+    ```bash
+    npm run dev
+    ```
+
+    The command checks the licence, Docker, port 3000 and the platform version, then starts a compose project named `collabase-dev` with the instance and the services it needs: database, cache and sandbox. Use `npm run dev -- --port 3100` for another port. The first start pulls the images and can take a few minutes.
+
+    Without an API key the command ends with the message that the key is missing (exit code 6). The instance keeps running.
+
+  </Step>
+  <Step title="Create an API key">
+    Open `http://localhost:3000` and sign in as the administrator. The email is `admin@collabase.local` and the password is the value of `COLLABASE_ADMIN_PASSWORD` in `.collabase/dev.env`. Open your profile, go to **Security**, choose **Create token** and give the area **Apps** the level **Administer**.
+
+    Save the token in `.collabase/api-key`, or export it as `COLLABASE_API_KEY`. The CLI never prints the key.
+
+  </Step>
+  <Step title="Run again">
+    ```bash
+    npm run dev
+    ```
+
+    The command builds the app, packs it, uploads it with `install=dev` and prints `Uploaded and installed.` The app is active for system administrators. Keep the command running: it rebuilds and uploads again on every change.
+
+  </Step>
+</Steps>
+
+<Note>
+    A dev install skips the consent of an administrator and is only accepted by an instance in dev mode. The instance
+    that `collabase dev` starts is one. On any other instance you upload the package in the App Store, see [Build,
+    package and logs](/developer/apps/build-and-package).
+</Note>
+
+## What the scaffold contains
+
+```text
+my-app/
+  package.json            id, vendor, permissions, page titles and icons
+  i18n/                   en.json (required), de.json, fr.json, it.json
+  src/
+    index.ts              starts the page worker with the pages
+    server.ts             the server functions
+    collections.json      the collection "notes"
+    settings/global.json  the setting "greeting"
+    pages/home.tsx        the page "home"
+```
+
+The page `home` has three buttons. **Say hello** calls the server function `hello`, which reads the setting `greeting`. **Add a note** and **Show notes** call `addNote` and `listNotes`, which store and read documents in the collection `notes`.
+
+## Change something
+
+<Steps>
+    <Step title="Edit a server function">
+        In `src/server.ts`, change the return line of `hello` to `` return `${greeting}, ${args.name ?? "there"}!`; ``.
+    </Step>
+    <Step title="Wait for the upload">
+        The terminal prints `Uploaded and installed.` once the build is done. If the build finds a problem it prints
+        `Build failed:` with the reason, and the last good version stays installed.
+    </Step>
+    <Step title="Reload the app">
+        Reload the page of the app and press **Say hello**. The message now ends with an exclamation mark.
+    </Step>
+</Steps>
+
+## Troubleshooting
+
+| Message or exit code                                               | Cause and fix                                                                                      |
+| ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------- |
+| `The dev license is missing. Put it in .collabase/license.` (2)    | The licence file does not exist.                                                                   |
+| `docker is not available` or `docker compose is not available` (3) | Install Docker with the compose plugin and start it.                                               |
+| `Port 3000 is already in use.` (4)                                 | Stop the other process or start with `--port <n>`.                                                 |
+| `The platform version does not fit` (5)                            | Pull the latest image with `docker compose pull`, or lower the `platform` range in `package.json`. |
+| `The API key is missing or was rejected.` (6)                      | Create a key with the area **Apps** at **Administer** and store it as described above.             |
+
+## Next steps
+
+- [App manifest](/developer/apps/manifest): what the build generates from your folder.
+- [Server functions](/developer/apps/server-functions): the context a function receives.
+- [Build, package and logs](/developer/apps/build-and-package): the full command reference.

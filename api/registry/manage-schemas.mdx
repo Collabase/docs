@@ -1,0 +1,84 @@
+---
+title: "Manage registry schemas"
+description: "Create, change and delete schemas, object types, fields, relations and roles."
+---
+
+<Info>
+    The key acts as the person who issued it. The scope only narrows what that person may do. A schema the person may
+    not open answers `404`; a missing role answers `403`. Unknown fields in a request body answer `422`.
+</Info>
+
+## Schemas {#schemas}
+
+`POST /api/v1/registry/schemas` (scope `registry:write`) creates a schema and answers `201` with it. The person needs registry admin access and becomes the owner and admin of the schema.
+
+<ParamField body="name" type="string" required>
+    Name, 1 to 500 characters.
+</ParamField>
+
+<ParamField body="description" type="string">
+    Description of the schema.
+</ParamField>
+
+<ParamField body="icon" type="string">
+    Emoji or icon id.
+</ParamField>
+
+<ParamField body="color" type="string">
+    Colour as a hex value.
+</ParamField>
+
+`PATCH /api/v1/registry/schemas/{schemaId}` (scope `registry:write`) changes any of these fields. It needs the admin role in the schema. An empty body answers `422`.
+
+`DELETE /api/v1/registry/schemas/{schemaId}` deletes the schema with all its object types, objects and relations. This cannot be undone.
+
+<Warning>
+    Deleting needs the scope `registry:admin`, which an app never receives, and the admin role in the schema. The body
+    must repeat the schema name as `confirmName`; a different value answers `422` and nothing is deleted.
+</Warning>
+
+## Object types and fields {#object-types}
+
+- `GET /api/v1/registry/schemas/{schemaId}/object-types` (`registry:read`) lists the types with their fields, one page at a time with `limit` and `cursor`.
+- `POST` on the same path (`registry:write`) creates a type from `name`, optional `icon`, `color`, `description` and `keyPrefix` (1 to 10 letters or digits). A prefix another type uses answers `409`.
+- `GET`, `PATCH` and `DELETE /api/v1/registry/schemas/{schemaId}/object-types/{typeId}` read, change and delete one type. Besides the type fields, `PATCH` takes `addField` (`name`, `type`, optional `description`, `options`, `isRequired`, `isUnique`, `isLabel`) and `removeFieldId` (a `customFieldId`). Links between types are made as relations.
+
+Changing the structure needs the editor role in the schema.
+
+## Relations {#relations}
+
+- `GET /api/v1/registry/schemas/{schemaId}/relations` (`registry:read`) lists the relations.
+- `POST` (`registry:write`) creates one from `fromTypeId`, `toTypeId`, `labelFrom`, `labelTo` and an optional `cardinality` (`ONE_TO_ONE`, `ONE_TO_MANY`, `MANY_TO_MANY`). A link field appears on both types.
+- `PATCH` and `DELETE /api/v1/registry/schemas/{schemaId}/relations/{relationId}` change the labels or the cardinality, or delete the relation with its two link fields.
+
+## Roles {#roles}
+
+These calls need the scope `registry:admin` and the admin role in the schema. Apps never receive that scope.
+
+- `GET /api/v1/registry/schemas/{schemaId}/permissions` lists the grants and the default role.
+- `POST` grants a `role` (`ADMIN`, `EDITOR`, `CONTRIBUTOR`, `VIEWER`) to a `userId` or a `groupId`. A second grant to the same one answers `409`.
+- `DELETE /api/v1/registry/schemas/{schemaId}/permissions/{permissionId}` removes a grant.
+- `PATCH /api/v1/registry/schemas/{schemaId}/default-role` sets the role everybody has in the schema, or clears it with `{ "role": null }`.
+
+<RequestExample>
+
+```bash cURL
+curl -X DELETE "https://your-collabase.ch/api/v1/registry/schemas/clx0schema1" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{ "confirmName": "IT assets" }'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{ "data": { "success": true } }
+```
+
+```json 422
+{ "error": { "code": "UNPROCESSABLE", "message": "confirmName must equal the name of the schema." } }
+```
+
+</ResponseExample>

@@ -1,0 +1,136 @@
+---
+title: "App data and settings"
+sidebarTitle: "Data and settings"
+icon: "database"
+description: "Store documents in collections, short-lived entries in the key-value store and configuration in settings, with the limits of each."
+---
+
+The platform stores three kinds of data for an app and hands them to your server functions through `ctx.platform`. You need no database and no declaration of rights: the data belongs to the app. Every method returns a reply that you open with `unwrap`.
+
+| Kind                | Use it for                                                | Declared in                |
+| ------------------- | --------------------------------------------------------- | -------------------------- |
+| **Collections**     | Documents you list, filter and sort                       | `src/collections.json`     |
+| **Key-value store** | Small values, caches and flags, optionally with an expiry | Nothing, any key works     |
+| **Settings**        | Configuration an administrator edits                      | `src/settings/global.json` |
+
+## Collections
+
+A collection holds JSON documents. Declare it in `src/collections.json`:
+
+```json title="src/collections.json"
+[
+    {
+        "name": "notes",
+        "fields": [
+            { "name": "text", "type": "text" },
+            { "name": "createdOn", "type": "date", "indexed": true }
+        ]
+    }
+]
+```
+
+| Rule            | Detail                                                                                                                 |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Collection name | Lowercase words joined by hyphens, at most 40 characters. At most 20 collections.                                      |
+| Field name      | Starts with a lowercase letter, then letters and digits, at most 40 characters. At most 40 fields.                     |
+| Field type      | `text`, `number`, `date`, `boolean` or `json`                                                                          |
+| `indexed`       | Only on `text`, `number` and `date`. At most 4 indexed text fields and 2 indexed number or date fields per collection. |
+
+Only indexed fields can be used to filter and to sort. A document may hold other fields too, but a query cannot reach them.
+
+### Read and write documents
+
+```ts
+const { collections } = ctx.platform;
+
+const created = unwrap(await collections.create("notes", { text: "Call Anna", createdOn: new Date().toISOString() }));
+const page = unwrap(await collections.list("notes", { orderBy: "createdOn:desc", limit: 10 }));
+const note = unwrap(await collections.get("notes", created.id));
+unwrap(await collections.patch("notes", created.id, { text: "Call Anna back" }, { expectedUpdatedAt: note.updatedAt }));
+unwrap(await collections.delete("notes", created.id));
+```
+
+| Method                             | What it does                                                                                                                                            |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `list(name, query?)`               | One page of documents with `items` and a `nextCursor`, which is `null` on the last page.                                                                |
+| `get(name, id)`                    | One document with `id`, `collection`, `data`, `spaceId`, `entity`, `createdAt` and `updatedAt`.                                                         |
+| `create(name, data, options?)`     | Stores a document. `options` takes a `spaceId` and an `entity` (`type` and `id`) to bind the document to an object.                                     |
+| `patch(name, id, patch, options?)` | Merges the given top-level fields into the document. With `expectedUpdatedAt` the call fails with a conflict when the document changed in the meantime. |
+| `delete(name, id)`                 | Removes the document.                                                                                                                                   |
+
+The query of `list` takes these properties:
+
+| Property  | Meaning                                                                              |
+| --------- | ------------------------------------------------------------------------------------ |
+| `filter`  | A JSON string of equality filters on indexed fields, for example `{"status":"open"}` |
+| `orderBy` | An indexed field, `field` for ascending or `field:desc`                              |
+| `limit`   | Documents per page. The default is 25, the maximum 100.                              |
+| `cursor`  | The `nextCursor` of the previous page                                                |
+
+A document bound to an object is returned only to people who may see that object.
+
+### Limits
+
+| Limit                    | Value                                                                    |
+| ------------------------ | ------------------------------------------------------------------------ |
+| Documents per collection | 100,000. A `create` over the limit fails with the code `QUOTA_EXCEEDED`. |
+| Size of one document     | 64 KB as JSON                                                            |
+
+## Key-value store
+
+```ts
+const { kv } = ctx.platform;
+
+unwrap(await kv.set("lastSync", { at: new Date().toISOString() }, { ttlSeconds: 3600 }));
+const entry = unwrap(await kv.get("lastSync"));
+const value = entry?.value;
+unwrap(await kv.delete("lastSync"));
+```
+
+`get` answers `null` for an unknown key and for an expired one. `set` replaces the value, and a `set` without `ttlSeconds` removes an earlier expiry. `delete` answers `{ deleted: boolean }`.
+
+| Limit           | Value                                                    |
+| --------------- | -------------------------------------------------------- |
+| Entries per app | 10,000. A `set` over the limit fails with a quota error. |
+| Key             | At most 200 characters: letters, digits and `: . _ -`    |
+| Value           | 64 KB as JSON                                            |
+| `ttlSeconds`    | 1 to 31,536,000, one year                                |
+
+## Settings
+
+Describe the settings of the app in `src/settings/global.json`. Collabase draws the form from it, so you write no settings page:
+
+```json title="src/settings/global.json"
+{
+    "type": "object",
+    "properties": {
+        "greeting": { "type": "string", "title": "settings.greeting", "default": "Hello" }
+    }
+}
+```
+
+| Property type | Declaration                                                                 |
+| ------------- | --------------------------------------------------------------------------- |
+| Text          | `{ "type": "string", "default": "…" }`                                      |
+| Choice        | `{ "type": "string", "enum": ["a", "b"], "default": "a" }`, up to 50 values |
+| Secret        | `{ "type": "string", "format": "secret" }`. A secret has no default.        |
+| Number        | `{ "type": "number", "minimum": 0, "maximum": 10, "default": 5 }`           |
+| Switch        | `{ "type": "boolean", "default": false }`                                   |
+
+Each property needs a `title`, a text key resolved in `i18n/`, and may have a `description`. A property name starts with a letter and holds letters, digits and underscores, at most 40 characters. A schema has at most 40 properties. The optional list `required` names the properties that must be set.
+
+A function reads the settings with `ctx.platform.settings.get()`:
+
+```ts
+const { values, secrets } = unwrap(await ctx.platform.settings.get());
+```
+
+`values` holds the settings. A stored value that the schema of the active version no longer accepts comes back as `null`. `secrets` holds the secret settings as plain text, so never log them or return them to a page.
+
+The manifest also accepts `space.json` and `project.json` next to `global.json`. A function reads the global settings merged with the space and project values of the place it was called from, see [Settings per space and project](/developer/apps/data-reference#settings-per-space-and-project). An administrator edits them on the settings page of the app, see [App Store](/admin/app-store). The data export of an app lists secret settings by name only.
+
+## Next steps
+
+- [Server functions](/developer/apps/server-functions)
+- [Build, package and logs](/developer/apps/build-and-package)
+- [Export the data of an uploaded app](/admin/app-store#export-data)

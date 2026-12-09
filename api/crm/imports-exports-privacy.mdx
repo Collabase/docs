@@ -1,0 +1,30 @@
+---
+title: "Merge, import, export and privacy"
+description: "Merge records, delete in bulk, import and export CSV, and handle privacy requests."
+---
+
+These calls act on many records or on personal data. They are not available to apps: an app token answers `403` with the code `NOT_AVAILABLE_TO_APPS`. The CRM roles of the token owner decide what is read and changed.
+
+| Call                                           | Scope       | What it does                                                                                                                                             |
+| ---------------------------------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/v1/crm/records/merge`                | `crm:read`  | With `keepId` and `otherId`: the values of two records to choose between.                                                                                |
+| `POST /api/v1/crm/records/merge`               | `crm:write` | Merges `mergeIds` into `keepId`, with `fieldChoices` and the versions read in `baseUpdatedAt`. A record changed meanwhile answers `409` with `staleIds`. |
+| `POST /api/v1/crm/records/bulk-delete`         | `crm:write` | Moves up to 500 records (`ids`) to the trash. Needs the right to administer the CRM.                                                                     |
+| `POST /api/v1/crm/records/{id}/anonymize`      | `crm:write` | Anonymizes a person on a privacy request. Only for the privacy officer.                                                                                  |
+| `POST /api/v1/crm/records/{id}/privacy-export` | `crm:write` | Queues the data export of one person, answers `201`.                                                                                                     |
+| `GET /api/v1/crm/imports/columns`              | `crm:read`  | With `typeKey`: the targets a CSV column may be mapped to.                                                                                               |
+| `POST /api/v1/crm/imports/preview`             | `crm:write` | Multipart part `file`: headers, sample rows, delimiter and encoding. Nothing is stored.                                                                  |
+| `POST /api/v1/crm/imports/check`               | `crm:write` | Multipart: the rows an import would skip, found before anything is written.                                                                              |
+| `POST /api/v1/crm/imports`                     | `crm:write` | Multipart: stores the CSV and queues the import, answers `202` with the job.                                                                             |
+| `GET /api/v1/crm/imports/{id}`                 | `crm:read`  | Status and counts of your own import.                                                                                                                    |
+| `GET /api/v1/crm/imports/{id}/report`          | `crm:read`  | The CSV of the skipped rows with the reason of each.                                                                                                     |
+| `POST /api/v1/crm/exports`                     | `crm:write` | Queues the CSV of one view (`typeKey`, `cql`, `sort`, `columns`), answers `202`.                                                                         |
+| `GET /api/v1/crm/exports/{id}`                 | `crm:read`  | Status of your own export.                                                                                                                               |
+| `GET /api/v1/crm/exports/{id}/download`        | `crm:read`  | The file for 24 hours, after that `410`.                                                                                                                 |
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/crm/exports" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"typeKey":"company","cql":""}'
+```

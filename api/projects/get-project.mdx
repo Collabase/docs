@@ -1,0 +1,71 @@
+---
+title: "Get project"
+description: "One project the owner of the key may open."
+api: "GET /api/v1/projects/{projectId}"
+---
+
+<Info>
+    Scope `projects:read`. The key acts as the person who issued it. A private project the owner is not part of, a
+    project in a space the owner cannot view and a project that does not exist all answer `404`, so the answer never
+    tells which one it was.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="projectId" type="string" required>
+    The `id` of the project, as returned by [List projects](/api/projects/list-projects).
+</ParamField>
+
+## Response {#response}
+
+<ResponseField name="data" type="object" required>
+    The project: `id`, `slug`, `key`, `name`, `icon`, `spaceId`, `isPrivate`, `status` (`DRAFT`, `ACTIVE`, `ON_HOLD`,
+    `COMPLETED` or `CANCELLED`) and `createdAt` (ISO 8601). The fields are the same as in the list.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/projects/clx0proj02" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "id": "clx0proj02",
+        "slug": "website-relaunch",
+        "key": "WEB",
+        "name": "Website relaunch",
+        "icon": "🌐",
+        "spaceId": "clx0space01",
+        "isPrivate": false,
+        "status": "ACTIVE",
+        "createdAt": "2026-11-05T09:00:00.000Z"
+    }
+}
+```
+
+```json 401
+{
+    "error": { "code": "UNAUTHENTICATED", "message": "Invalid, expired or missing credentials." }
+}
+```
+
+```json 403
+{
+    "error": { "code": "INSUFFICIENT_SCOPE", "message": "This token lacks the scope \"projects:read\"." }
+}
+```
+
+```json 404
+{
+    "error": { "code": "NOT_FOUND", "message": "Project not found" }
+}
+```
+
+</ResponseExample>

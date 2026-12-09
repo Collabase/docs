@@ -1,0 +1,58 @@
+---
+title: "Files API"
+sidebarTitle: "Overview"
+description: "Read, upload and delete the files of pages and work items, read their text, and browse the Documents area through /api/v1, with the rights of the token owner."
+---
+
+The Files API lets an integration or an app work with the files attached to pages and work items, and
+with the folders of the Documents area. Every call runs as the person who issued the token. A token
+never reaches further than that person.
+
+## Who can see a file
+
+A file is visible to a person when they can see its space and the page or work item it belongs to.
+A restricted page or a private project hides its files from everyone else, even if they can see the
+space. A file the token owner may not see answers `404 NOT_FOUND`, exactly like a file that does not
+exist, so ids cannot be probed.
+
+## Scopes
+
+| Scope               | Allows                                                                                                                                                   |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `attachments:read`  | [List files](/api/attachments/list-attachments), download, preview, [read the text](/api/attachments/get-attachment-text), and browse the Documents area |
+| `attachments:write` | [Upload](/api/attachments/upload-attachment), delete, and create, rename, move or delete folders                                                         |
+
+Uploading also needs the right to upload attachments in the space. Deleting needs the right to
+delete that file, which the owner of a page or work item may not have.
+
+## Calls
+
+| Call                                                        | Description                                                                                |
+| ----------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `GET /api/v1/attachments`                                   | The files of one page or work item, newest first, with a cursor.                           |
+| `POST /api/v1/attachments`                                  | Uploads a file (multipart).                                                                |
+| `GET /api/v1/attachments/{id}`                              | The file itself, or its description with `?meta=true`.                                     |
+| `DELETE /api/v1/attachments/{id}`                           | Deletes a file.                                                                            |
+| `GET /api/v1/attachments/{id}/preview`                      | An Office file as PDF.                                                                     |
+| `GET /api/v1/attachments/{id}/text`                         | The text of a PDF or Word file.                                                            |
+| `POST /api/v1/upload`                                       | Stores a PNG, JPEG, GIF or WebP image that belongs to nothing yet and returns its address. |
+| `GET /api/v1/uploads/{filename}`                            | An image stored with `POST /api/v1/upload`, by the file name of the returned address.      |
+| `GET /api/v1/documents/spaces`                              | The spaces whose files the token owner may browse.                                         |
+| `GET /api/v1/documents/spaces/{spaceId}/drilldown`          | Pages and work items of a space that hold files, with counts.                              |
+| `GET /api/v1/documents/spaces/{spaceId}/attachments`        | One page of the files at a location.                                                       |
+| `GET /api/v1/documents/spaces/{spaceId}/folders`            | One level of folders and files.                                                            |
+| `POST /api/v1/documents/spaces/{spaceId}/folders`           | Creates a folder.                                                                          |
+| `PATCH /api/v1/documents/folders/{folderId}`                | Renames or moves a folder.                                                                 |
+| `DELETE /api/v1/documents/folders/{folderId}`               | Deletes a folder.                                                                          |
+| `PATCH /api/v1/documents/attachments/{attachmentId}/folder` | Files an attachment into a folder.                                                         |
+
+## Limits
+
+- A file may be at most 25 MB. A larger one answers `422 FILE_TOO_LARGE`, and a request declared far
+  above the limit answers `413` before it is read.
+- Lists return at most 100 entries per page; a larger `limit` is cut down to 100.
+- A request with a field the call does not know answers `422 VALIDATION_ERROR`.
+- `POST /api/v1/upload` takes images only. Any other file needs an owner and goes through `POST /api/v1/attachments`, with a page, a work item or, without either, the Documents area of the space.
+- A preview that the document service could not render answers `502 PREVIEW_FAILED`.
+- The type of a file is read from its content. A file that claims to be an image or PDF but is not
+  is stored as an unknown binary and is only ever offered as a download.

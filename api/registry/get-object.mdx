@@ -1,0 +1,52 @@
+---
+title: "Get registry object"
+description: "One object with its field values, its change history and the work items that reference it."
+api: "GET /api/v1/registry/schemas/{schemaId}/objects/{objectId}"
+---
+
+<Info>
+    Scope `registry:read`. An object of a schema the owner of the key may not open, or of another schema than the one in
+    the path, answers `404`.
+</Info>
+
+## Response {#response}
+
+The fields of an entry in [List registry objects](/api/registry/list-objects).
+
+## Related reads {#related}
+
+- `GET /api/v1/registry/schemas/{schemaId}/objects/{objectId}/history` lists the changes of the object, newest first, with `id`, `action`, `details`, `createdAt` and `user` (`id` and `name`). It takes `limit` and `cursor` like the lists. The history shows people by id and name only.
+- `GET /api/v1/registry/schemas/{schemaId}/objects/{objectId}/linked-tasks` lists the work items that reference the object and that the owner of the key may see, with `id`, `key`, `title`, the status and the project and space slugs. The list is capped by the Registry and has no further pages; `nextCursor` is always `null`.
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/registry/schemas/clx0schema1/objects/clx0object1" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "id": "clx0object1",
+        "objectTypeId": "clx0type01",
+        "objectKey": "LAP-12",
+        "label": "Laptop 12",
+        "createdAt": "2026-11-07T08:00:00.000Z",
+        "updatedAt": "2026-11-07T08:00:00.000Z",
+        "fieldValues": []
+    }
+}
+```
+
+```json 404
+{
+    "error": { "code": "NOT_FOUND", "message": "Object not found" }
+}
+```
+
+</ResponseExample>

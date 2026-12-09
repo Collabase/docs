@@ -1,0 +1,61 @@
+---
+title: "Get the text of a file"
+description: "Read the extracted text of a PDF or Word file, up to 1 MB."
+api: "GET /api/v1/attachments/{id}/text"
+---
+
+Returns the plain text of a PDF or Word (`.docx`) file. The text is extracted by the document service of
+your Collabase instance, so it is the basis for analyses of a document without downloading it.
+
+<Info>Scope `attachments:read`. A file the token owner may not see answers `404`.</Info>
+
+## Path parameters
+
+<ParamField path="id" type="string" required>
+    The file.
+</ParamField>
+
+## Response
+
+<ResponseField name="data.format" type="string" required>
+    `pdf` or `docx`.
+</ResponseField>
+<ResponseField name="data.text" type="string" required>
+    The text, at most 1 MB of UTF-8.
+</ResponseField>
+<ResponseField name="data.truncated" type="boolean" required>
+    `true` when the text was longer and was cut.
+</ResponseField>
+
+| Status | Code                          | When                                                          |
+| ------ | ----------------------------- | ------------------------------------------------------------- |
+| `404`  | `NOT_FOUND`                   | The file does not exist or is not visible to the token owner. |
+| `413`  | `FILE_TOO_LARGE`              | The file is too large for the extraction (over 25 MB).        |
+| `422`  | `UNSUPPORTED_FILE`            | The file is neither a PDF nor a Word file.                    |
+| `422`  | `UNREADABLE_FILE`             | The file is damaged or protected.                             |
+| `503`  | `TEXT_EXTRACTION_UNAVAILABLE` | The document service is not reachable. Try again later.       |
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/attachments/7c0f6a7e-52f4-4d6c-9a43-0d0f0b5b1f10/text" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": { "format": "pdf", "text": "Requirement 1 ...", "truncated": false }
+}
+```
+
+```json 422
+{
+    "error": { "code": "UNSUPPORTED_FILE", "message": "Only PDF and Word files have a text" }
+}
+```
+
+</ResponseExample>

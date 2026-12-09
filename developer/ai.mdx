@@ -1,0 +1,165 @@
+---
+title: "Use Collabase AI"
+sidebarTitle: "Use Collabase AI"
+icon: "sparkles"
+description: "Call the AI of the instance from a server function with ctx.ai.generate: what to declare, fenced content, pseudonyms, limits and errors."
+---
+
+An app uses the AI that the administrator configured for the instance. It never holds a provider key and never talks to a provider itself: a server function calls the host, and the host sets the rules.
+
+## Declare it
+
+The manifest must say that the app uses AI, or the build stops:
+
+```json title="manifest.json"
+{
+    "permissions": {
+        "capabilities": ["ai"],
+        "sendsToAi": true,
+        "aiBackground": false
+    }
+}
+```
+
+| Property               | Meaning                                                                                                                                                 |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `capabilities: ["ai"]` | The app calls `ctx.ai`.                                                                                                                                 |
+| `sendsToAi`            | `true` when content of the instance goes to the AI provider. Without it every call is refused.                                                          |
+| `aiBackground`         | `true` when the app calls AI without a person starting it, for example from a job. The administrator sees this as its own line when confirming the app. |
+
+The administrator confirms these lines before the app is activated.
+
+## Generate text
+
+```ts title="src/server.ts"
+import { aiGenerate, defineServerFunction, withCollabaseContext } from "@getcollabase/app-sdk/server";
+
+export const summarise = defineServerFunction(async (args: { text: string }, ctx) => {
+    const outcome = await aiGenerate(
+        ctx,
+        withCollabaseContext([{ label: "Task description", text: args.text }], {
+            system: "You write summaries of one or two sentences.",
+            prompt: "Summarise the task.",
+            maxTokens: 200,
+        }),
+    );
+    if (outcome.status !== "ok") return { summary: null, reason: outcome.status };
+    return { summary: outcome.text };
+});
+```
+
+`ctx.ai.generate(input)` and `ctx.platform.ai.generate(input)` are the same call. They answer with the HTTP status and the body of the host, like every other part of the `ServerContext`. `aiGenerate(ctx, input)` turns that answer into a value that never throws for an answer the host gave.
+
+| Input       | Meaning                                                                                                            |
+| ----------- | ------------------------------------------------------------------------------------------------------------------ |
+| `prompt`    | Your own question, at most 32 KB.                                                                                  |
+| `system`    | Your own instructions, at most 8 KB.                                                                               |
+| `context`   | Content from Collabase, at most 20 blocks of `{ label, text }`. `prompt` and the texts together are at most 64 KB. |
+| `people`    | Ids of people whose names occur in the prompt or the context, at most 200.                                         |
+| `maxTokens` | The length of the answer, at most 4000. The host uses 1000 when you leave it out.                                  |
+| `schema`    | A JSON Schema for a structured answer. Use `aiGenerateObject`, see below.                                          |
+
+A successful call gives `{ status: "ok", text, usage }`. `usage` holds `inputTokens` and `outputTokens`.
+
+## Get a structured answer
+
+Pass a JSON Schema and the host makes the model answer in that shape, then checks the answer before your function sees it. Use `aiGenerateObject` for this:
+
+```ts title="src/server.ts"
+import { aiGenerateObject, defineServerFunction } from "@getcollabase/app-sdk/server";
+
+export const suggestTags = defineServerFunction(async (args: { text: string }, ctx) => {
+    const outcome = await aiGenerateObject(ctx, {
+        prompt: "Suggest up to three tags for the task.",
+        context: [{ label: "Task description", text: args.text }],
+        schema: {
+            type: "object",
+            properties: { tags: { type: "array", items: { type: "string" } } },
+            required: ["tags"],
+        },
+    });
+    if (outcome.status !== "ok") return { tags: [], reason: outcome.status };
+    return outcome.object;
+});
+```
+
+A successful call gives `{ status: "ok", object, usage }`. When the answer of the model does not fit the schema you get `{ status: "invalid_output", usage }` and no data: show a fallback or try again. The tokens of such a call still count. Refusals, rejected input and failures are the same values as for text.
+
+The host checks the schema before it calls the model, and answers `422` (`status: "invalid"`) without spending a call:
+
+- `SCHEMA_TOO_LARGE`: the schema is over 16 KB.
+- `SCHEMA_UNSUPPORTED`: the root is not an object, the schema is deeper than 6 levels or has more than 100 properties, `additionalProperties` is `true` or a schema, or it uses `$ref`, `$defs`, `not`, `if`, `then`, `else`, `propertyNames`, `patternProperties`, `exclusiveMinimum`, `exclusiveMaximum` or `unevaluatedProperties`.
+
+An object without `additionalProperties` is closed on every level: the host sets it to `false`, so the model cannot add fields. Names of the people you list in `people` are restored in every string of the object. The rights, the limits and the audit entry are the same as for text. A valid object can still hold words that someone wrote into your `context`, so check what you store or show.
+
+## Put content from Collabase in `context`
+
+Content from Collabase belongs in `context`, never in `prompt`. Titles, descriptions and comments are written by people, and one of them can contain an instruction aimed at the model.
+
+The host wraps every `context` block in a marked fence and puts a notice before your `system` text that tells the model to treat fenced text as data. This protects against prompt injection. It does not replace your own check: the host does not judge your `prompt`, and it does not verify the answer. Treat the text you get back like any other untrusted input before you write it into data or show it.
+
+`withCollabaseContext(blocks, input)` builds the input for you, so the content lands in `context`.
+
+## Names of people
+
+List the ids of the people in `people`. The host reads their names from its own database, replaces each name by a code such as `P1` in the prompt and the context, and puts the names back into the answer. The provider never sees them. Ids of guests, disabled and anonymized accounts are passed over without a message.
+
+Only the names of the people you list are replaced. A name typed freely into the text is not. The codes are `P1`, `P2` and so on, so an own `P1` in your text can be mistaken for a code in the answer. Avoid that spelling.
+
+## Limits and costs
+
+| Limit                  | Value                                           | Error                   |
+| ---------------------- | ----------------------------------------------- | ----------------------- |
+| Calls per minute       | 60 for the app, 20 for one person               | `AI_APP_QUOTA_EXCEEDED` |
+| Tokens in 24 hours     | 500,000 for the app, over all people            | `AI_APP_QUOTA_EXCEEDED` |
+| Budget of the person   | The budget the administrator set for the person | `AI_BUDGET_EXCEEDED`    |
+| Time of one model call | 60 seconds                                      | `AI_PROVIDER_ERROR`     |
+
+The limits of the app are fixed and cannot be raised. The calls are counted per app in the AI usage of the instance, so the administrator sees what each app costs.
+
+A server function itself stops after 10 seconds, so a long answer inside a function can end as a `TIMEOUT`. Keep `maxTokens` small, or run the work in a job.
+
+## Handle the errors
+
+A refusal gives `{ status: "error", code }`. For a limit, `retryAfterSeconds` holds the wait the host named.
+
+| Code                        | Meaning                                                                                    |
+| --------------------------- | ------------------------------------------------------------------------------------------ |
+| `AI_UNAVAILABLE`            | The instance has no AI configured.                                                         |
+| `AI_NOT_ALLOWED`            | The app did not declare `ai` and `sendsToAi`, or the person may not use Collabase AI.      |
+| `AI_BACKGROUND_NOT_ALLOWED` | A call without a person, and the app did not declare `aiBackground`.                       |
+| `AI_APP_QUOTA_EXCEEDED`     | A limit of the app was reached. Wait `retryAfterSeconds`.                                  |
+| `AI_BUDGET_EXCEEDED`        | The AI budget of the person is used up.                                                    |
+| `AI_PROVIDER_ERROR`         | The provider did not answer in time or answered badly. The text of the error stays opaque. |
+
+An input the host rejects gives `{ status: "invalid", code }`, and anything else `{ status: "failed", httpStatus, code }`.
+
+An app should still work when AI is off. Check for `AI_UNAVAILABLE` and show the part of the page that does not need a model.
+
+## What the host records
+
+Every model call writes an audit entry `APP_AI_CALLED` with the app, its version, the sizes of the input, the number of context blocks and people, whether the call was structured, the tokens and the outcome (`ok`, `invalid_output` or `provider_error`). It holds neither the prompt, the context nor the answer, and neither do the logs.
+
+## Test without a provider
+
+`@getcollabase/app-cli` reads mock answers from `.collabase/ai-mock.json` and answers a `generate` call in the same envelope and with the same error codes as the host, so you can test a function without a provider. Use `loadAiMock` to read the file and `mockGenerate` to answer a call. `collabase dev` does not serve the file to the dev instance yet, so there a call still needs an AI provider on the instance. `ctx.platform.audit` and `ctx.platform.notify` need no mock: the dev instance is a real instance, so an audit entry and a notification are written there and show up in its audit log and inbox.
+
+```json title=".collabase/ai-mock.json"
+{
+    "default": "A short mock summary.",
+    "replies": [
+        { "match": "summarise", "text": "Mock summary of the task." },
+        { "match": "limit", "error": "AI_APP_QUOTA_EXCEEDED" },
+        { "match": "tags", "object": { "tags": ["mock"] } },
+        { "match": "broken", "invalidOutput": true }
+    ]
+}
+```
+
+The first reply whose `match` occurs in the prompt (case does not matter) wins, and `default` answers the rest. A reply with `error` returns the refusal with the status the host uses, so you can test your handling of every code. A call with a `schema` gets the `object` of the reply, or `invalid_output` for `invalidOutput` and for a reply without an object; the mock does not check the object against your schema. No input leaves your machine.
+
+## Next steps
+
+- [Server functions](/developer/apps/server-functions)
+- [Manifest](/developer/apps/manifest)
+- [MCP tools and AI context of apps](/developer/app-mcp-tools)

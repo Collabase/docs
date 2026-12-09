@@ -1,0 +1,201 @@
+---
+title: "Queries, reports and exports"
+sidebarTitle: "Queries, reports and exports"
+icon: "filter"
+description: "How an app adds query functions to the query language, a report type to the project reports and an export format to the export menus, all declared in code."
+---
+
+An app can add its own functions to the query language (CQL), a report type to the reports of a project and an export format to the export menus. A person writes a query function in a filter like any other clause, and the filter editor suggests it.
+
+Each entry is one JSON file in the app folder, named after its key, plus a few lines of code. The build reads the files into the manifest, see [One file per entry](/developer/apps/manifest#one-file-per-entry).
+
+| Folder under `src/`          | Code                                         | Result for the person                    |
+| ---------------------------- | -------------------------------------------- | ---------------------------------------- |
+| `query-functions/<key>.json` | `defineQueryFunction` in `src/server.ts`     | A function in the filter editor          |
+| `report-types/<key>.json`    | `defineReportType` in `src/pages/<view>.tsx` | A report in the Reports tab of a project |
+| `export-formats/<key>.json`  | `defineExportFormat` in `src/server.ts`      | A format in the export menus             |
+
+## Query functions
+
+An app declares a query function in its manifest under `queryFunctions`. Each one has a `key`, a title, the kind of object it filters (`TASK` or `PAGE`), up to three arguments and the server function that answers.
+
+The function answers with a list of ids. The ids only narrow the result: Collabase still applies what the person may see, so a function can never add an object the person cannot open.
+
+In a query the function is called by the app slug and the key, joined by a dot. Hyphens in the slug become underscores:
+
+```text
+test_runs.failedRuns("nightly") AND status = "Open"
+```
+
+| Part         | Meaning                                                                                          |
+| ------------ | ------------------------------------------------------------------------------------------------ |
+| `test_runs`  | The slug `test-runs` with underscores                                                            |
+| `failedRuns` | The `key` of the function                                                                        |
+| `"nightly"`  | One argument per declared argument, in order. Text, numbers, dates and `true` or `false` as text |
+
+A query may call at most three app functions. App functions run only in a query that a person starts. Automations, background filters and notifications refuse them. A person starts a query in a list, a count or group, a filter export and in the search API, so an app function works in all of them.
+
+<Note>
+    A slug starts with a letter, so the name of an app function is always readable in the query language. The manifest
+    refuses a slug that starts with a digit, for example `3d-view`.
+</Note>
+
+### Declare and write a query function
+
+```json title="src/query-functions/failedRuns.json"
+{
+    "titleKey": "queries.failedRuns",
+    "entity": "TASK",
+    "args": [{ "name": "suite", "type": "text" }],
+    "fn": "failedRuns"
+}
+```
+
+| Property   | Required | Meaning                                                                                         |
+| ---------- | -------- | ----------------------------------------------------------------------------------------------- |
+| `titleKey` | Yes      | Text key for the title shown in the editor                                                      |
+| `entity`   | Yes      | `TASK` or `PAGE`: the kind of object the ids belong to                                          |
+| `args`     | No       | Up to three arguments, each with a `name` and a `type` of `text`, `number`, `date` or `boolean` |
+| `fn`       | Yes      | The name of the server function that answers                                                    |
+
+The file name is the key, here `failedRuns`, and it is what a person types after the slug. The function receives the arguments by name and answers with the ids:
+
+```ts title="src/server.ts"
+import { defineQueryFunction, unwrap } from "@getcollabase/app-sdk/server";
+
+export const failedRuns = defineQueryFunction(async ({ args }, ctx) => {
+    const suite = String(args.suite);
+    const runs = unwrap(await ctx.platform.collections.list("runs", { limit: 100 }));
+    const ids = runs.items.filter((run) => run.data.suite === suite).map((run) => String(run.data.taskId));
+    return { ids };
+});
+```
+
+Every declared argument is required and none may be added. A `boolean` argument is written `true` or `false` in the query and arrives as a boolean, a `date` arrives as an ISO text. The function runs as the person who started the query. An answer of anything other than `{ ids: string[] }` fails the query.
+
+## In the filter editor
+
+The editor offers a function when a person starts a clause, next to the fields. Typing narrows the list by name, title and app name. A person sees only functions of apps they may use. Apps they cannot open do not appear, not even by name.
+
+## When a function fails
+
+A function that does not answer in time, returns too many results (more than 2,000 ids), is unavailable or reports an error fails the whole query. The list stays empty and the notice names the app and the reason, so a person never mistakes a failure for "no results".
+
+## Report types
+
+A report type adds a report to the Reports tab of a project, next to the built-in ones. Its view is a page of the app that is opened for one project and printed through the browser.
+
+```json title="src/report-types/burn-up.json"
+{
+    "titleKey": "reports.burnUp",
+    "descriptionKey": "reports.burnUpText",
+    "icon": "chart",
+    "view": "burn-up"
+}
+```
+
+`view` is the key of the page that draws the report, and the same key is the name of the page file.
+
+The view is written with `defineReportType` and lives in `src/pages/burn-up.tsx`. The component receives the id of the project and nothing else; read the data through `ctx` or `invoke` with the rights of the person.
+
+```tsx title="src/pages/burn-up.tsx"
+import { Card, Text, defineReportType } from "@getcollabase/app-sdk";
+
+function BurnUp({ projectId }: { projectId: string }) {
+    return (
+        <Card>
+            <Text>{`Burn-up for project ${projectId}`}</Text>
+        </Card>
+    );
+}
+
+export const burnUp = defineReportType({ key: "burn-up", component: BurnUp });
+```
+
+Import the view in `src/index.ts` and hand it to `startPageWorker`, or the report stays empty. A report appears only for a person who may use the app and may see the project, in a space where the app is active. A report is a live view: it has no snapshot.
+
+## Export formats
+
+An export format adds a file format to the export menu of a page, of filter results and of registry objects. The platform reads the rows with the rights of the person and hands them to the function in blocks, so the app never sees a row the person cannot see, and a field a role hides is not in the row.
+
+```json title="src/export-formats/csv-rows.json"
+{
+    "titleKey": "exports.csvRows",
+    "extension": "csv",
+    "mimeType": "text/csv",
+    "sources": ["filterResults", "registryObjects"],
+    "fn": "toCsv"
+}
+```
+
+| Property    | Required | Meaning                                                                                                   |
+| ----------- | -------- | --------------------------------------------------------------------------------------------------------- |
+| `titleKey`  | Yes      | Text key for the label in the menu                                                                        |
+| `extension` | Yes      | One of `csv`, `txt`, `json`, `xml`, `ics`, `pdf`, `xlsx`, `docx`. HTML, SVG and archives are not allowed. |
+| `mimeType`  | Yes      | Must be the type that belongs to the extension, for example `text/csv` for `csv`                          |
+| `sources`   | Yes      | Where the format is offered: `page`, `filterResults`, `registryObjects`                                   |
+| `fn`        | Yes      | The name of the server function                                                                           |
+
+A file type outside the list, or a type that does not fit the extension, fails the build.
+
+### The row contract
+
+The function is called once per block of rows. Its argument is `{ export }`:
+
+| Field    | Meaning                                                                                                         |
+| -------- | --------------------------------------------------------------------------------------------------------------- |
+| `key`    | The key of the format                                                                                           |
+| `source` | `page`, `filterResults` or `registryObjects`                                                                    |
+| `rows`   | The rows of this call, each `{ id, cells }`: the id of the object and its cells by field key, as text or number |
+| `fields` | The columns, each `{ key, label }`, with the label in the language of the person                                |
+| `total`  | The number of rows of the whole export                                                                          |
+| `state`  | What the function answered to the previous call, `null` at the start                                            |
+| `last`   | `true` on the final call                                                                                        |
+
+A call that is not the last answers `{ state }` with a small JSON value to carry to the next call. The last call answers the file as `{ filename, contentBase64 }`. The file name only proposes a name: the extension and type come from the declaration, and a path in the name is dropped. A page exports one row with the cells `title` and `markdown`.
+
+```ts title="src/server.ts"
+import { defineExportFormat, exportTextFile } from "@getcollabase/app-sdk/server";
+
+export const toCsv = defineExportFormat(({ export: call }) => {
+    const header = call.state === null ? [call.fields.map((field) => field.label).join(",")] : [];
+    const lines = call.rows.map((row) => call.fields.map((field) => String(row.cells[field.key] ?? "")).join(","));
+    const text = [...(typeof call.state === "string" ? [call.state] : header), ...lines].join("\n");
+    if (!call.last) return { state: text };
+    return exportTextFile("rows.csv", text);
+});
+```
+
+Keep the state small. Anything that grows with the number of rows belongs in a file of your own and not in the state. A PDF, XLSX or DOCX must start like its type, otherwise the export fails. `exportTextFile` encodes a text as the answer; for a binary file, answer `contentBase64` yourself.
+
+| Limit | Value |
+|---|---|
+| Rows per export | Up to 2,000 in the request, up to 10,000 as a background job, more is refused |
+| Rows read per step | 100, split into calls of about 150 KB of JSON each |
+| One row | 100,000 bytes. A page longer than that is not exported |
+| All rows together | 5 MB. Beyond that the export answers `413` with `EXPORT_TOO_LARGE` |
+| State between two calls | 60,000 bytes |
+| The file | 10 MB, and a file name of up to 100 characters |
+| How long a file of a background job can be downloaded | 1 hour |
+
+A background export runs as a job of the app with the key `export:<format key>`, and an administrator sees it under [Follow background jobs](/admin/app-store#jobs).
+
+## What the build checks
+
+| Rule                                                       | Message                                                                                                               |
+| ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| A declaration has its function                             | `queryFunctions.0.fn: No function named failedRuns is declared`                                                       |
+| A report type has its view page                            | `reportTypes.0.view: No page named burn-up is declared`                                                               |
+| A report view is named by a report type                    | `The report view "burn-up" is not the view of any report type: add src/report-types/<key>.json ...`                   |
+| An export type is on the list and fits its extension       | `exportFormats.0.extension: ...`                                                                                      |
+| The key equals the file name                               | `The key "other" must match the file name "csv-rows".`                                                                |
+| A function has a declaration (a warning)                   | `The function toCsv is built with defineExportFormat but no src/export-formats file names it as its "fn".`            |
+| A function is built with its helper (a warning)            | `The function failedRuns serves a query function but is built with defineServerFunction; use defineQueryFunction ...` |
+| A report view is imported in `src/index.ts` (a warning)    | `The view "burn-up" is not imported in src/index.ts, so the report stays empty.`                                      |
+
+## Related
+
+- [Panels and menu items](/developer/apps/locations)
+- [App manifest](/developer/apps/manifest)
+- [App SDK](/developer/app-sdk)
+- [Developers](/developer/overview)

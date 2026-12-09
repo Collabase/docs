@@ -1,0 +1,70 @@
+---
+title: "Customers, organizations and calendars"
+sidebarTitle: "Customers and calendars"
+description: "Manage the customer directory, work calendars and service gadgets of Service Management through /api/v1."
+---
+
+These routes follow the rights of the person who issued the key. Without the Service Management app every route answers `404`, so the app does not reveal itself. Customers are personal data: a person sees and changes only the customers their service projects reach, a system administrator sees all of them. A body or query parameter a route does not know answers `422`.
+
+<Info>
+    Scopes `service:read` and `service:write`. Locking and anonymizing a customer, deleting an organization, changing or
+    deleting a work calendar and exporting the directory need `service:admin`, which an app never holds and which
+    answers `403` to an app whatever it was granted.
+</Info>
+
+## Customers {#customers}
+
+`GET /api/v1/service-management/customers` lists customers by name, 50 at a time. Pass the `nextCursor` of a page as `cursor` for the next one; `q` searches name and address, `organizationId` narrows to one organization. `POST` creates a customer (`email`, `name`, optional `organizationId` and `projectId` for portal access) or adds access to one that exists; the setup link goes to the customer by mail and never appears in the reply. An app is refused (`403`, `NOT_AVAILABLE_TO_APPS`), because the invitation mail goes to an address the app names. An address of an internal person or a guest is refused without saying which.
+
+`PATCH /api/v1/service-management/customers/{id}` changes `name`, `organizationId` (`null` removes the customer from the organization) or `role` (`MEMBER` or `ORG_ADMIN`). `POST .../customers/{id}/lock` with `{ "locked": true }` locks the customer and ends their sessions, `false` releases them. `POST .../customers/{id}/anonymize` replaces name and address by "(deleted)" and cannot be undone; tickets and comments stay. Both need `service:admin` and a system administrator.
+
+## Organizations {#organizations}
+
+`GET /api/v1/service-management/organizations` lists organizations by name with the same `cursor` and `q`. `POST` creates one (`name`, optional `domains`); a name or domain that is taken answers `409`. `PATCH /api/v1/service-management/organizations/{id}` renames it or replaces its domains. `DELETE` removes an organization without members, needs `service:admin` and answers `409` while it has members.
+
+## Work calendars {#calendars}
+
+`GET /api/v1/service-management/calendars` lists the calendars with their usage and the holiday schemes to choose from. `POST` creates one; week blocks that overlap answer `422`. Calendars are global, so changing one moves the deadlines of every project: `PATCH` and `DELETE` on `/calendars/{id}` need `service:admin` and a system administrator. A calendar an SLA goal uses answers `409` on delete, and the 24/7 calendar can be neither changed nor deleted.
+
+## Exports and gadgets {#exports}
+
+`POST /api/v1/service-management/exports` with `{ "kind": "customers" }` or `{ "kind": "organizations" }` queues the CSV and answers `202` with an `exportId`. The person finds the file in the app. The whole directory needs a system administrator; one organization (`organizationId`) also a project administrator of a service project the organization reaches. The route needs `service:admin`.
+
+`GET /api/v1/service-management/gadgets/sla` returns how many service level goals of the last days were met and missed, and `GET .../gadgets/top-votes` the most voted work items with their count and never the voters. Both read only the service projects the person may open and take an optional `spaceSlug`. `GET /api/v1/service-management/portal-spaces` lists up to 500 spaces the person may read, for choosing the knowledge base of a portal.
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/service-management/customers?q=acme" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "items": [
+            {
+                "id": "clx0cust01",
+                "name": "Alex Example",
+                "email": "alex@example.org",
+                "isDisabled": false,
+                "organization": { "id": "clx0org001", "name": "Example AG" },
+                "role": "MEMBER"
+            }
+        ],
+        "nextCursor": null
+    }
+}
+```
+
+```json 403
+{
+    "error": { "code": "FORBIDDEN", "message": "You cannot manage customers." }
+}
+```
+
+</ResponseExample>

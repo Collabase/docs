@@ -1,0 +1,281 @@
+---
+title: "MCP tools and AI context of apps"
+sidebarTitle: "App tools and AI context"
+icon: "wrench"
+description: "Give AI assistants tools that run server functions of your app, let people confirm every change and feed Collabase AI in a desktop client with app context."
+---
+
+An app can reach AI in two ways. It adds **tools** to the MCP endpoint of Collabase, so that an assistant such as Claude can read the app and propose changes. And it adds **context providers**, so that Collabase AI in the desktop application of the app can use what the app knows. Both run server functions of the app, with the rights of the person, and neither can change anything without that person.
+
+<Note>
+  The platform for apps and clients is in **preview**. Names and limits can change until it is published.
+</Note>
+
+This page covers what an app declares and what happens at run time. The wire protocol of the MCP endpoint is on [Collabase MCP](/developer/mcp) and [MCP tool list](/developer/mcp-tools). The sign-in, sessions and error codes of app clients are on [App clients](/developer/app-clients).
+
+## Declare a tool {#declare-a-tool}
+
+A tool is an entry in `mcpTools` of the manifest. It points to a server function of the app.
+
+```json title="manifest.json"
+{
+  "mcpTools": [
+    {
+      "name": "findNotes",
+      "description": "Find notes by a word in the title.",
+      "inputSchema": {
+        "type": "object",
+        "properties": { "word": { "type": "string" } },
+        "required": ["word"]
+      },
+      "function": "findNotes"
+    },
+    {
+      "name": "createNote",
+      "description": "Create a note.",
+      "inputSchema": {
+        "type": "object",
+        "properties": { "title": { "type": "string" } },
+        "required": ["title"]
+      },
+      "write": true,
+      "function": "prepareNote",
+      "applyFunction": "createNote",
+      "undoFunction": "removeNote"
+    }
+  ]
+}
+```
+
+| Field | Rules |
+| --- | --- |
+| `name` | 1 to 40 characters from `A-Z`, `a-z`, `0-9`, `_` and `-`. It must not contain `__`. Unique in the app. At most 30 tools |
+| `description` | 1 to 500 characters. The assistant reads it to decide when to call the tool |
+| `inputSchema` | A JSON Schema with `type: "object"`, at most 16 KB as JSON |
+| `write` | `false` by default. See [Tools that change data](#write-tools) |
+| `function` | A function declared in `functions` |
+| `applyFunction`, `undoFunction` | Functions declared in `functions`. `applyFunction` is required when `write` is `true`. Neither is allowed on a tool with `write: false`, and `undoFunction` needs a writing tool |
+
+The assistant sees the tool as `<slug>__<name>`, where `<slug>` is the slug of the app. The whole name has at most 64 characters, and the build reports a name that is longer. Because of the prefix a tool never collides with a tool of Collabase.
+
+### When a person sees a tool {#tool-visibility}
+
+The endpoint lists the tools of an app after the tools of Collabase. A tool appears when all of this is true:
+
+- The app is an uploaded app, active and not uninstalled.
+- The person may use the app.
+- The token holds `appclients:read`. A tool with `write: true` also needs `appclients:write`.
+- The input schema can be read. A tool with a schema that cannot be used is left out and logged.
+
+If reading the tools of apps fails, the endpoint still offers the tools of Collabase. A second tool with a name that is already taken is dropped.
+
+## Read tools {#read-tools}
+
+A tool with `write: false` runs its `function` at once. The platform checks the arguments against `inputSchema` first. Arguments over 64 KB, or arguments that do not match the schema, answer a JSON-RPC error `-32602` and the function does not run.
+
+The function runs with the rights of the person for whom the assistant acts. The platform issues a token for the scopes that the administrator confirmed for the app. A person who lost access to the app, or a consent that changed meanwhile, ends the call as `app_unavailable`. The function stops after 10 seconds or 128 MB.
+
+The assistant gets one text result in the MCP answer:
+
+```json title="Success"
+{ "success": true, "result": { "notes": [{ "id": "n1", "title": "Plan" }] } }
+```
+
+The value is whatever the function returned, up to 256 KB as JSON. A failure answers `success: false` and marks the MCP result as an error:
+
+```json title="Failure"
+{ "success": false, "reason": "app_function_failed" }
+```
+
+| `reason` | When |
+| --- | --- |
+| `app_function_failed` | The function threw, ran out of memory or called a host the administrator did not confirm |
+| `app_timeout` | The function ran longer than the limit |
+| `app_unavailable` | The sandbox service is not reachable, the person lost access, or the consent changed |
+| `result_too_large` | The answer is over 256 KB |
+
+The text of an error of the app never reaches the assistant. It stays in the run log of the app.
+
+### Limits {#tool-limits}
+
+| Limit | Value |
+| --- | --- |
+| Calls of tools of one app per person | 60 in 60 seconds, reading and proposing together |
+| Arguments | 64 KB as JSON |
+| Answer | 256 KB as JSON |
+
+A call over the limit does not run. It answers HTTP `429` with a `Retry-After` header and the JSON-RPC error `-32029`. The limit counts per person and app, so a noisy assistant cannot use up what the same person may do through another app.
+
+## Tools that change data {#write-tools}
+
+An assistant never changes data on its own. A tool with `write: true` only **proposes** a change, and the person decides in Collabase.
+
+<Steps>
+  <Step title="The assistant calls the tool">
+    The platform runs `function` with the arguments. This function is a dry run: it changes nothing. It answers a summary and the arguments for the change.
+
+    ```ts title="src/server.ts"
+    export const prepareNote = defineServerFunction(async (args: { title: string }) => ({
+        summary: `Create the note "${args.title}"`,
+        applyArgs: { title: args.title },
+    }));
+    ```
+
+    `summary` is 1 to 500 characters and is what the person reads. `applyArgs` is an object of at most 64 KB. An answer in another shape ends the call as `invalid_proposal`.
+  </Step>
+  <Step title="The platform stores a proposal">
+    It stores the summary and the arguments as a proposal, tells the person, and answers the assistant at once:
+
+    ```json
+    {
+      "success": true,
+      "proposalId": "proposal_1",
+      "status": "pending_confirmation",
+      "message": "The change is proposed. The person has to confirm it in Collabase; nothing has changed yet."
+    }
+    ```
+
+    The description of the tool tells the assistant that it only proposes.
+  </Step>
+  <Step title="The person decides">
+    The person sees the proposal in the list at `/apps/proposals` and in a notification. The notification carries the first 200 characters of the summary and the name of the AI client. See [Notifications](/concepts/notifications). The person confirms or rejects it.
+  </Step>
+  <Step title="The change is applied">
+    A confirmation runs `applyFunction` with `applyArgs`, with the rights of the person who confirmed. The function does the change. It can answer `{ "undo": { ... } }`, an object with the data that the undo needs.
+  </Step>
+</Steps>
+
+A proposal that nobody decides within 24 hours expires and changes nothing. The list shows it as expired at once, and a maintenance job marks it. A decided proposal is kept for 90 days.
+
+### Undo {#undo}
+
+The person can undo a confirmed change when the tool has an `undoFunction` and the apply function answered `undo` data. The platform runs `undoFunction` with that data. If the undo function fails, the change stays confirmed and the person sees the reason, so they can try again.
+
+### The states of a proposal {#proposal-states}
+
+| State | Meaning |
+| --- | --- |
+| `PENDING` | Waits for the person, for at most 24 hours |
+| `CONFIRMED` | The apply function ran |
+| `REJECTED` | The person rejected it. Nothing ran |
+| `EXPIRED` | Nobody decided in time |
+| `FAILED` | The apply function failed, or the tool is no longer declared. The reason is `app_function_failed`, `app_timeout`, `app_unavailable`, `result_too_large`, `tool_unavailable` or `invalid_result` |
+| `UNDONE` | The undo function ran |
+
+`CONFIRMING` and `UNDOING` appear while a decision runs. Two decisions at the same moment run the app function once, and the other one gets `409`.
+
+### The routes of the person {#proposal-routes}
+
+The person works in the Collabase interface, which uses two routes. They are for people who are signed in, not for app clients, and they only reach the proposals of the person who calls.
+
+| Request | Answer |
+| --- | --- |
+| `GET /api/app-proposals?limit=<n>&cursor=<c>` | `{ "data": { "items": [...], "nextCursor": "..." } }`, newest first. An item has `id`, `appId`, `appName`, `tool`, `clientName`, `summary`, `status`, `undoable`, `expiresAt`, `decidedAt` and `createdAt` |
+| `POST /api/app-proposals/<id>/confirm` | `{ "data": { "id": "...", "status": "CONFIRMED", "failure": null } }` |
+| `POST /api/app-proposals/<id>/reject` | The same with `REJECTED` |
+| `POST /api/app-proposals/<id>/undo` | The same with `UNDONE` |
+
+A proposal of another person, an unknown one, and one of an app the person can no longer use answer `404`. A proposal that is not `PENDING` or has expired answers `409` to `confirm` and `reject`. `undo` answers `409` when the proposal is not `CONFIRMED` or the change cannot be undone. An action other than these three answers `422`.
+
+Every step is in the audit log: `APP_PROPOSAL_CREATED`, `APP_PROPOSAL_CONFIRMED`, `APP_PROPOSAL_REJECTED` and `APP_PROPOSAL_UNDONE`. A change made by an apply function is attributed to the app and names the AI client.
+
+## AI context {#ai-context}
+
+A desktop client can offer Collabase AI that knows the app. The client asks the endpoint for an answer and names the context providers of the app that it wants to use. The app gives the context, the platform shows the person its scope, and only then does anything go to the model.
+
+### Declare a provider {#declare-a-provider}
+
+```json title="manifest.json"
+{
+  "permissions": { "capabilities": ["ai"], "sendsToAi": true },
+  "aiContext": [
+    {
+      "name": "openNotes",
+      "function": "openNotes",
+      "description": "The notes the person has open."
+    }
+  ]
+}
+```
+
+| Field | Rules |
+| --- | --- |
+| `name` | A lowercase letter, then letters and digits, at most 40 characters. Unique in the app. At most 10 providers |
+| `function` | A function declared in `functions` |
+| `description` | 1 to 200 characters |
+
+The app also declares the capability `ai` and `sendsToAi: true`, as described in [Use Collabase AI](/developer/ai). Without them the endpoint refuses every call with `AI_NOT_ALLOWED`.
+
+The function of a provider receives the `args` the client sent and answers a list of blocks:
+
+```ts title="src/server.ts"
+export const openNotes = defineServerFunction(async (args: { limit?: number }, ctx) => [
+    { title: "Open notes", text: "Plan the launch\nCall Anna" },
+]);
+```
+
+Each block has a `title` and a `text`. The platform keeps at most 20 blocks, cuts the texts at 32 KB in total and the title at 80 characters. An answer in another shape ends the call with `502`.
+
+### Ask for an answer {#ask-for-an-answer}
+
+The client calls the endpoint with a session, like any other call. The token needs the scope `appclients:read`.
+
+```http request
+POST /api/app-clients/qa.sync/ai/complete
+Authorization: Bearer <token>
+X-Client-Session: sess_1
+Content-Type: application/json
+```
+
+```json title="Body"
+{
+  "messages": [
+    { "role": "user", "content": "Which notes should I do first?" }
+  ],
+  "context": [{ "provider": "openNotes", "args": { "limit": 10 } }],
+  "contextAccepted": true
+}
+```
+
+| Field | Rules |
+| --- | --- |
+| `messages` | 1 to 20 messages of `role` `user` or `assistant`, each up to 8 KB. The last one must be a `user` message |
+| `context` | Optional. Up to 10 providers, each named once. `args` is any JSON up to 16 KB |
+| `contextAccepted` | `true` when the person has seen the scope of the context. See below |
+
+The body is at most 256 KB and a field that is not in the table is refused with `422`. The answer is a stream of plain text with the header `X-AI-Generated: true`. The model has no tools and cannot change anything. Its answer can only describe a change, and the person makes it in the client.
+
+### Show the scope first {#context-accepted}
+
+The context of an app can hold data about people. For that reason the platform never sends it to the model on the first call. A call that names providers and does not set `contextAccepted` to `true` answers `409` with the code `AI_CONTEXT_NOT_ACCEPTED` and the scope:
+
+```json title="Answer"
+{
+  "error": {
+    "code": "AI_CONTEXT_NOT_ACCEPTED",
+    "message": "This call would send context of openNotes (212 bytes) to the AI. Show it to the person and repeat the call with contextAccepted.",
+    "params": { "providers": "openNotes", "bytes": "212" }
+  }
+}
+```
+
+Show the person which providers and how many bytes would go to the AI. After they agree, repeat the call with `contextAccepted: true`. The providers run again for the second call. A call without context does not need the flag.
+
+### What the platform checks {#ai-checks}
+
+The checks run in a fixed order, and each one ends the call before a later one reads anything. The order is the order of the list.
+
+- The app and the person may use Collabase AI. Otherwise the answer is `403` with `AI_NOT_ALLOWED`, or `503` with `AI_UNAVAILABLE` when the instance has no model.
+- The providers run, in parallel, with the rights of the person. A provider that the manifest does not declare answers `422`. A provider that fails answers `502` with `APP_FUNCTION_FAILED`, and one that is not reachable answers `503` with `APP_UNAVAILABLE`.
+- The scope is shown to the person, see above.
+- The limits of AI calls apply: 20 calls per minute for a person, 60 per minute and 500,000 tokens per day for an app, and the budget of the person. A call over a limit answers `429` with `AI_APP_QUOTA_EXCEEDED` or `AI_BUDGET_EXCEEDED`.
+- The context goes to the model as fenced blocks of data in the last message, not as instructions. A notice in the system prompt tells the model to treat them as data.
+
+The audit log gets an entry for the call. When context was sent, a second entry names the providers and the number of bytes, never the context or the messages. The usage appears per app in the AI evaluation.
+
+## Related
+
+- [Collabase MCP](/developer/mcp)
+- [MCP tool list](/developer/mcp-tools)
+- [App clients](/developer/app-clients)
+- [Use Collabase AI](/developer/ai)

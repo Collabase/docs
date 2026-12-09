@@ -1,0 +1,100 @@
+---
+title: "Platform services"
+sidebarTitle: "Platform services"
+icon: "layers"
+description: "Every service a server function reaches through ctx: what it needs declared, the SDK helper that returns a value, the limits and the page that explains it."
+---
+
+A server function receives a `ServerContext`. Besides `api` and `fetch`, it holds the services of the platform. This page is the index: it tells you what each service needs and where its limits are. The calls themselves are explained on the linked pages.
+
+## Overview
+
+| Service                      | Needs declared                                      | Helper that returns a value        | Details                                                                                  |
+| ---------------------------- | --------------------------------------------------- | ---------------------------------- | ---------------------------------------------------------------------------------------- |
+| `ctx.platform.collections`   | A collection in `src/collections.json`              | `unwrap`                           | [Data and settings](/developer/apps/data-and-settings)                                   |
+| `ctx.platform.kv`            | Nothing                                             | `unwrap`                           | [Data and settings](/developer/apps/data-and-settings)                                   |
+| `ctx.platform.settings`      | A settings schema                                   | `unwrap`                           | [Settings per space and project](/developer/apps/data-reference#settings-per-space-and-project) |
+| `ctx.platform.entityProperties` | Nothing                                             | `platformOutcome`                  | [Values on work items, pages and projects](/developer/apps/data-reference#values-on-work-items-pages-and-projects) |
+| `ctx.platform.leases` | A collection | none, read `status` and `body` | Claim a document for one worker: `claim`, `claimNext`, `extend`, `release`, `complete` |
+| `ctx.platform.files` | A file collection | none, read `status` and `body` | The files of the own app: `list`, `bind`, `delete` |
+| `ctx.platform.clients` | A client | none, read `status` and `body` | The signed-in devices of the own app: `list` |
+| `ctx.platform.jobs`          | A job in `src/jobs/`                                | `unwrap`                           | [Background jobs](/developer/apps/connections#background-jobs)                           |
+| `ctx.platform.automation`    | A trigger in `src/triggers/`                        | `emitTrigger`                      | [Start rules with a trigger](/developer/apps/server-functions#start-rules-with-a-trigger) |
+| `ctx.platform.audit`         | Capability `audit`                                  | `recordAudit`                      | [Write an audit entry](/developer/apps/server-functions#write-an-audit-entry)            |
+| `ctx.platform.notify`        | Capability `notify`, and `notify:urgent` for urgent | `sendNotification`, `sendSignal`   | [Tell people](/developer/apps/server-functions#tell-people)                              |
+| `ctx.platform.ai` and `ctx.ai` | Capability `ai` and `sendsToAi`                   | `aiGenerate`, `aiGenerateObject`   | [Use Collabase AI](/developer/ai)                                                        |
+| `ctx.search`                 | Capability `search`, `search:read` and a scope per kind | `searchQuery`, `searchAggregate` | [Search from a function](/developer/apps/data-reference#search-from-a-function)          |
+
+`ctx.ai` and `ctx.platform.ai` are the same call.
+
+## Rights
+
+Every service acts for the person who started the call, or for the account of the app when no person did, as in an event, a job or a webhook. A service never gives more than that person or account may do. The data a service stores belongs to the app, and no other app reaches it.
+
+A call to `audit` or `notify` without the capability answers `403` with the code `CAPABILITY_MISSING`, and a call to AI answers `AI_NOT_ALLOWED`. The build also stops when code uses a capability that the manifest lacks.
+
+## Reading a reply
+
+A call on `ctx.platform` returns the HTTP status and the body of the host. Handle it in one of two ways:
+
+| Way               | Behaviour                                                                                                                                  |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `unwrap(reply)`   | Returns `data` of a successful reply and throws an `AppCallError` with `status`, `code` and `message` for any other one.                   |
+| A helper outcome  | Returns a value: `ok`, `capability_missing`, `invalid` with a code, `rate_limited` or `failed` with the status. It never throws for an answer the host gave. |
+
+## Limits at a glance
+
+| Service      | Limit                                                                                             |
+| ------------ | ------------------------------------------------------------------------------------------------- |
+| Audit        | 20 entries per minute and 5,000 per day, details up to 4 KB                                        |
+| Automation   | 50 trigger reports per second, payload up to 64 KB, a chain of up to 3 app hops                    |
+| Entity properties | A value up to 32 KB, 50,000 values per app. A new key past the limit gets `409` with `QUOTA_EXCEEDED` |
+| Jobs         | 5 running and 100 waiting per app, 24 hours for one job                                            |
+| AI           | 60 calls per minute for the app and 20 for one person, 500,000 tokens in 24 hours for the app      |
+| Notifications | 60 messages per minute for the app                                                                |
+| Search       | At most 100 rows per page                                                                          |
+| Function     | 10 seconds, 128 MB and 256 KB of arguments                                                         |
+
+## Related
+
+- [Server functions](/developer/apps/server-functions)
+- [Events and automation reference](/developer/apps/events-and-automation)
+- [App manifest](/developer/apps/manifest)
+
+## Leases {#leases}
+
+`ctx.platform.leases` lets one worker hold a document for a limited time, so two agents do not do the same job. It needs a collection in the manifest, which the CLI checks in the source. Every method takes one object and returns the reply of the host (`{ status, body }`), so read `status` and `body`, or pass the reply to `unwrap`.
+
+| Method | Arguments | Answer in `data` |
+| --- | --- | --- |
+| `claim` | `documentId`, `owner`, `ttlSeconds` | `{ documentId, epoch }`, or `null` while another owner holds the document |
+| `claimNext` | `collection`, `owner`, `ttlSeconds` | The same for the next waiting job, or `null` when none could be claimed |
+| `extend` | `documentId`, `owner`, `epoch`, `ttlSeconds` | `{ success: true }` |
+| `release` | `documentId`, `owner`, `epoch` | `{ success: true }` |
+| `complete` | `documentId`, `owner`, `epoch`, optional `patch` | `{ success: true }`, and `patch` is merged into the document |
+
+```ts
+const claim = unwrap(await ctx.platform.leases.claimNext({ collection: "exports", owner: "agent-1", ttlSeconds: 60 }));
+if (claim) {
+  // work, then end the lease and write the result in one step
+  await ctx.platform.leases.complete({ ...claim, owner: "agent-1", patch: { status: "DONE" } });
+}
+```
+
+The arguments are checked before anything is sent: an unknown field, such as a time of your own, is refused, so the call throws and nothing reaches the platform. A stale `epoch` answers `409` with `LEASE_LOST`. The epoch, the queue status and the limits are explained on [Files, leases and waiting calls](/developer/app-files-and-leases#leases).
+
+## Files {#files}
+
+`ctx.platform.files` works on the files of the own app. It needs a file collection in the manifest, which the CLI checks in the source. The bytes never pass this call: a client uploads and downloads them in parts, and the function only lists, binds and deletes.
+
+| Method | Arguments | What it does |
+| --- | --- | --- |
+| `list` | Optional `collection`, `documentId`, `cursor`, `limit` (1 to 200) | The `READY` files of the app that the person sees |
+| `bind` | `id`, `documentId` (a string, or `null` to release) | Attaches the file to a document of the app |
+| `delete` | `id` | Deletes the file with its parts |
+
+A file of another app, or one the person may not see, answers `404`. Details and error codes are under [Files from a server function](/developer/app-files-and-leases#files-from-functions).
+
+## Clients {#clients}
+
+`ctx.platform.clients` lists the devices of the own app that are signed in. It needs a client in the manifest, which the CLI checks in the source, and has one method, `list`, with the optional arguments `kind` (`desktop` or `agent`), `online`, `cursor` and `limit` (1 to 200). Each item has `id`, `kind`, `name`, `platform`, `lastSeenAt` and `online`. The list names no person. See [Connected devices](/developer/app-files-and-leases#presence).

@@ -1,0 +1,22 @@
+---
+title: "Lookups and sidebar"
+description: "Saved views, trash, duplicates, sharing audiences and the sidebar of the CRM."
+---
+
+All reads need the `crm:read` scope and follow the CRM roles of the token owner. Query parameters that are not listed answer `422`.
+
+| Request                                       | Returns                                                                                                             |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/v1/crm/saved-views?typeKey=`        | The saved views the token owner may open, of one type when `typeKey` is given.                                      |
+| `GET /api/v1/crm/trash?typeKey=&cursor=`      | The deleted records of the types the token owner may delete, a page at a time. Emptying the trash stays in the app. |
+| `GET /api/v1/crm/duplicates?typeKey=&cursor=` | One page of records of the type that look like the same company or person. Merging stays in the app.                |
+| `GET /api/v1/crm/lists/audience?q=`           | People and groups a list can be shared with. Only someone who may create lists asks.                                |
+| `GET /api/v1/crm/notes/audience?q=`           | People and groups a note can be shared with.                                                                        |
+| `GET /api/v1/crm/navigation`                  | The entries of the CRM sidebar the roles allow.                                                                     |
+
+`q` is up to 100 characters. `typeKey` is the key of a record type, for example `company`.
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/crm/duplicates?typeKey=company" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```

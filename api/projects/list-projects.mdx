@@ -1,0 +1,92 @@
+---
+title: "List all projects"
+description: "The projects the owner of the key may open, one page at a time."
+api: "GET /api/v1/projects"
+---
+
+<Info>
+    Scope `projects:read`. The key acts as the person who issued it: a private project appears only for its members, and
+    only spaces where that person may view work items count. The scope only narrows what the owner may do, it never adds
+    rights.
+</Info>
+
+## Query parameters {#query}
+
+<ParamField query="spaceId" type="string">
+    Only the projects of this space. A space the owner cannot see, or that does not exist, gives an empty list.
+</ParamField>
+
+<ParamField query="limit" type="integer">
+    Rows per page, from `1` to `100`. A larger value is cut down to `100`. Default `20`.
+</ParamField>
+
+<ParamField query="cursor" type="string">
+    The `nextCursor` of the previous page. Leave it out for the first page. A value the API did not hand out answers
+    `422`.
+</ParamField>
+
+## Response {#response}
+
+Projects come newest first. Archived and completed projects are part of the list; the `status` field lets you filter them on your side.
+
+<ResponseField name="data.items" type="object[]" required>
+    One entry per project: `id`, `slug`, `key`, `name`, `icon`, `spaceId`, `isPrivate`, `status` (`DRAFT`, `ACTIVE`,
+    `ON_HOLD`, `COMPLETED` or `CANCELLED`) and `createdAt` (ISO 8601). Description, members and rights are not part of
+    the list.
+</ResponseField>
+
+<ResponseField name="data.nextCursor" type="string | null" required>
+    Pass it as `cursor` to read the next page. `null` on the last page.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/projects?spaceId=clx0space01&limit=2" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "items": [
+            {
+                "id": "clx0proj02",
+                "slug": "website-relaunch",
+                "key": "WEB",
+                "name": "Website relaunch",
+                "icon": "🌐",
+                "spaceId": "clx0space01",
+                "isPrivate": false,
+                "status": "ACTIVE",
+                "createdAt": "2026-11-05T09:00:00.000Z"
+            }
+        ],
+        "nextCursor": null
+    }
+}
+```
+
+```json 401
+{
+    "error": { "code": "UNAUTHENTICATED", "message": "Invalid, expired or missing credentials." }
+}
+```
+
+```json 403
+{
+    "error": { "code": "INSUFFICIENT_SCOPE", "message": "This token lacks the scope \"projects:read\"." }
+}
+```
+
+```json 422
+{
+    "error": { "code": "VALIDATION_ERROR", "message": "Invalid cursor" }
+}
+```
+
+</ResponseExample>

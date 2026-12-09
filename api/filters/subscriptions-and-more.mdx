@@ -1,0 +1,31 @@
+---
+title: "Stars, hand-over, usage, subscriptions and list columns"
+description: "Star a filter, hand it to another person, see where it is used, subscribe to a digest of it and save the columns of a list."
+---
+
+These calls extend the [Saved filters API](/api/filters/overview) and run as the person who issued the token. A filter that person may not read answers `404 NOT_FOUND`.
+
+<Info>
+    Reading needs `filters:read`, every other call `filters:write`. The calls on `/api/v1/search/subscriptions/{id}` and
+    `/api/v1/search/views/{viewKey}` are the person's own settings and use `me:read` and `me:write`, which apps never hold. Calls marked "never an app" answer `403 NOT_AVAILABLE_TO_APPS` to an app token.
+</Info>
+
+## Calls {#calls}
+
+| Call                                         | Description                                                                                                         |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `PUT /api/v1/filters/{id}/favorite`          | Stars the filter for the token owner alone. It needs only the right to read it. Repeating it changes nothing.       |
+| `DELETE /api/v1/filters/{id}/favorite`       | Removes the star.                                                                                                   |
+| `POST /api/v1/filters/{id}/owner`            | Hands the filter to a person who can read it already, body `{ "userId" }`. Owner or administrator, never an app.    |
+| `GET /api/v1/filters/{id}/usage`             | How many quick filters and subscriptions use the filter. Owner only.                                                |
+| `GET /api/v1/filters/{id}/subscriptions`     | The own subscription to the filter and those of the groups the person manages.                                      |
+| `POST /api/v1/filters/{id}/subscriptions`    | Subscribes the person or a group to a digest by mail. Never an app, because it sends mail.                          |
+| `PATCH /api/v1/search/subscriptions/{id}`    | Changes frequency, weekday, hour or time zone of a subscription. Never an app.                                      |
+| `DELETE /api/v1/search/subscriptions/{id}`   | Ends a subscription. Never an app.                                                                                  |
+| `GET /api/v1/filters/share-targets`          | Groups, spaces or projects the person may share a filter with, by name. Query: `kind`, `q`. Never an app.           |
+| `GET /api/v1/search/views/{viewKey}`         | The columns the person chose for a list, or `null`.                                                                 |
+| `PUT /api/v1/search/views/{viewKey}`         | Saves the columns, body `{ "columns": [{ "key" }] }`. An empty list resets them to the default.                     |
+
+## Subscriptions {#subscriptions}
+
+A subscription is a daily or weekly digest of the filter. The body is `{ "target": "self" | { "groupId" }, "frequency": "DAILY" | "WEEKLY", "weekday": 1-7, "hour": 0-23, "timezone": "Europe/Zurich" }`. A weekly subscription names its weekday and a daily one does not. A second subscription of the same audience answers `409 CONFLICT`. A subscription that is not the person's to see answers `404`. Unsubscribing with the token from a digest mail is a page for people and is not part of the API.

@@ -1,0 +1,35 @@
+---
+title: "List the entries of a list"
+description: "Read the records on a CRM list with their cell values."
+api: "GET /api/v1/crm/lists/{id}/entries"
+---
+
+Returns one page of the entries of a list the token owner may open. Records the CRM roles hide are left out, and so are fields the roles hide.
+
+<Info>Scope `crm:read`.</Info>
+
+## Query parameters
+
+<ParamField query="cursor" type="string">
+    The `nextCursor` of the previous page.
+</ParamField>
+<ParamField query="limit" type="number" default="50">
+    1 to 200; more is cut down to 200.
+</ParamField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/crm/lists/LIST_ID/entries?limit=50" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{ "data": { "items": [], "nextCursor": null } }
+```
+
+</ResponseExample>

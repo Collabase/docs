@@ -1,0 +1,98 @@
+---
+title: "Events and automation reference"
+sidebarTitle: "Events and automation"
+icon: "workflow"
+description: "The event catalog an app can subscribe to, who receives an event, how echoes and chains are stopped, and how triggers and actions appear as a plug in Studio."
+---
+
+[Connections of an app](/developer/apps/connections) shows how to declare an event, a trigger and an action. This page is the reference behind it: what the catalog holds, which rules decide who gets an event, and what the automation sees of an app.
+
+## Event catalog
+
+An app can subscribe to these eight event types and no others. The build refuses any other type.
+
+| Event type                      | Object | Has a space | Payload fields                                                                   |
+| ------------------------------- | ------ | ----------- | -------------------------------------------------------------------------------- |
+| `collabase.task.created`        | Task   | Yes         | `taskId`, `taskKey`, `title`, `priority`, `projectId`, `assigneeId`, `source`    |
+| `collabase.task.assigned`       | Task   | Yes         | `taskId`, `taskKey`, `title`, `assigneeId`, `projectId`                          |
+| `collabase.task.status_changed` | Task   | Yes         | `taskId`, `taskKey`, `title`, `oldStatusId`, `newStatusId`, `projectId`          |
+| `collabase.page.created`        | Page   | Yes         | `pageId`, `title`, `spaceId`, `type`, `authorId`                                 |
+| `collabase.page.updated`        | Page   | Yes         | `pageId`, `title`, `spaceId`, `authorId`, `changedFields`                        |
+| `collabase.page.deleted`        | Page   | Yes         | `pageId`, `title`, `spaceId`, `permanent`                                        |
+| `collabase.comment.created`     | Comment | Yes        | `commentId`, `entityKind`, `entityId`, `authorId`, `excerpt`, `mentionedUserIds` |
+| `collabase.user.anonymized`     | None   | No          | `userId`                                                                         |
+
+Every field that is not in the table is cut before the event leaves Collabase, and a value that is not plain JSON is dropped. The payload of one event is at most 200 KB, so that the whole call stays under the 256 KB limit of a server function.
+
+## Subscribe
+
+A subscription is one file in `src/events/` with the `type` and an optional `filter`. An app holds at most one subscription per type, and the build refuses a repeated type. A filter holds the lists `projectKeys` and `taskTypes`, up to 50 values each. A list that the event has no fact for does not match.
+
+An app that subscribes must export `onEvent`. See [Platform events](/developer/apps/connections#platform-events) for the arguments the function receives.
+
+## Audience
+
+Collabase decides per app and per object whether an event is delivered. All of these must hold, and they are checked again before every try.
+
+| Check        | Rule                                                                                                                                  |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
+| Subscription | The app is active, subscribed to the type, and the filter matches.                                                                    |
+| Space        | An event with a space reaches the app only when it is switched on in that space (people who manage the Space do this in the Space settings, see [App Store](/admin/app-store#space-activation)). An event without a space and without an object (`collabase.user.anonymized`) needs no switch. |
+| Visibility   | The app user must see the object. After a deletion the event still arrives, but without `title`.                                       |
+| Echo         | An app never receives an event that it caused itself.                                                                                 |
+| Depth        | An event that rose from a chain of more than three app hops reaches no app.                                                           |
+| Size         | Arguments over 256 KB drop the event.                                                                                                 |
+
+An event that fails a check is dropped and the run log of the app names the reason, for example `SPACE_INACTIVE`, `NOT_VISIBLE` or `EVENT_TOO_LARGE`. See [Build, package and logs](/developer/apps/build-and-package#read-the-run-log).
+
+### Echo and depth
+
+A trigger report carries the app as its origin and a hop count: the count of the event or action that led to the call, plus one. The rules that run from the report pass the origin on to the events they cause. The app that caused an event does not receive it, and a chain of more than three hops starts nothing: a trigger report beyond it is answered with `422`, and an event beyond it reaches no app. This is how a loop between apps ends.
+
+## Delivery and bulk events
+
+| Detail            | Value                                                                                                                           |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Tries             | 5, the first one included, with a pause that starts at 2 seconds and doubles                                                    |
+| Rate              | 600 events per minute and app. The rest waits and does not use up a try.                                                        |
+| Same event id     | Every try carries the id of the event, so store it and skip a repeat                                                            |
+| Bulk              | A batch of more than 100 items becomes one event per app with `bulk: true`, `count`, `entityType` and up to 100 `entityIds`     |
+| Queue             | The queue needs Redis. An instance without it delivers no event.                                                                |
+
+The id of a bulk event is the id of its first item with the suffix `.bulk`. A bulk event has no `entity`.
+
+## Automation
+
+An uploaded app that declares triggers or actions appears in [Studio](/automation/overview) as a plug named `app.<appId>`, with the version of the manifest. The texts come from the language files of the app, and a text that is not translated falls back to English.
+
+| Part    | In Studio                                                                              | Source                                  |
+| ------- | -------------------------------------------------------------------------------------- | --------------------------------------- |
+| Trigger | A trigger of the plug. Its event type is `app.<appId>.<key>`.                          | `src/triggers/<key>.json`, `emitTrigger` |
+| Action  | A step of the plug. Its input fields are the properties of the step.                   | `src/actions/<key>.json`, `onAction`     |
+
+### Triggers
+
+`emitTrigger` reports a trigger and `ctx.platform.automation.emit` is the same call. The limits are 64 KB of payload, 50 reports per second and app, and an `idempotencyKey` that reports once. The payload must match the declared `output`. See [Start rules with a trigger](/developer/apps/server-functions#start-rules-with-a-trigger) for the answers.
+
+### Actions
+
+A step runs `onAction` as the app user, for the service account of the workspace. The call stops after 10 seconds or 128 MB, and its arguments are at most 256 KB. A failed step carries one of these codes, and the retry setting of the step repeats it like any other step.
+
+| Code                           | Status | Meaning                                                              |
+| ------------------------------ | ------ | -------------------------------------------------------------------- |
+| `APP_INACTIVE`                 | 409    | The app platform is off, or the app is not installed or switched off |
+| `APP_ACTION_REMOVED`           | 404    | The active version no longer has the action                          |
+| `APP_ACCESS_DENIED`            | 403    | The account of the automation may not use the app                    |
+| `APP_ACTION_INPUT_TOO_LARGE`   | 422    | The input is over 256 KB                                             |
+| `APP_ACTION_UNAVAILABLE`       | 503    | The code of the app or the sandbox service is not available          |
+| `APP_ACTION_TIMEOUT`           | 504    | The action ran into its time limit                                   |
+| `APP_ACTION_BAD_RESULT`        | 502    | The result is not JSON or does not match the declared `output`       |
+| `APP_ACTION_FAILED`            | 502    | The function threw an error                                          |
+
+Each action call is a run of the kind `ACTION` in the run log of the app.
+
+## Related
+
+- [Connections of an app](/developer/apps/connections)
+- [Platform services](/developer/apps/platform-services)
+- [Server functions](/developer/apps/server-functions)

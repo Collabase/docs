@@ -1,0 +1,66 @@
+---
+title: "Search link targets"
+description: "Find the projects, work items and portfolios a link may point at, or turn stored ids into labels."
+api: "GET /api/v1/references"
+---
+
+Use this call to let a person pick the target of a link, or to show a stored id as a readable label.
+Pass either `target` or `ids`, never both.
+
+<Info>
+    Scope `search:read`, plus the scope of the kind: `projects:read` for `PROJECT`, `tasks:read` for `TASK` and
+    `portfolios:read` for `PORTFOLIO`. Only what the token owner may open is returned.
+</Info>
+
+## Query parameters
+
+<ParamField query="target" type="string">
+    `PROJECT`, `TASK` or `PORTFOLIO`. Searches by name or key and returns at most 20 results.
+</ParamField>
+<ParamField query="q" type="string">
+    The text to search for, up to 200 characters. Only with `target`.
+</ParamField>
+<ParamField query="ids" type="string">
+    Comma separated ids or keys, up to 100. Returns labels for those the token owner may open. Values of a kind your
+    token has no scope for are left out.
+</ParamField>
+
+## Response
+
+<ResponseField name="data.items" type="array" required>
+    Each item has `id`, `target`, `label`, `context` (the project or space name) and `href`.
+</ResponseField>
+
+| Status | Code                 | When                                                                         |
+| ------ | -------------------- | ---------------------------------------------------------------------------- |
+| `403`  | `INSUFFICIENT_SCOPE` | The token lacks the scope of the target kind.                                |
+| `422`  | `VALIDATION_ERROR`   | Neither or both of `target` and `ids` were sent, or a value is out of range. |
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/references?target=TASK&q=export" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "items": [
+            {
+                "id": "7c0f6a7e-52f4-4d6c-9a43-0d0f0b5b1f10",
+                "target": "TASK",
+                "label": "REQ-12 Export as PDF",
+                "context": "Reporting",
+                "href": "/docs/projects/reporting/tasks/REQ-12"
+            }
+        ]
+    }
+}
+```
+
+</ResponseExample>

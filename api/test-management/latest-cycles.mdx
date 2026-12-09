@@ -1,0 +1,33 @@
+---
+title: "Latest cycles"
+description: "The newest test cycle of each test project the token owner may read."
+api: "GET /api/v1/test-management/latest-cycles"
+---
+
+Returns one entry per test project, the cycle that changed last with its result counters. At most 8 projects are returned. A project the token owner may not read never appears.
+
+<Info>The token needs the `tests:read` scope.</Info>
+
+## Response
+
+<ResponseField name="data" type="array" required>
+    Each entry has `projectId`, `projectName`, `spaceSlug`, `keyPrefix` and `cycle`. The cycle holds `name`, `passed`,
+    `failed`, `blocked`, `skipped` and `total`, and is `null` for a project without a cycle.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/test-management/latest-cycles" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{ "data": [] }
+```
+
+</ResponseExample>

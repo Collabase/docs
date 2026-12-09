@@ -1,0 +1,100 @@
+---
+title: "App data and platform reference"
+sidebarTitle: "Data reference"
+icon: "database-zap"
+description: "Collections in the global search, values on work items, pages and projects, settings per space and project, search from a function and export, with limits."
+---
+
+[App data and settings](/developer/apps/data-and-settings) covers collections, the key-value store and global settings. This page adds the parts that connect app data to the rest of Collabase.
+
+## Collections in the global search
+
+Mark a collection searchable and its documents appear as their own tab in the global search, for people who may use the app.
+
+```json title="src/collections.json"
+[
+    {
+        "name": "notes",
+        "searchable": { "title": "title", "text": "body" },
+        "fields": [
+            { "name": "title", "type": "text", "indexed": true },
+            { "name": "body", "type": "text", "searchable": true }
+        ]
+    }
+]
+```
+
+| Property                | Meaning                                                                                                 |
+| ----------------------- | ------------------------------------------------------------------------------------------------------- |
+| `searchable.title`      | The text field shown as the title of a hit. It must be the first indexed text field of the collection.  |
+| `searchable.text`       | A text field shown below the title. It is found by the search only when it is also marked `searchable`. |
+| `searchable` on a field | Feeds the text the search matches. Only a `text` field can be marked, at most 5 per collection.         |
+
+The text of the marked fields is cut at 8 KB per document. The search kind is named `app:<appId>:<collection>`, and a hit leads to the page of the app. A collection whose title is not its first indexed text field is left out of the search and the build reports it.
+
+A document is found only by a person who may use the app. A document that you bound to an object with `spaceId` or `entity` when you created it is found only by a person who may see that object.
+
+## Values on work items, pages and projects
+
+`ctx.platform.entityProperties` keeps one JSON value per key on a work item, page or project of Collabase. The value belongs to your app, and no other app reaches it.
+
+```ts
+await ctx.platform.entityProperties.put("TASK", taskId, "rank", { value: 3 });
+const reply = await ctx.platform.entityProperties.get("TASK", taskId, "rank");
+await ctx.platform.entityProperties.delete("TASK", taskId, "rank");
+```
+
+| Detail         | Value                                                                                  |
+| -------------- | -------------------------------------------------------------------------------------- |
+| Object types   | `TASK`, `PAGE` and `PROJECT`. Any other type is refused with `422`.                    |
+| Key            | 1 to 200 characters: letters, digits and `: . _ -`                                     |
+| Value          | Up to 32 KB as JSON                                                                    |
+| Read           | The person must see the object. `get` answers `null` for a key without a value.        |
+| Write, delete  | The person must also be allowed to edit the object, otherwise the answer is `403`.     |
+| Hidden objects | An object the person may not see, one in the trash and an unknown id all answer `404`. |
+
+An object that lies in no space reads as missing, and the account of the app reaches only objects in spaces where the app is active. Values are removed when the object is deleted for good.
+
+## Settings per space and project
+
+Next to `src/settings/global.json` the manifest accepts `space.json` and `project.json` with the same schema format. Collabase draws a form for each from the schema.
+
+| Level   | File                        | Edited by                                                                                                 |
+| ------- | --------------------------- | --------------------------------------------------------------------------------------------------------- |
+| Global  | `src/settings/global.json`  | An administrator, on the settings page of the app                                                         |
+| Space   | `src/settings/space.json`   | People who manage the space, in the group **Apps** of the space settings, for an app that is active there |
+| Project | `src/settings/project.json` | People who may change the project settings, in the group **Apps** of the project settings                 |
+
+`ctx.platform.settings.get()` returns the merged values. When the function was called from a space or a project, the values of those levels override the global ones per field, with the project before the space before the global value. Only the fields that the schema of the level declares are overridden. Secrets merge the same way.
+
+## Search from a function
+
+An app with the capability `search` can search with the rights of the person who runs the function. Besides `search:read` it needs the scope of each kind it searches: `tasks:read` for `task`, `docs:read` for `page`, `projects:read` for `project` and `portfolio`, `registry:read` for `registryObject` and `registryType`, and `tests:read` for `testCase`, `testCycle` and `rtmCase`.
+
+```ts
+import { searchQuery } from "@getcollabase/app-sdk/server";
+
+const outcome = await searchQuery(ctx, {
+    entity: "task",
+    cqlText: 'priority = "high" AND status != "Done"',
+    limit: 20,
+});
+if (outcome.status === "ok") {
+    const { items, nextCursor } = outcome.value;
+}
+```
+
+`cqlText` is the query language of the search, see [Search API](/api/search/overview). `searchAggregate` counts, sums or groups, and `ctx.search.suggest` returns at most five hits per kind for a typed text. A reply is a value: `ok`, `insufficient_scope` with the missing scope, `invalid` with a code for a query the host could not run, or `failed` with the status. Each page holds at most 100 rows.
+
+## Export
+
+| What                           | Where                                                                                                                   |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
+| All data of an uploaded app    | An administrator downloads one ZIP file in the **Data** tab of the app: `export.json` with the records and the uploaded files next to it, see [App Store](/admin/app-store#export-data). |
+| Your own file format for lists | Declare an export format, see [Queries, reports and exports](/developer/queries-reports-exports#export-formats).        |
+
+## Related
+
+- [App data and settings](/developer/apps/data-and-settings)
+- [Server functions](/developer/apps/server-functions)
+- [Entry points of an app](/developer/apps/entry-points)

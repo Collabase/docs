@@ -1,0 +1,78 @@
+---
+title: "Project costs API"
+sidebarTitle: "Costs"
+description: "Read the budget and the booked costs of a project and book, change or remove a cost through /api/v1."
+---
+
+Costs are money, so they follow their own rights. Seeing the work of a project is not enough to see what it costs: the person who issued the key needs the finance view right of the space to read, and the budget right to book or change. A project the person cannot open answers `404` whatever their finance role.
+
+<Info>
+    Reading needs `finance:read`, booking, changing and removing need `finance:write`. Every call answers `404` while
+    the costs module is off. Amounts are never written to the server log.
+</Info>
+
+## Budget and forecast {#summary}
+
+`GET /api/v1/projects/{projectId}/costs`
+
+Returns the plan, the actual figure, the remaining budget and the forecast at completion, with the split by work item and cost type. A figure is `null` when it cannot be priced, which is not the same as zero.
+
+## List the booked costs {#entries}
+
+`GET /api/v1/projects/{projectId}/costs/entries`
+
+Returns `data.items` and `data.total`, newest first, for the costs booked on the project itself. Costs of single work items are part of the budget but not of this list.
+
+<ParamField query="page" type="integer">
+    The page, from 1.
+</ParamField>
+<ParamField query="pageSize" type="integer">
+    Entries per page, 25 by default and at most 100. Any other parameter answers `422`.
+</ParamField>
+
+## Book a cost {#book}
+
+`POST /api/v1/projects/{projectId}/costs` answers `201` with the cost.
+
+<ParamField body="description" type="string" required>
+    What was paid, up to 300 characters.
+</ParamField>
+<ParamField body="amount" type="number" required>
+    The amount per unit.
+</ParamField>
+<ParamField body="currency" type="string" required>
+    Three letters, for example `CHF`.
+</ParamField>
+<ParamField body="incurredOn" type="string" required>
+    The date of the cost.
+</ParamField>
+<ParamField body="quantity" type="number">
+    The number of units, `1` by default.
+</ParamField>
+<ParamField body="kind" type="string">
+    `ACTUAL` (default) or `PLANNED` for a budget line still to come.
+</ParamField>
+<ParamField body="costTypeId" type="string">
+    A cost type of the instance.
+</ParamField>
+
+A field that is not listed, `taskId` included, answers `422`: this route only writes costs of the project itself.
+
+## Change or remove a cost {#change}
+
+`PATCH /api/v1/projects/{projectId}/costs/{costId}` takes any of the fields above. `DELETE` on the same path answers `200` with `{ "data": { "success": true } }`. A cost of a work item or of another project answers `404`. Both are recorded in the audit log.
+
+## Roll-up over all projects {#dashboard}
+
+`GET /api/v1/costs` adds up every project whose costs the person may see. Narrow it with `from` and `to` (both or neither), `spaceId`, `projectId`, `portfolioId` and `costTypeId`. The answer carries `truncated: true` when the number of projects scanned hit its cap.
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/projects/clx0proj01/costs" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{ "description": "Licence", "amount": 480, "currency": "CHF", "incurredOn": "2026-12-01" }'
+```
+
+</RequestExample>

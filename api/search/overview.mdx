@@ -10,13 +10,13 @@ The Search API runs the same searches as the Search page, for the person who iss
 
 A search needs two things: `search:read`, and the scope of the **kind of object** it searches.
 
-| Kind (`entity`) | Also needs |
-|---|---|
-| `task` (work items) | `tasks:read` |
-| `page` | `docs:read` |
-| `project`, `portfolio` | `projects:read` |
-| `registryObject`, `registryType` | `registry:read` |
-| `testCase`, `testRun`, `testPlan`, `testSuite`, `rtmCase` | `tests:read` |
+| Kind (`entity`)                                           | Also needs      |
+| --------------------------------------------------------- | --------------- |
+| `task` (work items)                                       | `tasks:read`    |
+| `page`                                                    | `docs:read`     |
+| `project`, `portfolio`                                    | `projects:read` |
+| `registryObject`, `registryType`                          | `registry:read` |
+| `testCase`, `testRun`, `testPlan`, `testSuite`, `rtmCase` | `tests:read`    |
 
 A token without the scope of the kind receives `403 INSUFFICIENT_SCOPE` and no data. The scope only opens the door: what you find is still limited by what the token owner may see, so a work item of a private project is never in the answer.
 
@@ -24,11 +24,12 @@ Existing tokens do not get the new scopes automatically. Issue a new token under
 
 ## Endpoints
 
-| Endpoint | Does |
-|---|---|
-| [Search](/api/search/search) | A page of results for a query |
-| [Aggregate](/api/search/aggregate) | The count, sum or average of a query, grouped by up to two fields |
-| [List fields](/api/search/fields) | The fields you may use on a kind of object, with your custom fields |
+| Endpoint                                                              | Does                                                                                          |
+| --------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| [Search](/api/search/search)                                          | A page of results for a query                                                                 |
+| [Aggregate](/api/search/aggregate)                                    | The count, sum or average of a query, grouped by up to two fields                             |
+| [List fields](/api/search/fields)                                     | The fields you may use on a kind of object, with your custom fields                           |
+| [Suggestions, values and exports](/api/search/suggest-values-exports) | Suggestions for typed text, the values of a field, CSV exports and a query from a description |
 
 ## Conventions
 

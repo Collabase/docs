@@ -1,0 +1,50 @@
+---
+title: "Time entries"
+sidebarTitle: "Time entries"
+description: "List, book, read, change and remove single time entries through /api/v1."
+---
+
+A time entry books a span of time on a work item, a project or a team. The rights are those of the app:
+the token owner books on work items and projects they may book on, and a locked timesheet period refuses a
+change with `403`.
+
+<Info>
+    Reading needs `time:read`, booking, changing and removing need `time:write`.
+</Info>
+
+## List {#list}
+
+`GET /api/v1/time-entries?from=&to=&projectId=` returns the token owner's entries. A system administrator may
+add `userId`.
+
+## Book time {#create}
+
+`POST /api/v1/time-entries` answers `201` with the entry.
+
+<ParamField body="startTime" type="string" required>ISO 8601 start.</ParamField>
+<ParamField body="endTime" type="string" required>ISO 8601 end.</ParamField>
+<ParamField body="taskId" type="string | null">Work item the time belongs to.</ParamField>
+<ParamField body="projectId" type="string | null">Project, when there is no work item.</ParamField>
+<ParamField body="teamId" type="string | null">Team the time is booked for.</ParamField>
+<ParamField body="accountId" type="string | null">Time account.</ParamField>
+<ParamField body="billable" type="boolean" default="true">Whether the time is billable.</ParamField>
+<ParamField body="billablePercent" type="number" default="100">Share that is billable.</ParamField>
+<ParamField body="description" type="string | null">Up to 2,000 characters.</ParamField>
+<ParamField body="userId" type="string">Books for another person; needs the right to book their time.</ParamField>
+
+## One entry {#entry}
+
+`GET /api/v1/time-entries/{id}` returns one of the token owner's own entries. `PATCH` takes any field of the
+booking above, `DELETE` removes the entry. The owner may change an entry while the period is open; a reviewer
+with the right to edit any entry may also change a locked one.
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/time-entries" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{ "taskId": "tsk_1", "startTime": "2026-12-08T09:00:00Z", "endTime": "2026-12-08T10:30:00Z" }'
+```
+
+</RequestExample>

@@ -1,0 +1,59 @@
+---
+title: "Project scenarios"
+sidebarTitle: "Scenarios"
+description: "Try changes to dates, estimates and assignees in a scenario, review them against the live plan and adopt them through /api/v1."
+---
+
+A scenario holds overrides of dates, estimates and assignees without touching a work item. Adopting it writes the chosen overrides into the live plan. The calls act for the person who issued the key and never go beyond what that person may do in the project.
+
+<Info>
+    Reading needs the scope `projects:read`; creating, changing and adopting need `projects:write` and, for the person,
+    the right to edit work items of the project. Adopting changes only the items the person may change; the others come
+    back as skipped. A project the person cannot open answers `404`.
+</Info>
+
+## List and read {#read}
+
+- `GET /api/v1/projects/{projectId}/scenarios` returns `data.items`: open scenarios first, then the most recently closed ones, at most 30. The list takes no query parameters; an unknown one answers `422`.
+- `GET /api/v1/projects/{projectId}/scenarios/{scenarioId}` returns the scenario with its overrides. `removedCount` is a number only for people who manage the project, otherwise `null`.
+
+## Open and change a scenario {#write}
+
+`POST /api/v1/projects/{projectId}/scenarios` answers `201`.
+
+<ParamField body="name" type="string" required>
+    The name, up to 120 characters.
+</ParamField>
+<ParamField body="description" type="string">
+    An optional description, up to 2000 characters.
+</ParamField>
+
+A project keeps at most 10 open scenarios; one more answers `409 SCENARIO_LIMIT_REACHED`.
+
+`PATCH /api/v1/projects/{projectId}/scenarios/{scenarioId}` changes `name` or `description`, or discards the scenario with `"status": "DISCARDED"`. A closed scenario answers `409`.
+
+## Set overrides {#changes}
+
+`PUT /api/v1/projects/{projectId}/scenarios/{scenarioId}/changes` sets up to 500 overrides at once and answers `data.items` with the overrides now in the scenario.
+
+<ParamField body="changes" type="array" required>
+    Each entry names exactly one of `taskId` and `milestoneId`, a `field` (`START`, `DUE`, `ESTIMATE`, `ASSIGNEE` or
+    `MILESTONE_DUE`) and a `value`. `MILESTONE_DUE` belongs to a milestone, every other field to a work item.
+</ParamField>
+
+## Review and adopt {#adopt}
+
+`GET /api/v1/projects/{projectId}/scenarios/{scenarioId}/review` shows for every override the base value, the current value, the proposed value and a `state`, so you can see what adopting would do before anything is written.
+
+`POST /api/v1/projects/{projectId}/scenarios/{scenarioId}/adopt` writes the overrides named in `changeIds` (at most 500) into the live plan and answers `{ "data": { "adopted": 2, "skipped": 1 } }`. Set `acceptBaseChanged` to adopt overrides whose base value moved since the scenario was made.
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/projects/clx0proj01/scenarios" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{ "name": "Release one week later" }'
+```
+
+</RequestExample>

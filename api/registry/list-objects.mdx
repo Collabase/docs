@@ -1,0 +1,80 @@
+---
+title: "List registry objects"
+description: "The objects of a schema or of one object type, newest first."
+api: "GET /api/v1/registry/schemas/{schemaId}/objects"
+---
+
+<Info>
+    Scope `registry:read`. Only objects of schemas the owner of the key may open are listed; any other schema answers
+    `404`. The same list for one type is `GET /api/v1/registry/schemas/{schemaId}/{typeId}/objects`, which takes the
+    same query parameters except `typeId`.
+</Info>
+
+## Query parameters {#query}
+
+<ParamField query="typeId" type="string">
+    Only objects of this object type. A type of another schema answers `404`.
+</ParamField>
+
+<ParamField query="search" type="string">
+    Only objects whose label contains this text, ignoring case. Between 1 and 200 characters.
+</ParamField>
+
+<ParamField query="limit" type="integer">
+    Rows per page, from `1` to `100`. A larger value is cut down to `100`. Default `20`.
+</ParamField>
+
+<ParamField query="cursor" type="string">
+    The `nextCursor` of the previous page. A value the API did not hand out answers `422`.
+</ParamField>
+
+## Response {#response}
+
+<ResponseField name="data.items" type="object[]" required>
+    One entry per object: `id`, `objectTypeId`, `objectKey`, `label`, `createdAt`, `updatedAt` and `fieldValues`, a list
+    of `customFieldId`, `name`, `type` and `value`.
+</ResponseField>
+
+<ResponseField name="data.nextCursor" type="string | null" required>
+    Pass it as `cursor` to read the next page. `null` on the last page.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/registry/schemas/clx0schema1/objects?typeId=clx0type01&limit=2" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "items": [
+            {
+                "id": "clx0object1",
+                "objectTypeId": "clx0type01",
+                "objectKey": "LAP-12",
+                "label": "Laptop 12",
+                "createdAt": "2026-11-07T08:00:00.000Z",
+                "updatedAt": "2026-11-07T08:00:00.000Z",
+                "fieldValues": [
+                    { "customFieldId": "clx0field01", "name": "Serial number", "type": "TEXT", "value": "SN-1234" }
+                ]
+            }
+        ],
+        "nextCursor": null
+    }
+}
+```
+
+```json 422
+{
+    "error": { "code": "VALIDATION_ERROR", "message": "Invalid cursor" }
+}
+```
+
+</ResponseExample>

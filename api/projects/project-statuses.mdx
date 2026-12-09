@@ -1,0 +1,58 @@
+---
+title: "Project statuses"
+sidebarTitle: "Statuses and workflow usage"
+description: "Read the statuses a project follows and check what a move to another workflow would leave behind."
+---
+
+Statuses belong to the global workflows, so a project has no calls to add or change them. To give a project
+other statuses, move it to another workflow in the administration.
+
+<Info>Scope `projects:read`. A project the person who issued the key cannot open answers `404`.</Info>
+
+## List the statuses {#list}
+
+`GET /api/v1/projects/{projectId}/statuses`
+
+Returns `data.items`: the statuses of the workflow the project follows, in board order. A project without a workflow returns an empty list. The call takes no query parameters; an unknown one answers `422`.
+
+<ResponseField name="data.items[].id" type="string" required>
+    The status.
+</ResponseField>
+<ResponseField name="data.items[].name" type="string" required>
+    The name shown on the board.
+</ResponseField>
+<ResponseField name="data.items[].color" type="string" required>
+    The color name.
+</ResponseField>
+<ResponseField name="data.items[].category" type="string" required>
+    The category that reports and automations rely on, such as `TODO`, `IN_PROGRESS` or `DONE`.
+</ResponseField>
+<ResponseField name="data.items[].order" type="number" required>
+    The position within the category.
+</ResponseField>
+
+## Check the effect of a workflow change {#usage}
+
+`GET /api/v1/projects/{projectId}/workflow-usage?newWorkflowId=`
+
+Counts, per status, the work items that carry a status the new workflow does not have. Nothing is changed.
+
+<ParamField query="newWorkflowId" type="string" required>
+    The workflow the project would move to.
+</ParamField>
+
+<ResponseField name="data.usedStatuses[]" type="object[]" required>
+    `id`, `name`, `color` and `count` of each status that would be left behind.
+</ResponseField>
+<ResponseField name="data.totalTasks" type="number" required>
+    The sum of the counts.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/projects/clx0proj01/statuses" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>

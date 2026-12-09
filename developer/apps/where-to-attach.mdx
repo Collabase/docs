@@ -1,0 +1,112 @@
+---
+title: "Where can I attach"
+sidebarTitle: "Where can I attach"
+icon: "plug"
+description: "Every place where an app can show itself in the interface and every event, call and schedule that starts its server code, with the limits of each."
+---
+
+An app attaches in two ways. In the interface it adds a window, a panel, a menu entry or a tile that a person opens. On the server it declares code that Collabase starts: a function, an event handler, a job, a webhook, a query function, a report or an export. Both are declared as files in the app folder, and the build reads them into the [manifest](/developer/apps/manifest).
+
+The tables below come from the code of the platform. For the objects an app may read and change once it runs, see [What can my app read and change](/developer/apps/read-and-change).
+
+## In the interface
+
+### Places on objects
+
+A place is a spot on an object of Collabase. The list is closed: a folder name outside it fails the build. A panel needs a view next to its declaration, a menu or bar entry runs a target when someone clicks it.
+
+{/* app-capabilities:places:start */}
+
+| Place | Object | Entry | Limit |
+|---|---|---|---|
+| `page.panel` | Page | Panel | 10 panels per app |
+| `project.panel` | Project | Panel | 10 panels per app |
+| `registryObject.panel` | Registry object | Panel | 10 panels per app |
+| `space.panel` | Space | Panel | 10 panels per app |
+| `task.menu` | Work item | Menu entry | 5 per place, 20 menu and bar entries per app |
+| `page.menu` | Page | Menu entry | 5 per place, 20 menu and bar entries per app |
+| `project.menu` | Project | Menu entry | 5 per place, 20 menu and bar entries per app |
+| `registryObject.menu` | Registry object | Menu entry | 5 per place, 20 menu and bar entries per app |
+| `task.bar` | Work item | Action bar button | 2 per place, 20 menu and bar entries per app |
+| `page.bar` | Page | Action bar button | 2 per place, 20 menu and bar entries per app |
+| `registryObject.bar` | Registry object | Action bar button | 2 per place, 20 menu and bar entries per app |
+| `task.panel` | Work item | Task panel, declared as `taskPanels` | 5 panels per app |
+
+{/* app-capabilities:places:end */}
+
+An entry appears only for a person who may use the app and may see the object. Where the object belongs to a space, the app must also be active in that space. The app receives the kind and the id of the object, never its title, and reads everything else with the rights of the person. A menu or bar entry has `requires` set to `view` or `edit`, and it targets a `function`, a `page` or a `panel`. Panels, menu entries and their build checks are described in [Panels and menu items](/developer/apps/locations).
+
+### Windows, tiles and forms
+
+The other entry points of the interface are not places on an object.
+
+{/* app-capabilities:interface:start */}
+
+| Field | Declared in | Most entries | What it is | Page |
+|---|---|---|---|---|
+| `pages` | `definePage` and `package.json` | 20 | Pages of the app, each with its own entry in the app drawer | [Details](/developer/apps/entry-points#pages) |
+| `taskPanels` | `src/panels/<key>.json` | 5 | A panel on the work item that opens a page of the app | [Details](/developer/apps/entry-points#work-item-panel) |
+| `panels` | `src/panels/<place>/<key>.json` | 10 | A panel on a page, project, registry object or space | [Details](/developer/apps/locations#declare-a-panel) |
+| `menuItems` | `src/menu-items/<place>/<key>.json` | 20 | A menu or action bar entry on an object | [Details](/developer/apps/locations#declare-a-menu-or-action-bar-entry) |
+| `gadgets` | `src/gadgets/<key>.json` | 10 | A tile for a dashboard or the cockpit of a space | [Details](/developer/apps/entry-points#gadgets) |
+
+{/* app-capabilities:interface:end */}
+
+Pages, the work item panel and gadgets are described in [Entry points of an app](/developer/apps/entry-points). Settings come in three levels. An administrator edits the global form on the settings page of the app, people who manage a space edit the space form, and people who may change the project settings edit the project form. See [Settings per space and project](/developer/apps/data-reference#settings-per-space-and-project).
+
+A page that serves as the work item panel, and any other page opened for an object, reads the ids of that object with `useObjectIds()` from `@getcollabase/app-sdk`. It returns `taskId`, `projectId`, `pageId`, `spaceId` or `registryObjectId`, whichever the window has. The host hands them over before the first render and they do not change while the window is open, so it is a plain getter and never triggers a render. The sample app `packages/app-sdk/examples/capability-tour` uses it in `src/pages/task-ideas.tsx`.
+
+What a page or panel draws is up to you, within the [CollaKit elements](/developer/collakit-elements). A page cannot use anything else: the build refuses an unknown element and a stylesheet.
+
+## On the server
+
+Server entry points are code that Collabase starts. Every one of them is a server function, so the limits of a [server function](/developer/apps/server-functions) hold: 10 seconds, 128 MB and 256 KB of arguments.
+
+{/* app-capabilities:server:start */}
+
+| Field | Declared in | Most entries | What it is | Page |
+|---|---|---|---|---|
+| `functions` | `src/server.ts` | 50 | Server functions that pages, menus and handlers call | [Details](/developer/apps/server-functions#write-a-function) |
+| `events` | `src/events/<name>.json` | 20 | A subscription to an event of the platform | [Details](/developer/apps/connections#platform-events) |
+| `triggers` | `src/triggers/<key>.json` | 20 | A trigger that starts rules in Studio | [Details](/developer/apps/connections#automation-triggers) |
+| `actions` | `src/actions/<key>.json` | 30 | A step that rules in Studio can run in the app | [Details](/developer/apps/connections#automation-actions) |
+| `webhooks` | `src/webhooks/<key>.json` | 10 | An address an external system calls | [Details](/developer/apps/webhooks#declare-a-webhook) |
+| `jobs` | `src/jobs/<key>.json` | 20 | Work that runs in segments, on a schedule or on demand | [Details](/developer/apps/connections#background-jobs) |
+| `queryFunctions` | `src/query-functions/<key>.json` | 10 | A function the query language can call | [Details](/developer/queries-reports-exports#query-functions) |
+| `reportTypes` | `src/report-types/<key>.json` | 5 | A report type in the project reports | [Details](/developer/queries-reports-exports#report-types) |
+| `exportFormats` | `src/export-formats/<key>.json` | 5 | A file format in the export menus | [Details](/developer/queries-reports-exports#export-formats) |
+
+{/* app-capabilities:server:end */}
+
+### What starts the code, and for whom
+
+| Entry | Function it calls | Runs as |
+| --- | --- | --- |
+| A call from a page with `invoke` | The function you name | The person who opened the page |
+| A menu or bar entry with a `function` target | The function the target names | The person who clicked |
+| A query function in a filter | The function the declaration names | The person who started the query |
+| A platform event | `onEvent` | The app user |
+| A webhook call | `onWebhook` | The app user |
+| An automation step | `onAction` | The app user |
+| A background job | The function the job names | The app user |
+
+The app user is the account the app has in the instance. An event reaches the app only when this account may see the object and the app is switched on in the space of the object. See [Platform services](/developer/apps/platform-services#rights) for how a service decides which rights apply.
+
+### What your code receives
+
+| Entry | Argument | Described on |
+| --- | --- | --- |
+| Panel on an object | `entity` with `kind` and `id` | [Panels and menu items](/developer/apps/locations#declare-a-panel) |
+| Menu or bar entry | The place and the kind and id of the object | [Panels and menu items](/developer/apps/locations#declare-a-menu-or-action-bar-entry) |
+| Event | `event` with `id`, `type`, `attempt`, `payload` and more | [Connections of an app](/developer/apps/connections#platform-events) |
+| Webhook | `webhook` with `key`, `deliveryId`, `body` and more | [Incoming webhooks for apps](/developer/apps/webhooks#read-the-call-in-onwebhook) |
+| Automation step | `action`, `input` and `run` | [Connections of an app](/developer/apps/connections#automation-actions) |
+| Job segment | `job` with `id`, `key`, `attempt`, `segmentId`, `checkpoint` and `args` | [Connections of an app](/developer/apps/connections#background-jobs) |
+| Query function | `args` by name | [Queries, reports and exports](/developer/queries-reports-exports#query-functions) |
+| Export format | `export` with `rows`, `fields`, `state` and `last` | [Queries, reports and exports](/developer/queries-reports-exports#the-row-contract) |
+
+## Next steps
+
+- [What can I build](/developer/apps/what-can-i-build)
+- [What is not possible](/developer/apps/not-possible)
+- [Recipes](/developer/apps/recipes)

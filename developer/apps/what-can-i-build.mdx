@@ -1,0 +1,95 @@
+---
+title: "What can I build"
+sidebarTitle: "What can I build"
+icon: "blocks"
+description: "The services an app can use besides its pages: stored data, search, live updates, files, AI, notifications, automation and calls to the outside."
+---
+
+A page draws a window and a server function does the work. Between the two, the platform offers services so you do not build them yourself. This page lists them by what you want to do, with what you must declare and the page that explains the call.
+
+The elements a page draws with are listed on [CollaKit elements](/developer/collakit-elements), and the live gallery shows each one in light and dark mode. This page covers everything else.
+
+## What you can do
+
+| You want to | Use | Declare | Page |
+| --- | --- | --- | --- |
+| Keep documents of your own | `ctx.platform.collections` | A collection in `src/collections.json` | [App data and settings](/developer/apps/data-and-settings#collections) |
+| Keep a small value, with an expiry if you like | `ctx.platform.kv` | Nothing | [App data and settings](/developer/apps/data-and-settings#key-value-store) |
+| Let administrators, spaces and projects configure the app | `ctx.platform.settings` | A schema in `src/settings/` | [App data and settings](/developer/apps/data-and-settings#settings) |
+| Keep a value on a work item, page or project | `ctx.platform.entityProperties` | Nothing | [Values on work items, pages and projects](/developer/apps/data-reference#values-on-work-items-pages-and-projects) |
+| Make your documents appear in the global search | A searchable collection | `searchable` in `src/collections.json` | [Collections in the global search](/developer/apps/data-reference#collections-in-the-global-search) |
+| Search the objects of Collabase | `ctx.search` | Capability `search` and one scope per kind | [Search from a function](/developer/search) |
+| Add your own function to the query language | A query function | `src/query-functions/` | [Queries, reports and exports](/developer/queries-reports-exports#query-functions) |
+| Add a report or an export format | A report type or an export format | `src/report-types/`, `src/export-formats/` | [Queries, reports and exports](/developer/queries-reports-exports) |
+| Run long work, on a schedule or on demand | `ctx.platform.jobs` | `src/jobs/<key>.json` | [Background jobs](/developer/apps/connections#background-jobs) |
+| Use the AI of the instance | `ctx.ai` | Capability `ai` and `sendsToAi` | [Use Collabase AI](/developer/ai) |
+| Tell people, or tell an open window to reload | `ctx.platform.notify` | Capability `notify` | [Tell people](/developer/apps/server-functions#tell-people) |
+| Write an entry into the audit log | `ctx.platform.audit` | Capability `audit` | [Write an audit entry](/developer/apps/server-functions#write-an-audit-entry) |
+| React to something that happened in Collabase | `onEvent` | A subscription in `src/events/` | [Platform events](/developer/apps/connections#platform-events) |
+| Receive data from an external system | `onWebhook` | `src/webhooks/<key>.json` | [Incoming webhooks for apps](/developer/apps/webhooks) |
+| Call an external system | `ctx.fetch` | Hosts in `permissions.hosts`, confirmed by an administrator | [Reach an external host](/developer/apps/server-functions#reach-an-external-host) |
+| Start or extend rules in Studio | Triggers and actions | `src/triggers/`, `src/actions/` | [Connections of an app](/developer/apps/connections#automation-triggers) |
+| Read or change objects of Collabase | `ctx.api` | An area in `permissions.reads` or `writes` | [What can my app read and change](/developer/apps/read-and-change) |
+| Serve a desktop app or an AI agent | Client endpoints and MCP tools | `clients`, `clientEndpoints`, `mcpTools` | [App clients](/developer/app-clients) |
+
+The limits of each service are collected in [Platform services](/developer/apps/platform-services#limits-at-a-glance). The sample app `packages/app-sdk/examples/capability-tour` uses every service once, and its README lists which file shows which feature.
+
+## Keep a window current
+
+A window of your app does not refresh itself. Two calls tell it when to read again. Neither carries data: the callback only says that something changed, and the page then reads with the usual functions and the rights of the person.
+
+| Call | Who triggers it | Topic |
+| --- | --- | --- |
+| `useWatch(topic, onChange)` | The host, when what the person reads under the topic changed | `collection:<name>` for one of your collections, `job:<id>` for one of your jobs |
+| `useSignal(topic, onSignal)` | Your server code, with `sendSignal` | A name you choose |
+
+```ts
+import { useWatch } from "@getcollabase/app-sdk";
+
+const stop = useWatch("collection:notes", () => reload());
+// later: stop();
+```
+
+A window watches at most 10 topics. `useWatch` returns a function that stops listening, and the host stops asking once no topic is left. While the tab is in front, the host checks about every 5 seconds, and about every 30 seconds while it is hidden, so a change can take that long to show. If the host answers that the app or a topic does not exist, the window stops asking. `useWatch` and `useSignal` are plain functions that subscribe and return a function that stops listening, although their names start with `use`. The lint rule for React hooks refuses a call inside an effect, so the sample app imports them under another name (`import { useWatch as watchTopic }`). `useSignal` and `sendSignal` are described under [Tell people](/developer/apps/server-functions#react-to-a-signal-in-a-page).
+
+### Read data in a page
+
+A page reaches collections, the key-value store and the settings only through a server function, which reads them with `ctx.platform`. Two React hooks are the page side of that call:
+
+| Hook | What it does |
+| --- | --- |
+| `useServerData(fn, args, { schema, watch? })` | Calls the function with `invoke`, checks the answer with the schema and returns `{ status, data, error, reload }`. `status` is `loading`, `error` or `ready`. A topic in `watch` reads the data again when it changes. |
+| `useCollectionData(fn, collection, args, schema)` | `useServerData` that watches `collection:<collection>`. |
+
+```tsx
+import { useCollectionData } from "@getcollabase/app-sdk";
+import { z } from "zod";
+
+const notes = z.array(z.object({ id: z.string(), text: z.string() }));
+
+function Notes() {
+  const result = useCollectionData("listNotes", "notes", null, notes);
+  if (result.status !== "ready") return null;
+  return result.data.map((note) => <Text key={note.id}>{note.text}</Text>);
+}
+```
+
+The sample app shows both: `useWatch` in `src/pages/ideas.tsx`, `useSignal` in `src/pages/home.tsx` and `sendSignal` in `announcePopular` in `src/functions/platform-effects.ts`.
+
+## Files
+
+The platform has no file store of its own for pages. Files reach an app in three ways.
+
+- **Attachments of Collabase.** The area `attachments` lets an app list, read, upload and delete the files of pages and work items, and browse the Documents area, with the rights of the person. See [Files API](/api/attachments/overview).
+- **Exports.** An export format answers a file, up to 10 MB, and the host offers it for download. See [Queries, reports and exports](/developer/queries-reports-exports#export-formats).
+- **Files of a client.** A desktop app or agent that belongs to the app stores files in a file collection the manifest declares. See [App clients](/developer/app-clients#files).
+
+## Your own account and your own data
+
+Everything an app stores belongs to the app, and another app cannot read it. An administrator can download all data of an uploaded app as one JSON file, see [App Store](/admin/app-store#export-data). The code that Collabase starts without a person, such as events, webhooks, jobs and automation steps, runs as the account the app has in the instance, see [Where can I attach](/developer/apps/where-to-attach#what-starts-the-code-and-for-whom).
+
+## Next steps
+
+- [What can my app read and change](/developer/apps/read-and-change)
+- [What is not possible](/developer/apps/not-possible)
+- [Recipes](/developer/apps/recipes)

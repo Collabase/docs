@@ -1,0 +1,84 @@
+---
+title: "What can my app read and change"
+sidebarTitle: "Read and change"
+icon: "shield-check"
+description: "Every API area an app can declare, the objects it covers and how many endpoints read, create, change and delete, with the rules that decide a call."
+---
+
+An app reaches the objects of Collabase through the REST API, from a server function with `ctx.api`. Which objects it may reach is decided by two things that must both allow the call: the areas the app declares, and the rights of the person who runs the function.
+
+## How a call is decided
+
+- **The app declares areas.** `permissions.reads` and `permissions.writes` of the [manifest](/developer/apps/manifest#permissions) name API areas, at most 30 each. An administrator sees them in full before the app is activated, and the app never gets more than the administrator confirmed. An area that the manifest leaves out answers `403`. A `write` covers `read` of the same area.
+- **The person decides what is visible.** A call from a page, a menu entry or a query function runs with the rights of the person who started it. The app never has more rights than that person. A person who may not use the app, or a space the app is not switched on in, answers `404`.
+- **Events, webhooks, jobs and automation steps** run as the account the app has in the instance. That account reaches only what its own memberships and the confirmed areas allow.
+- **No area gives `admin`.** An app reads and writes, and it never administers. The endpoints that need an `admin` level are not open to apps.
+- **Some endpoints refuse apps at run time.** They answer `403` with the code `NOT_AVAILABLE_TO_APPS`, whatever the app declared. See [What is not possible](/developer/apps/not-possible#endpoints-that-refuse-apps).
+- **A rate limit holds for the app.** An app may make 1,200 calls per minute through its token. A call beyond that answers `429` with `Retry-After`.
+
+A search also needs the scope of each kind it searches, see [Search from a function](/developer/search).
+
+## Areas an app can declare
+
+Each row is one area of `/api/v1` that an app can declare. The count columns say how many endpoints the area guards: **Reads** are `GET` endpoints, **Creates or runs** are `POST` endpoints, **Changes** are `PUT` and `PATCH` endpoints and **Deletes** are `DELETE` endpoints. A `POST` may also run a query or an action instead of creating an object. Endpoints that need `admin` and endpoints that refuse apps are not counted. **Endpoint groups** show the first words of the paths, with ids left out, so `/tasks/comments` stands for the comments of a work item.
+
+{/* app-capabilities:scopes:start */}
+
+| Area | Levels | Reads | Creates or runs | Changes | Deletes | Endpoint groups |
+|---|---|---|---|---|---|---|
+| `spaces` | `read` | 14 | 0 | 0 | 0 | `/spaces`, `/spaces/cockpit`, `/spaces/custom-fields`, `/spaces/field-collections`, `/spaces/groups` and 8 more |
+| `projects` | `read`, `write` | 32 | 19 | 15 | 9 | `/labels/search`, `/project-templates`, `/project-templates/project-fields`, `/projects`, `/projects/baselines` and 22 more |
+| `tasks` | `read`, `write` | 20 | 13 | 6 | 5 | `/spaces/tasks`, `/tasks`, `/tasks/attachment-policy`, `/tasks/bulk`, `/tasks/cascade-status` and 19 more |
+| `comments` | `read`, `write` | 1 | 3 | 2 | 1 | `/tasks/comments` |
+| `attachments` | `read`, `write` | 8 | 4 | 2 | 2 | `/attachments`, `/attachments/preview`, `/attachments/text`, `/documents/attachments`, `/documents/folders` and 3 more |
+| `time` | `read`, `write` | 9 | 4 | 2 | 3 | `/absences`, `/projects/time-summary`, `/time-accounts`, `/time-entries`, `/time-entries/work-items` and 5 more |
+| `finance` | `read`, `write` | 4 | 2 | 2 | 2 | `/costs`, `/projects/costs`, `/tasks/costs` |
+| `sprints` | `read`, `write` | 4 | 2 | 2 | 1 | `/projects/sprints` |
+| `boards` | `read`, `write` | 0 | 0 | 0 | 0 | None |
+| `docs` | `read`, `write` | 16 | 17 | 5 | 4 | `/export/markdown`, `/import/docx`, `/page-templates`, `/page-templates/instantiate`, `/pages` and 17 more |
+| `tests` | `read`, `write` | 38 | 42 | 10 | 7 | `/test-management/analyses`, `/test-management/cases`, `/test-management/cycles`, `/test-management/evidence`, `/test-management/executions` and 11 more |
+| `blog` | `read`, `write` | 1 | 1 | 0 | 1 | `/spaces/subscribe` |
+| `registry` | `read`, `write` | 11 | 7 | 4 | 3 | `/registry/schemas` |
+| `intranet` | `read`, `write` | 5 | 4 | 2 | 2 | `/intranet/birthdays`, `/intranet/config`, `/intranet/events`, `/intranet/news`, `/intranet/quick-links` |
+| `automation` | `read`, `write` | 16 | 9 | 2 | 1 | `/automation/connections`, `/automation/flows`, `/automation/plugs`, `/automation/runs`, `/automation/templates` and 1 more |
+| `meetings` | `read`, `write` | 16 | 44 | 9 | 8 | `/meetings`, `/meetings/agenda`, `/meetings/attendance`, `/meetings/backlog`, `/meetings/cancel` and 24 more |
+| `filters` | `read`, `write` | 6 | 1 | 3 | 2 | `/filters`, `/filters/favorite`, `/filters/results`, `/filters/shares`, `/filters/subscriptions` and 1 more |
+| `dashboards` | `read`, `write` | 9 | 8 | 6 | 4 | `/dashboard/assigned-tasks`, `/dashboard/task-stats`, `/dashboards`, `/dashboards/controller-values`, `/dashboards/data` and 5 more |
+| `notifications` | `read`, `write` | 2 | 1 | 0 | 0 | `/notifications`, `/notifications/count`, `/notifications/state` |
+| `crm` | `read`, `write` | 27 | 14 | 10 | 13 | `/crm/duplicates`, `/crm/external-targets`, `/crm/files`, `/crm/lists`, `/crm/meeting-briefings` and 8 more |
+| `reports` | `read` | 3 | 1 | 0 | 0 | `/time-entries/report`, `/time-report-configs`, `/time-report-configs/run` |
+| `search` | `read` | 5 | 2 | 0 | 0 | `/graph`, `/references`, `/search`, `/search/aggregate`, `/search/fields` and 2 more |
+| `groups` | `read` | 1 | 0 | 0 | 0 | `/groups` |
+| `capture` | `read` | 2 | 0 | 0 | 0 | `/capture/recordings`, `/meetings/transcript` |
+| `roadmaps` | `read`, `write` | 14 | 12 | 11 | 8 | `/roadmaps`, `/roadmaps/convert-targets`, `/roadmaps/initiatives`, `/roadmaps/lanes`, `/roadmaps/link-targets` and 7 more |
+| `portfolios` | `read`, `write` | 9 | 4 | 5 | 1 | `/portfolios`, `/portfolios/board`, `/portfolios/gantt`, `/portfolios/health`, `/portfolios/overview` and 3 more |
+| `capacity` | `read`, `write` | 4 | 1 | 1 | 1 | `/capacity`, `/capacity/allocations`, `/capacity/assignable`, `/capacity/team` |
+| `service` | `read`, `write` | 20 | 8 | 10 | 3 | `/projects/service`, `/service-management/calendars`, `/service-management/customers`, `/service-management/gadgets`, `/service-management/organizations` and 5 more |
+| `activity` | `read` | 2 | 1 | 0 | 0 | `/activity/recent`, `/activity/team`, `/activity/track` |
+
+{/* app-capabilities:scopes:end */}
+
+The area `boards` is reserved and guards no endpoint yet, so an app that declares it reaches nothing.
+
+An area holds more than its name says: the area `docs` covers pages, and the area `tests` covers Test Management. The [API reference](/api/introduction) describes the endpoints by topic, and the OpenAPI document at `/api/v1/openapi.json` lists every endpoint with the scope it needs.
+
+## Call the endpoints
+
+A server function calls an endpoint with `ctx.api.request`, with `createApiClient` for a path you write yourself, or with `createApiClients` for one typed client per area. See [Call the API](/developer/apps/server-functions#call-the-api) and [Typed API clients](/developer/api-clients). The recipe [Create and change objects](/developer/apps/recipes#create-and-change-objects) shows a complete call.
+
+```ts
+import { createApiClients, defineServerFunction } from "@getcollabase/app-sdk/server";
+
+export const openTasks = defineServerFunction(async (args: { projectId: string }, ctx) => {
+    const api = createApiClients(ctx);
+    return api.tasks.list({ projectId: args.projectId });
+});
+```
+
+Declare `tasks` in `permissions.reads` for this function, or the build stops.
+
+## Next steps
+
+- [What is not possible](/developer/apps/not-possible)
+- [Recipes](/developer/apps/recipes)
+- [API reference](/api/introduction)

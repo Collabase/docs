@@ -1,0 +1,73 @@
+---
+title: "Upload a file"
+description: "Attach a file to a page, a work item or the Documents area of a space."
+api: "POST /api/v1/attachments"
+---
+
+Stores a file and returns its description. The request is `multipart/form-data`.
+
+<Info>
+    Scope `attachments:write`. The token owner needs the right to upload attachments in the space and must be able to
+    open the page or work item. Without a page or work item the file lands in the Documents area of the space.
+</Info>
+
+## Body fields
+
+<ParamField body="file" type="file" required>
+    The file, at most 25 MB.
+</ParamField>
+<ParamField body="spaceId" type="string" required>
+    The space.
+</ParamField>
+<ParamField body="pageId" type="string">
+    The page to attach it to. Send at most one of `pageId` and `taskId`.
+</ParamField>
+<ParamField body="taskId" type="string">
+    The work item to attach it to.
+</ParamField>
+
+## Response
+
+`201` with the description of the file, as in [List files](/api/attachments/list-attachments).
+
+| Status | Code                   | When                                                                                                |
+| ------ | ---------------------- | --------------------------------------------------------------------------------------------------- |
+| `403`  | `FORBIDDEN`            | The token owner may not upload in this space.                                                       |
+| `403`  | `ATTACHMENTS_DISABLED` | The work item's project has attachments switched off.                                               |
+| `404`  | `NOT_FOUND`            | The page or work item does not exist, lives in another space, or is not visible to the token owner. |
+| `413`  | `FILE_TOO_LARGE`       | The request is declared far above the limit.                                                        |
+| `422`  | `FILE_TOO_LARGE`       | The file is over 25 MB.                                                                             |
+| `422`  | `VALIDATION_ERROR`     | A field is missing, unknown, or both `pageId` and `taskId` are sent.                                |
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/attachments" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -F "file=@requirements.pdf" \
+  -F "spaceId=cm3space01" \
+  -F "taskId=cm3task0001"
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 201
+{
+    "data": {
+        "id": "7c0f6a7e-52f4-4d6c-9a43-0d0f0b5b1f10",
+        "filename": "requirements.pdf",
+        "mimeType": "application/pdf",
+        "size": 183204,
+        "spaceId": "cm3space01",
+        "pageId": null,
+        "taskId": "cm3task0001",
+        "authorId": "cm3user0001",
+        "createdAt": "2026-12-01T09:12:44.000Z",
+        "url": "/api/v1/attachments/7c0f6a7e-52f4-4d6c-9a43-0d0f0b5b1f10"
+    }
+}
+```
+
+</ResponseExample>

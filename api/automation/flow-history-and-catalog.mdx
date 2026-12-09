@@ -1,0 +1,44 @@
+---
+title: "Flow history, catalog and analytics"
+description: "Read the versions, export and run output of a flow, the templates and plugs, the releases, analytics and audit trail of a workspace, and copy or restore a flow."
+---
+
+These calls extend the [Studio API](/api/automation/overview). They use the same tokens and errors, run as the person who issued the token and never do more than that person may. A flow or run the person cannot see answers `404`.
+
+<Info>
+    Reading needs `automation:read`, changing `automation:write`. Analytics and the audit trail need `automation:admin`,
+    which an app never holds. Stopping runs across workspaces is not available to apps and answers `403
+    NOT_AVAILABLE_TO_APPS`. Connection values, variables and the Git connection stay out of the API.
+</Info>
+
+## Calls {#calls}
+
+| Call                                                                  | Scope | Description                                                                                                   |
+| --------------------------------------------------------------------- | ----- | ------------------------------------------------------------------------------------------------------------- |
+| `GET /api/v1/automation/flows/{flowId}/versions`                      | read  | The published versions, newest first, with a cursor.                                                          |
+| `GET /api/v1/automation/flows/{flowId}/versions/{versionId}`          | read  | One published version.                                                                                        |
+| `POST /api/v1/automation/flows/{flowId}/versions/{versionId}/restore` | write | Copies a version into the draft. The published version stays until the draft is published.                    |
+| `GET /api/v1/automation/flows/{flowId}/export`                        | read  | The flow as a definition without connection values, the form `POST /flows` imports.                           |
+| `POST /api/v1/automation/flows/{flowId}/duplicate`                    | write | Copies the draft into a new flow of the same workspace. Not idempotent.                                       |
+| `GET /api/v1/automation/runs/{runId}/output?stepPath=...`             | read  | The whole output of one step, for an output the run detail cut.                                               |
+| `POST /api/v1/automation/runs/{runId}/cancel`                         | write | Stops a run that has not finished. A finished run answers `409`.                                              |
+| `POST /api/v1/automation/runs/cancel`                                 | write | Stops up to 100 unfinished runs across workspaces. Never an app.                                              |
+| `GET /api/v1/automation/templates`                                    | read  | The bundled templates and the instance's own.                                                                 |
+| `GET /api/v1/automation/plugs`                                        | read  | The plugs the editor offers, with actions and inputs.                                                         |
+| `GET /api/v1/automation/plugs/catalog`                                | read  | The plug catalog with what is installed. Filters `q`, `origin` and `installed`. Reading installs nothing.     |
+| `GET /api/v1/automation/workspaces/{workspaceId}/releases`            | read  | The releases of a workspace, newest first, with a cursor.                                                     |
+| `GET /api/v1/automation/analytics`                                    | admin | Key figures of the workspaces the person administers, at most 366 days. Optional `workspaceId`, `from`, `to`. |
+| `GET /api/v1/automation/workspaces/{workspaceId}/audit`               | admin | One page of the audit trail. Filters `flowId`, `action`, `userId`, `cursor` and `limit` (1 to 100).           |
+
+Lists answer `{ "data": { "items": [...], "nextCursor": "..." } }`. A cursor Collabase does not recognise answers `422`. Unknown parameters and bodies answer `422`.
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/automation/flows/f81c/duplicate" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{ "name": "Invoice approval (copy)" }'
+```
+
+</RequestExample>

@@ -1,0 +1,38 @@
+---
+title: "Get app status"
+description: "Read the status and versions of an uploaded app."
+api: "GET /api/v1/admin/apps/{appId}"
+---
+
+Returns the status of an uploaded app: whether it is active, which version runs and which version waits.
+
+<Info>
+    Your API key needs the `apps:read` scope, and its owner must be a system administrator at the time of the call. Pass
+    your API key as a Bearer token in the `Authorization` header.
+</Info>
+
+## Path parameters
+
+<ParamField path="appId" type="string" required>
+    The id of the app, as in its manifest, for example `acme.hello`.
+</ParamField>
+
+## Response
+
+<ResponseField name="status" type="string">
+    One of `PENDING_CONSENT`, `ACTIVE`, `DISABLED` or `SUSPENDED`.
+</ResponseField>
+
+<ResponseField name="version" type="string | null">
+    The version that runs, or `null` while the app waits for its first consent.
+</ResponseField>
+
+<ResponseField name="pendingVersion" type="string">
+    A newer version that waits for consent. Absent if none waits.
+</ResponseField>
+
+<ResponseField name="statusReason" type="string">
+    Why the app is disabled or suspended. Absent otherwise.
+</ResponseField>
+
+An unknown app answers `404`, a key without the scope `403`. See also [Upload app package](/api/apps/upload-package).

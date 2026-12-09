@@ -1,0 +1,118 @@
+---
+title: "MCP tool list"
+sidebarTitle: "MCP tools"
+icon: "list-checks"
+description: "Every tool the Collabase MCP endpoint offers, with the scope each one needs, the protocol methods, the write limit and the answers an agent gets."
+---
+
+This page lists what an agent can call on the [Collabase MCP endpoint](/developer/mcp). The endpoint offers tools only: it has no resources and no prompts. The tool tables are generated from the code of the endpoint, so they match the version you run.
+
+## Protocol
+
+The endpoint speaks JSON-RPC 2.0 over streamable HTTP and answers with JSON. It accepts `POST` only; `GET` and `DELETE` answer `405`.
+
+| Method       | Answer                                                                                                  |
+| ------------ | ------------------------------------------------------------------------------------------------------- |
+| `initialize` | The negotiated protocol version, the capability `tools` without list changes and the name `collabase`.   |
+| `ping`       | An empty result.                                                                                        |
+| `tools/list` | Every tool with its description, input schema and annotations.                                          |
+| `tools/call` | The result of one tool.                                                                                 |
+
+A message without an `id` is a notification and is answered with `202` and no body. The protocol versions `2025-06-18`, `2025-03-26` and `2024-11-05` are supported. A body over 64 KB is refused with `400`.
+
+`tools/list` shows every tool, whatever the agent was allowed to do. The scopes are checked when a tool is called. Each tool carries `readOnlyHint` (`true` for a tool that reads, `false` for a tool that changes data), and none of them is marked destructive.
+
+## Scopes and answers
+
+An agent acts with the rights of the person who connected it, and no more than the scopes that person approved on the consent page. A tool needs the scope in its row, and a few need a second one.
+
+| Situation                              | What the agent gets                                                                                     |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| A scope is missing                     | A tool result with `isError`, `success: false`, `reason: "insufficient_scope"` and the `requiredScope`. |
+| The arguments do not fit the schema    | A JSON-RPC error `Invalid params`.                                                                      |
+| The tool refuses, for example no right | A tool result with `isError` and `success: false`. It is data for the agent, not a protocol error.      |
+| Too many changes                       | `429` with a `Retry-After` header.                                                                      |
+| No valid token                         | `401` with a `WWW-Authenticate` header that points to the resource metadata.                            |
+
+## Changes
+
+An application may change up to 30 things per minute. The limit is per application, not per person, and reading is not counted. A change that is repeated with the same request id and the same arguments within 5 minutes is applied once, and the repeat answers with `alreadyApplied`. Every change that succeeded writes an audit entry `MCP_TOOL_WRITE` with the tool and the application, and never with what was written.
+
+## The tools
+
+{/* mcp-tools:start */}
+
+### Tools that read (35)
+
+| Tool | Scopes |
+|---|---|
+| `list_spaces` | `spaces:read` |
+| `list_projects` | `projects:read` |
+| `get_project` | `projects:read` |
+| `list_tasks` | `tasks:read` |
+| `get_task` | `tasks:read` |
+| `get_task_history` | `tasks:read` |
+| `list_statuses` | `tasks:read` |
+| `get_my_day` | `tasks:read` |
+| `get_recent_activity` | `tasks:read`, `docs:read`, `comments:read` |
+| `list_cycles` | `sprints:read` |
+| `get_cycle_review` | `sprints:read` |
+| `get_comments` | `comments:read` |
+| `search` | `docs:read` |
+| `list_pages` | `docs:read` |
+| `get_page` | `docs:read` |
+| `get_page_history` | `docs:read` |
+| `get_document_format` | `docs:read` |
+| `list_registry_objects` | `registry:read` |
+| `get_registry_object` | `registry:read` |
+| `get_registry_object_history` | `registry:read` |
+| `list_test_projects` | `tests:read` |
+| `list_test_cases` | `tests:read` |
+| `list_test_cycles` | `tests:read` |
+| `get_test_cycle` | `tests:read` |
+| `get_velocity` | `sprints:read` |
+| `get_burndown` | `sprints:read` |
+| `get_scope_changes` | `sprints:read` |
+| `list_time_entries` | `time:read` |
+| `list_bookable_work_items` | `time:read` |
+| `list_my_meetings` | `meetings:read` |
+| `get_meeting_agenda` | `meetings:read` |
+| `get_meeting_decisions` | `meetings:read` |
+| `get_meeting_outcomes` | `meetings:read` |
+| `list_blog_posts` | `blog:read` |
+| `search_meeting_transcripts` | `capture:read` |
+
+### Tools that change data (14)
+
+| Tool | Scope |
+|---|---|
+| `create_task` | `tasks:write` |
+| `update_task` | `tasks:write` |
+| `move_task` | `tasks:write` |
+| `update_task_status` | `tasks:write` |
+| `add_comment` | `comments:write` |
+| `create_page` | `docs:write` |
+| `update_page` | `docs:write` |
+| `log_time` | `time:write` |
+| `add_agenda_item` | `meetings:write` |
+| `create_decision` | `meetings:write` |
+| `create_outcome` | `meetings:write` |
+| `create_task_from_outcome` | `meetings:write` |
+| `create_registry_object` | `registry:write` |
+| `update_registry_object` | `registry:write` |
+
+{/* mcp-tools:end */}
+
+## Tools of apps
+
+An uploaded app can declare tools in its manifest (`mcpTools`). The endpoint lists them after the tools above as `<app slug>__<tool name>`, so a name never collides with a tool of Collabase. A tool appears only when the person may use the app and the token holds `appclients:read`. The tool runs a server function of the app with the rights of the person, and a person who cannot see an object does not get it back. A person may call the tools of one app at most 60 times per minute; a further call does not run and answers `429` with a `Retry-After` header and the JSON-RPC error `-32029`. A tool answers `{ "success": true, "result": ... }`, or `{ "success": false, "reason": ... }` with a reason such as `app_function_failed`, `app_timeout`, `app_unavailable` or `result_too_large`, which is used for an answer larger than 256 KB.
+
+A tool that changes data (`write: true` in the manifest) never changes anything by itself. The token needs `appclients:write` to see it, and a call runs the tool's `function` as a dry run that answers `{ summary, applyArgs }`. Collabase stores that as a proposal, tells the person, and answers the agent with the proposal id and `status: "pending_confirmation"`. The person confirms or rejects it in Collabase; only a confirmation runs the tool's `applyFunction` with `applyArgs`, which may answer `{ undo }`. The person can then undo the change, which runs `undoFunction` with that `undo` data. A proposal that nobody decides within 24 hours expires, and a call that no one confirms changes nothing. The same limit of 60 calls per minute for each person and app applies. The states, the routes of the person and the audit entries are explained on [MCP tools and AI context of apps](/developer/app-mcp-tools).
+
+The tools of apps are not part of the generated tables above, because they depend on the installed apps.
+
+## Related
+
+- [Collabase MCP](/developer/mcp)
+- [Connect an AI agent](/concepts/connect-ai-agents)
+- [AgentKit](/developer/agentkit)

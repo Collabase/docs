@@ -1,0 +1,106 @@
+---
+title: "Space administration"
+sidebarTitle: "Administration"
+description: "Read and change the members, roles, labels, task defaults and risks of a space through /api/v1."
+---
+
+An app that adapts to a space reads how the space is set up. Reads use the scope `spaces:read`, writes the scope `spaces:admin`. Every call answers for the person who issued the key: the scope only narrows what that person may do, it never adds rights. A space the person cannot view answers `404`, as if it did not exist. Apps never receive `spaces:admin`, so the writes are for personal keys.
+
+<Info>
+    `{spaceId}` is the `id` of an entry of `GET /api/v1/spaces`. Every list is bounded and answers `data.items`; the
+    lists of the first table take no query parameters, and an unknown one answers `422`. Mail addresses are never part
+    of an answer.
+</Info>
+
+## Calls {#calls}
+
+| Call                                          | Needs in the space | Answer                                                                                        |
+| --------------------------------------------- | ------------------ | --------------------------------------------------------------------------------------------- |
+| `GET /api/v1/spaces/{spaceId}/members`        | view               | People with their `role`, `name`, `image`, `isServiceUser` and `joinedAt`, up to 500.         |
+| `GET /api/v1/spaces/{spaceId}/roles`          | manage members     | Roles with their members (`userId`, `name`). A viewer without the right gets `403`.           |
+| `GET /api/v1/spaces/{spaceId}/groups`         | manage members     | Groups with access: `id`, `name`, `description`, `memberCount` and the `role` they hold.      |
+| `GET /api/v1/spaces/{spaceId}/labels`         | view               | Labels with `id`, `name` and `color`, up to 500.                                              |
+| `GET /api/v1/spaces/{spaceId}/custom-fields`  | view               | The custom fields the space can use: `id`, `name`, `fieldKey`, `type`, `options`, `isSystem`. |
+| `GET /api/v1/spaces/{spaceId}/task-defaults`  | create work items  | `data.defaults`: the `key` and `value` entries new work items start with.                     |
+| `GET /api/v1/spaces/{spaceId}/my-permissions` | view               | One boolean per space right of the person behind the key.                                     |
+| `GET /api/v1/spaces/{spaceId}`                | view               | The settings of the space: `id`, `slug`, `name`, `icon`, `color`, `mission`, `visibility`, `enabledModules`, `defaultLanguage`, `allowedLanguages`, `createdAt`. Changing, creating or deleting a space stays in the app. |
+| `GET /api/v1/spaces/{spaceId}/automations`    | manage members     | The automations that act in the space (scope `automation:read`): `userId`, `name` and the `workspace` when the person may see it. |
+| `GET /api/v1/spaces/{spaceId}/risks`          | view work items    | The risk register with its matrix.                                                            |
+
+## Changes {#changes}
+
+All writes need the scope `spaces:admin` and the same right in the space as the in-app action. A body with an unknown field answers `422`. People are named by `id` only; no call looks a person up by mail address.
+
+| Call                                                | Needs in the space    | Effect                                                                                                                                                                            |
+| --------------------------------------------------- | --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `POST /api/v1/spaces/{spaceId}/members`             | manage members        | Adds the person `userId` with `role` (default `User`). `201`; `409` when already a member.                                                                                        |
+| `PUT /api/v1/spaces/{spaceId}/members`              | manage members        | Sets `role` of the member `userId`. The owner keeps their role (`422`).                                                                                                           |
+| `DELETE /api/v1/spaces/{spaceId}/members?userId=`   | manage members        | Removes the member. The owner stays (`422`); a person who is no member answers `404`.                                                                                             |
+| `POST /api/v1/spaces/{spaceId}/roles`               | manage members        | Adds the role `name`. `201`; `409` when the name is taken.                                                                                                                        |
+| `DELETE /api/v1/spaces/{spaceId}/roles?roleId=`     | manage members        | Removes the role of this space.                                                                                                                                                   |
+| `POST /api/v1/spaces/{spaceId}/labels`              | create pages          | Adds a label with `name` and an optional `color`. `201`.                                                                                                                          |
+| `PUT /api/v1/spaces/{spaceId}/task-defaults`        | manage custom fields  | Replaces the whole list `defaults`. An identical list writes nothing.                                                                                                             |
+| `POST /api/v1/spaces/{spaceId}/risks`               | edit any work item    | Files a risk: `title`, `probability`, `impact`, optional `ownerId`, `measureTaskId`, `projectId`. `201`.                                                                          |
+| `PUT /api/v1/spaces/{spaceId}/risks`                | manage space settings | Confirms the binding of the register to a registry type and its fields.                                                                                                           |
+| `PATCH /api/v1/spaces/{spaceId}/risks/{objectId}`   | edit any work item    | Re-rates the risk: `probability` and `impact`, each 1 to 3. The binding is read from the space, never from the body. An object that is no risk of the register answers `404`.     |
+| `POST /api/v1/spaces/{spaceId}/risks/project-field` | manage space settings | Gives the bound risk type a project reference, or binds the one it has, so risks can be filed per project. Needs the editor right on the schema (`403`). No body; apps get `403`. |
+| `POST /api/v1/spaces/{spaceId}/risks/template`      | manage space settings | Creates the governance schema and binds the register to it. Also needs the registry admin right (`403`). No body; `201`; apps get `403`.                                          |
+
+Adding and removing members and changing a role are written to the audit log. Risk calls answer `404` while the risk module is off.
+
+## Settings, searches and personal choices {#settings}
+
+These calls read the settings of the space, search inside it, or change a choice that belongs to the person behind the key. A body or query with an unknown field answers `422`.
+
+| Call                                                      | Scope            | Needs in the space    | Answer                                                                                                                                 |
+| --------------------------------------------------------- | ---------------- | --------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/v1/spaces/{spaceId}/cockpit`                    | `spaces:read`    | view                  | `data.layout`: the gadgets of the home page.                                                                                           |
+| `GET /api/v1/spaces/{spaceId}/field-collections`          | `spaces:read`    | view                  | The global field collections with their fields and `isActive` for this space.                                                          |
+| `GET /api/v1/spaces/{spaceId}/task-types`                 | `spaces:read`    | view                  | The work item types of the space with their field collections.                                                                         |
+| `GET /api/v1/spaces/{spaceId}/task-types/{typeId}/fields` | `spaces:read`    | view                  | The fields of one type, with `isRequired` and `isHidden`. A type of another space answers `404`.                                       |
+| `GET /api/v1/spaces/{spaceId}/notification-channels`      | `spaces:read`    | manage space settings | The chat channels bound to the space, the providers and the public projects a channel can be limited to.                               |
+| `GET /api/v1/spaces/{spaceId}/archived-pages`             | `docs:read`      | archive pages         | The archived pages with `archivedAt`, `archiveReason` and `archivedBy` (name and image).                                               |
+| `GET /api/v1/spaces/{spaceId}/restricted-pages`           | `docs:admin`     | manage members        | The restricted pages and who may open them. Apps never hold `docs:admin`.                                                              |
+| `GET /api/v1/spaces/{spaceId}/shared-pages`               | `docs:read`      | guest                 | The pages shared with the guest behind the key, as `data.items` (`id`, `title`, `icon`, `type`). Anyone who is not a guest gets `404`. |
+| `GET /api/v1/spaces/{spaceId}/pages/search?q=&limit=`     | `docs:read`      | view docs             | Pages by title or description, only those the person may open. `limit` is 1 to 50, default 15.                                         |
+| `GET /api/v1/spaces/{spaceId}/tasks/search?q=&limit=`     | `tasks:read`     | view work items       | Work items by title or key, only those of projects the person may reach.                                                               |
+| `GET /api/v1/spaces/{spaceId}/subscribe`                  | `blog:read`      | view                  | `data.isSubscribed` for the person behind the key.                                                                                     |
+| `POST /api/v1/spaces/{spaceId}/subscribe`                 | `blog:write`     | view                  | The person follows the blog; repeating it changes nothing.                                                                             |
+| `DELETE /api/v1/spaces/{spaceId}/subscribe`               | `blog:write`     | view                  | The person stops following the blog.                                                                                                   |
+| `GET /api/v1/spaces/{spaceId}/project-order`              | `projects:read`  | view                  | `data.projectIds`: the order the person set for their own sidebar.                                                                     |
+| `PUT /api/v1/spaces/{spaceId}/project-order`              | `projects:write` | view                  | Replaces that order with `projectIds` (up to the project limit). Ids of other spaces are skipped. It grants and hides nothing.         |
+
+Changes of the space need the scope `spaces:admin` and the same right as the in-app action:
+
+| Call                                                        | Needs in the space    | Effect                                                                                                                                                                                         |
+| ----------------------------------------------------------- | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `PUT /api/v1/spaces/{spaceId}/cockpit`                      | manage space settings | Replaces the gadgets: `layout` of `{ id, type, config? }`, up to 50.                                                                                                                           |
+| `POST /api/v1/spaces/{spaceId}/field-collections`           | manage custom fields  | Switches the global collection `collectionId` on or off (`isActive`, default `true`). An unknown collection answers `404`.                                                                     |
+| `POST /api/v1/spaces/{spaceId}/task-types`                  | manage custom fields  | Adds a type with `name` and optional `description`, `icon`, `color`, `isDefault`. `201`; audited.                                                                                              |
+| `PATCH /api/v1/spaces/{spaceId}/task-types/{typeId}`        | manage custom fields  | Changes the given fields of the type. Audited.                                                                                                                                                 |
+| `DELETE /api/v1/spaces/{spaceId}/task-types/{typeId}`       | manage custom fields  | Removes a type no work item uses; one in use answers `409`. Audited.                                                                                                                           |
+| `POST /api/v1/spaces/{spaceId}/notification-channels`       | manage space settings | Binds a chat channel (`provider`, `externalChannelId`, `projectId`, `categories`). The channel gets a first message, so a wrong id fails now. A private project answers `422`. `201`; audited. |
+| `DELETE /api/v1/spaces/{spaceId}/notification-channels?id=` | manage space settings | Unbinds the channel of this space. Audited.                                                                                                                                                    |
+
+## Risks {#risks}
+
+The register answers `404` while the risk module is off. Risks of projects the person cannot reach are left out. `truncated` is `true` when the register holds more risks than one matrix reads.
+
+<ParamField query="schemaId" type="string">
+    The registry schema to propose a binding from when the space has none.
+</ParamField>
+<ParamField query="projectSlug" type="string">
+    Only the risks of one project of the space. A project outside the space or closed to the person answers `404`.
+</ParamField>
+<ParamField query="critical" type="string">
+    `true` keeps only critical risks.
+</ParamField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/spaces/clx0space01/my-permissions" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>

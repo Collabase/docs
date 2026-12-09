@@ -1,0 +1,98 @@
+---
+title: "Checklists, sub-items, graph and planning"
+description: "Read and change the checklist, sub-items, workflow, relation graph, copies, status cascade, planned dates and bulk changes of work items."
+---
+
+<Info>
+    Reads need `tasks:read`, changes need `tasks:write`. The key acts as the person who issued it, with that person's
+    rights. A work item the person may not open answers `404`. Unknown fields in a request body answer `422`.
+</Info>
+
+## Checklist {#checklists}
+
+`GET /api/v1/tasks/{taskId}/checklists` lists the items. `POST` adds an open item and answers `201`.
+
+<ParamField body="title" type="string" required>
+    1 to 500 characters.
+</ParamField>
+
+`PATCH /api/v1/tasks/{taskId}/checklists/{checklistId}` changes `title` or `isDone` (at least one). `DELETE` on the same
+path removes the item. Changing the checklist needs the right to edit any work item of the Space.
+
+## Links and page links {#links}
+
+`GET /api/v1/tasks/{taskId}/links` lists the links to other work items; a linked item the person may not open is left
+out. `GET /api/v1/tasks/{taskId}/page-links` lists the linked pages the person may read. `POST` on `page-links` with
+`{ "pageId": "" }` links a page and answers `201` (an existing link is returned as it is); `DELETE
+/api/v1/tasks/{taskId}/page-links/{linkId}` removes it. Linking needs the right to link work items in the Space and
+read access to the page; a page the person cannot read answers `404`.
+
+## Sub-items {#children}
+
+`GET /api/v1/tasks/{taskId}/children?sort=&order=` lists at most 200 sub-items with their status, assignee id, dates and
+`childCount`. `sort` is one of `key`, `title`, `status`, `assignee`, `dueDate`, `startDate`, `priority`; `order` is `asc`
+or `desc`.
+
+## Workflow {#workflow}
+
+`GET /api/v1/tasks/{taskId}/workflow` answers `{ currentStatusId, workflow }` with the statuses and transitions of the
+workflow the item runs on. Conditions, validators and approval settings are not part of it. `workflow` is `null` when the
+project has none.
+
+## Relation graph {#graph}
+
+`GET /api/v1/tasks/{taskId}/graph?depth=` answers `{ nodes, edges, truncated }` for the work items, pages and registry
+objects connected to the item. `depth` is 1 to 4 and defaults to 1. A node the person may not see is left out and not
+expanded through.
+
+## Copy {#clone}
+
+`POST /api/v1/tasks/{taskId}/clone` copies the item and answers `201` with `{ id, key }`. It needs the right to copy work
+items in the Space.
+
+## Status cascade {#cascade-status}
+
+`GET /api/v1/tasks/{taskId}/cascade-status?category=DONE` lists the parent and sub-items that can safely follow the item
+to `DONE` or `CLOSED`. `POST` with `{ "category": "DONE", "taskIds": [] }` moves the chosen ones through their own
+workflow (1 to 100 ids) and answers `{ updated, failed }`. Both need the right to change the status in the Space.
+
+## Moved keys {#moved}
+
+`GET /api/v1/tasks/moved?projectId=&key=` answers where a key that once lived in a project points now, as `{ taskId, key,
+projectSlug, spaceSlug }`. It answers `null` when the key never moved or the person may not see the destination.
+
+## Move plan {#move-plan}
+
+`GET /api/v1/tasks/{taskId}/move/plan?targetProjectId=&targetTaskTypeId=` answers what moving the item would change, so a
+caller can build the status mapping for [the move](/api/tasks/move-work-item). It needs `tasks:write` and the right to
+move the item there, because the plan names the configuration of the target.
+
+## Planned dates {#dates}
+
+`PATCH /api/v1/tasks/dates` sets the planned dates of up to 100 work items of one project in one transaction.
+
+<ParamField body="projectId" type="string" required>
+    The project all items belong to. An id from another project answers `404` and nothing is written.
+</ParamField>
+
+<ParamField body="updates" type="object[]" required>
+    1 to 100 entries with an `id` and `startDate` and/or `dueDate` as `YYYY-MM-DD` or `null` to clear.
+</ParamField>
+
+## Change many work items {#bulk-update}
+
+`PATCH /api/v1/tasks/bulk` changes up to 100 work items. Each entry holds the `id`, the `baseUpdatedAt` the caller read
+and the same fields as `PATCH /api/v1/tasks/{taskId}`. The call always answers `200` with one result per entry,
+`{ "id", "ok": true, "item": {} }` or `{ "id", "ok": false, "error": { "code", "message" } }`. A stale or refused item
+does not stop the others. An id that appears twice answers `422`.
+
+<RequestExample>
+
+```bash cURL
+curl -X PATCH "https://your-collabase.ch/api/v1/tasks/bulk" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{ "items": [{ "id": "clx0task1", "baseUpdatedAt": "2026-12-01T09:00:00.000Z", "priority": "HIGH" }] }'
+```
+
+</RequestExample>

@@ -1,0 +1,235 @@
+---
+title: "Files, leases and waiting calls"
+sidebarTitle: "Files and leases"
+icon: "file-stack"
+description: "How the platform stores the files of an app client, hands out leases for jobs and holds waiting calls, with limits, visibility rules and error codes."
+---
+
+This page goes deeper than the [App clients](/developer/app-clients) contract. It explains what the platform does with the files a client uploads, how leases keep two agents from doing the same job, and how waiting calls and the list of connected devices work. The steps on the wire stay on the contract page, so use it for the exact requests.
+
+<Note>
+  The platform for apps and clients is in **preview**. Names and limits can change until it is published.
+</Note>
+
+## Files {#files}
+
+An app declares a collection in `fileCollections` of its manifest. A client uploads a file into it in parts and downloads it again, with the rights of the person who is signed in.
+
+```json title="manifest.json"
+{
+  "fileCollections": [
+    {
+      "name": "exports",
+      "maxBytes": 524288000,
+      "contentTypes": ["application/pdf", "image/*"],
+      "binding": "entity"
+    }
+  ]
+}
+```
+
+| Property | Rules |
+| --- | --- |
+| `name` | Lowercase words joined by hyphens. At most 20 collections |
+| `maxBytes` | The largest file of the collection, at most 500 MB |
+| `contentTypes` | 1 to 20 entries. `image/*` allows every image type, any other entry must match the whole type. Parameters such as `charset` are ignored |
+| `binding` | `none` or `entity`. With `entity` every file names the object it belongs to |
+| `retentionDays` | Optional, 1 or more. The platform deletes a ready file of the collection once it is older than this many days, counted from the moment it became ready. Without the field the files stay until someone deletes them. The nightly cleanup writes one `APP_FILE_DELETED` audit entry with the count per app and collection |
+
+### The life of a file {#file-lifecycle}
+
+| Step | Request | What the platform does |
+| --- | --- | --- |
+| Create | `POST /api/app-clients/<appId>/files/<collection>` | Reserves the file in the state `UPLOADING`. The body holds `name`, `size`, `digest`, `contentType` and, if needed, `spaceId`, `entityRef` and `documentId`. The answer is `201` with `fileId`, `partSize` and `partCount` |
+| Upload a part | `PUT /api/app-clients/<appId>/files/<fileId>/parts/<index>` | Stores the raw body. `X-Part-Sha256` carries its hash. The same part again with the same hash is accepted without a second write |
+| Read the state | `GET /api/app-clients/<appId>/files/<fileId>` | Answers `status`, `size`, `digest`, `partCount` and the sorted indexes in `received`, so an interrupted upload sends only what is missing |
+| Complete | `POST /api/app-clients/<appId>/files/<fileId>/complete` | Checks that every part is there and that the hashes of the parts add up to the announced digest, then sets `READY`. Completing a `READY` file again answers the same success and records nothing twice |
+| Download | `GET /api/app-clients/<appId>/files/<fileId>/content` | Streams the file, or the byte range you ask for |
+| Delete | `DELETE /api/app-clients/<appId>/files/<fileId>` | Removes the parts, then the file. The answer is `{ "data": { "success": true } }` |
+
+Every request carries `Authorization` and `X-Client-Session`. How to compute the digest and the part hashes is explained under [Files](/developer/app-clients#files) on the contract page.
+
+Three details are worth knowing before you write a client:
+
+- **Parts have a fixed size.** Every part but the last has exactly `partSize` bytes (8 MB), and the last one holds the rest. The platform reads a part only up to that size, so a part of another size is refused before it is stored.
+- **Two creates are two files.** Creating a file with the same content twice gives two files. Keep the `fileId` of the first one if you want to resume.
+- **The digest is not the hash of the bytes.** It is the hash of the part hashes. A client that wants a hash over the whole content computes it on its own.
+
+### Download with a range {#download-range}
+
+The platform serves one byte range of the unit `bytes`. It answers `206` with `Content-Range`, `200` for the whole file and `416` for a range that starts past the end.
+
+| Request | Answer |
+| --- | --- |
+| No `Range` header | `200`, the whole file |
+| `Range: bytes=0-9` | `206`, the first ten bytes, `Content-Range: bytes 0-9/<size>` |
+| `Range: bytes=10-` | `206`, from byte 10 to the end |
+| `Range: bytes=-5` | `206`, the last five bytes |
+| `Range: bytes=900-` on a 40 byte file | `416` with `Content-Range: bytes */40` |
+| Several ranges, another unit or a malformed value | The header is ignored and the whole file goes out |
+
+The response always has `Content-Type: application/octet-stream` and `Content-Disposition: attachment`, so a browser never shows a stored file as a page. `ETag` holds the digest in quotation marks, and `Cache-Control` is `private, no-store`. The platform opens only the parts that hold the range, one after the other, so the memory use stays near the size of one part, whatever the size of the file.
+
+### Who sees a file {#file-visibility}
+
+A file is visible to a person in these cases:
+
+- While it is `UPLOADING`, only the person who started the upload can read it. Everyone else gets `404`.
+- When it is `READY`, it follows the object it is bound to. A file bound to an object (`entityRef`) is visible to people who see that object. A file bound to a space (`spaceId`) follows the space. A file on a document also needs the object of the document.
+- A file bound to nothing is open to everyone who may use the app.
+
+A file that a person may not see reads as missing: `404`, never `403`. Creating a file with a binding the person cannot see also answers `404`.
+
+Deleting is narrower than seeing. The person who uploaded a file and system administrators can delete it. Another person who sees the file gets `403`. A server function of the app can delete any file that its person sees, see [Files from a server function](#files-from-functions).
+
+When an object that files are bound to is deleted for good, or its space is, the platform removes the files with it. An object in the trash or the archive still counts as standing.
+
+### Limits {#file-limits}
+
+| Limit | Value |
+| --- | --- |
+| Part size | 8388608 bytes, fixed |
+| Largest file | `maxBytes` of the collection, at most 524288000 bytes (500 MB) |
+| Files per app | 10,000 |
+| Bytes per app | 53687091200 (50 GiB). Files in the state `UPLOADING` count |
+| Body of the create request | 16 KB |
+| Unfinished upload | Removed after 24 hours |
+| Parts taken in at once | 4 per server. A fifth is refused before its body is read, with `429` and `Retry-After: 2` |
+| Downloads streaming at once | 8 per server. The ninth gets `429` and `Retry-After: 2` |
+| Calls per window | 300 per session and 3000 per app in 60 seconds. A refused call gets `429` and `Retry-After` |
+
+The refusals for the quota answer `507` with `QUOTA_EXCEEDED`.
+
+### Error codes of files {#file-errors}
+
+The file routes answer with these codes. They are more specific than the general table on the contract page.
+
+| Status | `code` | When |
+| --- | --- | --- |
+| 404 | `COLLECTION_UNKNOWN` | The collection is not declared by the app |
+| 404 | `NOT_FOUND` | The file is unknown, still uploading for someone else, or hidden from the person. Also a binding the person cannot see |
+| 403 | `FORBIDDEN` | The person sees the file but did not upload it and is no administrator |
+| 413 | `TOO_LARGE` | The file is over `maxBytes` of the collection. `params.limit` names the limit |
+| 413 | `PAYLOAD_TOO_LARGE` | A part body is larger than the part may be |
+| 422 | `VALIDATION_ERROR` | The body of the create request is outside the schema, for example a `size` over 500 MB or an unknown field |
+| 422 | `TYPE_NOT_ALLOWED` | The content type is not in `contentTypes` |
+| 422 | `BINDING_MISSING` | The collection needs `entityRef`, or `documentId` is not a document of the app |
+| 422 | `INDEX_INVALID` | The part index is not a whole number inside `partCount` |
+| 422 | `PART_HASH_MISMATCH` | `X-Part-Sha256` is missing, not 64 hex characters, or not the hash of the body |
+| 422 | `PART_SIZE_INVALID` | The body does not have the size the part must have |
+| 422 | `PARTS_MISSING` | The file was completed before every part arrived |
+| 409 | `PART_CONFLICT` | The index was sent before with another hash |
+| 409 | `DIGEST_MISMATCH` | The hashes of the parts do not add up to the digest of the create request |
+| 409 | `FILE_NOT_UPLOADING` | A part was sent for a file that is already `READY` |
+| 416 | `RANGE_NOT_SATISFIABLE` | The range starts past the end. `Content-Range: bytes */<size>` |
+| 429 | `BUSY` | No free place for a part on this server. `Retry-After: 2` |
+| 429 | `RATE_LIMITED` | No free place for a download, or a call limit is reached |
+| 502 | `STORAGE_FAILED` | The objects of a file could not be removed |
+| 507 | `QUOTA_EXCEEDED` | The app reached its number of files or its bytes |
+| 507 | `STORAGE_FULL` | The storage could not take a part |
+
+### Files from a server function {#files-from-functions}
+
+A server function reaches the files of its own app through the host. The bytes never pass this way, because they travel between the client and the file routes in parts. The function lists, binds and deletes.
+
+| Operation | What it does |
+| --- | --- |
+| `files.list` | The `READY` files of the app that the person sees, ordered by id. Filters `collection` and `documentId`, `limit` up to 200 (50 if you leave it out) and `cursor`. A page can hold fewer files than `limit` when some are hidden |
+| `files.bind` | Binds a file to a document of the same app with `documentId`, or releases the binding with `null` |
+| `files.delete` | Deletes a file of the app that the person sees, with its parts. The platform writes an audit entry with the collection and the size, never the name |
+
+The calls are `ctx.platform.files.list`, `bind` and `delete`, see [Platform services](/developer/apps/platform-services#files). A file of another app is `404`. Each file in the list has `id`, `collection`, `name`, `size` as a string, `digest`, `status`, `documentId`, `createdAt`, `readyAt`, `entityType`, `entityId` and `spaceId`.
+
+## Leases {#leases}
+
+A lease says that one owner works on one document for a limited time. Use it where two agents must not do the same job, such as taking the next export from a queue. A lease does not lock the document: it only decides who may write the result.
+
+A client never calls a lease route. The endpoint of the app runs a server function, and the function holds the lease on the platform. The routes are internal to the platform.
+
+### The operations {#lease-operations}
+
+| Operation | Arguments | Answer |
+| --- | --- | --- |
+| `leases.claim` | `documentId`, `owner`, `ttlSeconds` | `{ documentId, epoch }`, or `null` while another owner holds the document |
+| `leases.claimNext` | `collection`, `owner`, `ttlSeconds` | The same for the next waiting job of the collection, or `null` when nothing could be claimed |
+| `leases.extend` | `documentId`, `owner`, `epoch`, `ttlSeconds` | `{ success: true }`, and the expiry moves to now plus `ttlSeconds` |
+| `leases.release` | `documentId`, `owner`, `epoch` | `{ success: true }`, and the lease ends now |
+| `leases.complete` | `documentId`, `owner`, `epoch`, optional `patch` | `{ success: true }`. Ends the lease and merges `patch` into the document in one step |
+
+`owner` is a text of 1 to 200 characters that you choose, such as the name of the agent. `ttlSeconds` is a whole number from 10 to 600. The platform sets the time itself, so a body with a time or any other extra field answers `422`.
+
+### The epoch {#lease-epoch}
+
+Every lease has an `epoch`, a number that starts at 1 and rises by one each time the document goes to a new owner after the lease ran out. It is the guard against a late result. An example:
+
+- Agent A claims a job and gets epoch 1.
+- A stalls, the lease expires, and agent B claims the job. B gets epoch 2.
+- A wakes up and calls `complete` with epoch 1. The platform refuses it with `409` and the code `LEASE_LOST`, and writes nothing.
+
+`extend`, `release` and `complete` only count when `owner` and `epoch` match the current lease and it has not expired. When one of them answers `LEASE_LOST`, stop the work and discard its result.
+
+If the same owner claims again while its lease still runs, it gets the same epoch back. If its lease already ran out, it is a new claim with a higher epoch. `release` keeps the row and the epoch, so a late result of a former owner cannot match a later one.
+
+Take a time that is long enough for the work and extend it while you work. A short lease is safe because the epoch guards the result, but it makes jobs change hands for nothing. Two claims at the same moment give the lease to exactly one of them.
+
+### Take the next job {#claim-next}
+
+`claimNext` turns a collection into a queue. The collection must index a text field first, and that field holds the status of a job. The first indexed text field of the collection counts. A collection without one answers `422`.
+
+| Status | Meaning |
+| --- | --- |
+| `WAITING` | A job nobody works on. Your app sets this when it creates the document |
+| `CLAIMED` | The platform sets this when an owner wins the lease |
+
+A job is waiting while its status is `WAITING`, or while it is `CLAIMED` and its lease ran out. A crashed agent therefore needs no reset: its job comes back by itself. Give the job another status in the `patch` of `complete` when it is done, for example `DONE`, so it leaves the queue.
+
+Each round reads up to 20 candidates ordered by id and tries them in random order, so 50 agents do not all aim at the first one. After three rounds without a result the answer is `null`. Only documents that the person sees are candidates.
+
+### Errors of leases {#lease-errors}
+
+| Status | `code` | When |
+| --- | --- | --- |
+| 409 | `LEASE_LOST` | The lease ran out, or belongs to another owner or epoch |
+| 404 | `NOT_FOUND` | The document belongs to another app, or the person may not see it |
+| 422 | `VALIDATION_ERROR` | An argument is missing or out of range, or the collection indexes no status field |
+
+`unwrap` turns an answer with an error into an `AppCallError` that carries `status` and `code`, so a function can catch `LEASE_LOST` by its code.
+
+## Waiting calls {#waiting-calls}
+
+An endpoint with `waitSeconds` lets an agent wait for work without polling every second. The client sends one request, and the platform holds it open for at most `waitSeconds`, up to 20.
+
+While it waits, the platform runs the server function of the endpoint every 2 seconds. The first run that returns something other than `null` ends the call with that value. If the time is over, the answer is `{ "data": null }` and the client calls again. Write the function so that it is cheap and does not change anything when it finds no work.
+
+| Rule | Value |
+| --- | --- |
+| Longest wait | `waitSeconds`, at most 20 |
+| Run of the function | Every 2 seconds until it answers or the time is up |
+| Waiting calls at once | 500 per server and 100 per app |
+| A full pool | `429` with `RATE_LIMITED` and `Retry-After: 2` |
+| `Idempotency-Key` | Not accepted. The call gets `422` with `VALIDATION_ERROR` |
+
+Every round checks that the session is still open. A session that was revoked meanwhile ends the call with `401` and `APP_CLIENT_SESSION_INVALID` at the next round. When the client drops the connection, the place in the pool is freed at once.
+
+The counters live in the process, so each server holds its own budget. A waiting call counts as one call against the limits per session and per app when it starts, like any other call.
+
+## Connected devices {#presence}
+
+A client that makes calls is marked as alive. The platform writes `lastSeenAt` of a session at most once a minute, so a client that calls often costs one write a minute. A session is **online** when it was seen in the last 90 seconds.
+
+A server function lists the open sessions of its own app with `clients.list`:
+
+| Argument | Meaning |
+| --- | --- |
+| `kind` | `desktop` or `agent` |
+| `online` | `true` for devices seen in the last 90 seconds, `false` for the others |
+| `limit` | 1 to 200, 50 if you leave it out |
+| `cursor` | The `nextCursor` of the page before |
+
+Each item has `id`, `kind`, `name`, `platform`, `lastSeenAt` and `online`. The list is newest first. Revoked sessions are not in it. The list names no person: the app learns which devices are reachable, not whose they are.
+
+## Related
+
+- [App clients](/developer/app-clients)
+- [MCP tools and AI context of apps](/developer/app-mcp-tools)
+- [Platform services](/developer/apps/platform-services)

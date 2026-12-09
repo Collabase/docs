@@ -1,7 +1,19 @@
 ---
 title: "Notifications"
 description: "What the Collabase notification center shows, which events in pages and Spaces notify you, and which emails you get about your pages."
-keywords: ["notifications", "notification center", "bell", "watch page", "watching", "email notifications", "mention notification", "unread", "mark as read", "page updated email"]
+keywords:
+    [
+        "notifications",
+        "notification center",
+        "bell",
+        "watch page",
+        "watching",
+        "email notifications",
+        "mention notification",
+        "unread",
+        "mark as read",
+        "page updated email",
+    ]
 ---
 
 Collabase tells you about the things that need you: a mention, a task, a page someone shared with you. Notifications collect in the notification center at the top of the screen, and some also arrive by email.
@@ -68,6 +80,10 @@ The center shows your newest 50 notifications and checks for new ones every minu
 | CRM tasks assigned to you are due today in your own time zone. You get one notice per day at seven o'clock | **Task due today**, or the number of tasks when there are several | Only when you switched the channel on |
 | The provider stops letting the CRM read a [mailbox you connected](/crm/mailbox) | **Sign in to your mailbox again**, a security notice that you cannot switch off | Yes |
 | A step of a flow that works on the CRM is refused because the person who published the flow lost the right. It reaches the flow owner, that person and the CRM admins, once for each published version | **A CRM automation was refused**, naming the flow only (see [CRM automation](/crm/automation)) | No |
+| An uploaded app is suspended after repeated errors or because it exceeded its limits. It reaches every system administrator at once and cannot be switched off                                                                                          | **App suspended**, which opens the run log of the app                                                                                                                                                                                                                                                                               | Yes                                   |
+| An uploaded app version asks for more permissions than the installed one. It reaches the other system administrators, not the person who uploaded it. Several notices about the same app are grouped                                                    | **Upgrade waits for consent**, which opens the app in the admin area                                                                                                                                                                                                                                                                | No                                    |
+| An uploaded app sends you a message. It reaches only people who may use the app, a message about a work item or page only those who may see it, and nobody who silenced the app. The text comes in your language, and the entry opens a page of the app | The title of the app's message, from the category **Apps** (in-app on, mail off by default)                                                                                                                                                                                                                                         | Only when you switched the channel on |
+| An AI client you connected proposes a change through a tool of an uploaded app. It reaches only you, and only while you may use the app. Several proposals of the same app are grouped, and each waits 24 hours for your decision                       | **An AI client proposes a change**, with the summary the app gave. The entry opens your list of proposals, where you confirm or reject it, from the category **Apps** (in-app on, mail off by default). Silencing the app does not stop it                                                                                                                              | Only when you switched the channel on  |
 | Events in projects, such as a work item assigned to you or a comment on it | See [Tasks](/projects/tasks) | Depends on the event |
 
 Mentions in the running text of a page do not notify anyone. Use a comment or a to-do item when the person should react.

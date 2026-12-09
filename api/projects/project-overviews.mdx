@@ -1,0 +1,19 @@
+---
+title: "Project mindmap and home"
+sidebarTitle: "Mindmap and home"
+description: "Read the mindmap roots, the project home and its counts through /api/v1."
+---
+
+Three read-only calls for what a project shows at a glance. They need the scope `projects:read` and return only what the person who issued the key may see. A project the person cannot open answers `404`. None of them takes query parameters; an unknown one answers `422`.
+
+## Mindmap {#mindmap}
+
+`GET /api/v1/projects/{projectId}/mindmap` returns `data.items`: the top-level work items with `key`, `title`, `taskType`, `hasChildren` and `childCount`, at most 500. The person needs the right to see work items of the space, otherwise the call answers `403`.
+
+## Project home {#home-dashboard}
+
+`GET /api/v1/projects/{projectId}/home-dashboard` returns the home as this person sees it, including `canManage`, which says whether they may design it. A project without a home gets the standard one on the first read.
+
+## Home counts {#home-stats}
+
+`GET /api/v1/projects/{projectId}/home-stats` returns the figures behind the home: `typeDistribution`, `statusBuckets` (`todo`, `active`, `done`), `counts` (`total`, `overdue`, `dueSoon`), the `assignees` with the most work and the `activeCycle`.

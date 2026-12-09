@@ -1,0 +1,59 @@
+---
+title: "Time reports"
+sidebarTitle: "Time reports"
+description: "Read the time report, the booked time of a project and the lists a time booking needs through /api/v1."
+---
+
+The report shows exactly what the person who issued the key may see in the app: their own entries, the entries of the spaces where they may see all time, or everything for a system administrator. An app never reports with administrator reach, whatever the account it runs as.
+
+<Info>The report needs `reports:read` and `time:read`. The other reads need `time:read`.</Info>
+
+## Time report {#report}
+
+`GET /api/v1/time-entries/report`
+
+Returns `data.entries`, at most 500, `data.summary` for the whole range and `data.truncated`. Entries that carry billing figures show them only where the person may see them in the app.
+
+<ParamField query="from" type="string">
+    Start of the range, the first of this month by default.
+</ParamField>
+<ParamField query="to" type="string">
+    End of the range, now by default. An end before the start answers `422`.
+</ParamField>
+<ParamField query="projectId" type="string">
+    Only this project.
+</ParamField>
+<ParamField query="spaceId" type="string">
+    Only this space.
+</ParamField>
+<ParamField query="teamId" type="string">
+    Only this team.
+</ParamField>
+<ParamField query="billableOnly" type="string">
+    `true` or `false`.
+</ParamField>
+
+## Saved time reports {#saved}
+
+A saved report is a name with filters, owned by the person who made it. Everyone sees and changes their own; a system administrator sees all of them, an app never does.
+
+| Route                                                     | Needs                                                                             |
+| --------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| `GET /api/v1/time-report-configs`                         | `reports:read` and `time:read`                                                    |
+| `POST /api/v1/time-report-configs`                        | `time:write` and `reports:read`                                                   |
+| `GET`, `PATCH`, `DELETE /api/v1/time-report-configs/{id}` | `reports:read` and `time:read` to read, `time:write` and `reports:read` to change |
+| `POST /api/v1/time-report-configs/{id}/run`               | `reports:read` and `time:read`                                                    |
+
+The body of a create has `name` and `filters` (`scopeType`, `spaceIds`, `projectIds`, `accountIds`, `teamIds`, `userIds`, `datePreset`, `dateFrom`, `dateTo`, `billableOnly`); an id list holds at most 100 entries, a date reads `YYYY-MM-DD`, and a field that is not listed answers `422`. A report of someone else answers `404`.
+
+`POST .../run` runs the saved filters and returns the drill-down report. A body with filters replaces the saved ones for this run only. The run covers the own entries; with administrator reach it covers everything, never for an app.
+
+To pick a project for a filter, list the projects the person may see with `GET /api/v1/projects`.
+
+## Booked time of a project {#summary}
+
+`GET /api/v1/projects/{projectId}/time-summary` returns the totals, the trailing daily chart and the latest entries. It needs the right to see the work of the project; whose entries the list shows follows the right to see all time of the space.
+
+## Lists for a booking {#lists}
+
+`GET /api/v1/time-entries/work-items?q=` lists the work items the person may book time on. `GET /api/v1/time-accounts` lists the time accounts and `GET /api/v1/worklog-attributes` the extra fields of a time entry, each as `data.items`.

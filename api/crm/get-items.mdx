@@ -1,0 +1,17 @@
+---
+title: "Get a list, note or task"
+description: "Read one CRM list, note or task by its ID."
+---
+
+All three need the `crm:read` scope. What the token owner may not read answers `404`, whatever the reason.
+
+| Request                      | Returns                                                                                       |
+| ---------------------------- | --------------------------------------------------------------------------------------------- |
+| `GET /api/v1/crm/lists/{id}` | A list with its columns and sharing. Another person's private list answers `404`.             |
+| `GET /api/v1/crm/notes/{id}` | A note, with its `updatedAt` for a later change. Another person's private note answers `404`. |
+| `GET /api/v1/crm/tasks/{id}` | A task of a record the token owner may read.                                                  |
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/crm/lists/LIST_ID" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```

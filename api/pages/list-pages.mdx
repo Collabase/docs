@@ -1,0 +1,97 @@
+---
+title: "List pages"
+description: "The pages of one space the owner of the key may open, one page at a time."
+api: "GET /api/v1/pages"
+---
+
+<Info>
+    Scope `docs:read`. The key acts as the person who issued it: the list holds the pages that person may open in the
+    app. Pages in the trash, archived pages and pages behind a lock the person cannot pass never appear. The scope only
+    narrows what the owner may do, it never adds rights.
+</Info>
+
+## Query parameters {#query}
+
+<ParamField query="spaceId" type="string" required>
+    The id of the space. This filter is called `spaceId`; [Create page](/api/pages/create-page) names the space by
+    `spaceSlug`. A missing `spaceId` answers `422`.
+</ParamField>
+
+<ParamField query="parentId" type="string">
+    List only the children of this page. A page from another space gives an empty list.
+</ParamField>
+
+<ParamField query="limit" type="integer">
+    Rows per page, from `1` to `100`. A larger value is cut down to `100`. Default `20`.
+</ParamField>
+
+<ParamField query="cursor" type="string">
+    The `nextCursor` of the previous page. Leave it out for the first page. A value the API did not hand out answers
+    `422`.
+</ParamField>
+
+## Response {#response}
+
+Pages come newest first. A page created while you page through the list never shifts a page, because the cursor marks a position and not an offset. The entries have the fields of [Create page](/api/pages/create-page) and no content; read the body with [Get page](/api/pages/get-page).
+
+<ResponseField name="data.items" type="object[]" required>
+    One entry per page: `id`, `title`, `type`, `status`, `url`, `spaceSlug`, `parentId`, `icon`, `createdAt` and
+    `updatedAt`.
+</ResponseField>
+
+<ResponseField name="data.nextCursor" type="string | null" required>
+    Pass it as `cursor` to read the next page. `null` on the last page.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/pages?spaceId=clx0space02&limit=2" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "items": [
+            {
+                "id": "e45b4129-650a-4a6c-9226-9d33261ea2a0",
+                "title": "My Page",
+                "type": "STANDARD",
+                "status": "DRAFT",
+                "url": "https://your-collabase.ch/operations/e45b4129-650a-4a6c-9226-9d33261ea2a0",
+                "spaceSlug": "operations",
+                "parentId": null,
+                "icon": null,
+                "createdAt": "2026-11-02T08:15:00.000Z",
+                "updatedAt": "2026-11-02T08:15:00.000Z"
+            }
+        ],
+        "nextCursor": "MjAyNi0xMS0wMlQwODoxNTowMC4wMDBafGU0NWI0MTI5"
+    }
+}
+```
+
+```json 401
+{
+    "error": { "code": "UNAUTHENTICATED", "message": "Invalid, expired or missing credentials." }
+}
+```
+
+```json 403
+{
+    "error": { "code": "INSUFFICIENT_SCOPE", "message": "This token lacks the scope \"docs:read\"." }
+}
+```
+
+```json 422
+{
+    "error": { "code": "VALIDATION_ERROR", "message": "Invalid cursor" }
+}
+```
+
+</ResponseExample>

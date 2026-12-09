@@ -1,0 +1,64 @@
+---
+title: "What is not possible"
+sidebarTitle: "What is not possible"
+icon: "ban"
+description: "What an app cannot do in Collabase, why the platform refuses it and which path works instead, with the areas and endpoints that stay closed to apps."
+---
+
+An app extends Collabase without being able to change who may do what, or how the product runs. The limits below are part of the contract: the platform refuses them whatever the manifest asks for. Each one names the way that works instead.
+
+## What the platform does not offer
+
+| An app cannot | Why | What works instead |
+| --- | --- | --- |
+| Add blocks or macros to the page editor | The manifest has no entry for them. An app shows itself through the places listed on [Where can I attach](/developer/apps/where-to-attach). | A panel on the page with `page.panel`, a gadget, or a report type |
+| Add its own field types to work items or objects | The manifest has no entry for field types. | A value on the object with `ctx.platform.entityProperties`, or a collection whose documents are bound to the object |
+| Stop or change a change before it happens | Events are queued after the change and delivered with retries, so no answer of an app can undo something that already happened. | React in `onEvent` and follow up, or start rules in Studio with a trigger |
+| Run code inside the web server | Server functions run in an isolated environment with limits for time and memory, 10 seconds and 128 MB. No app code runs in the process that serves Collabase. | Move the work into a server function, or into a [background job](/developer/apps/connections#background-jobs) for long work |
+| Restyle the interface or reach the page around it | A page runs in a worker with no access to the page around it, and the build refuses stylesheets and elements the platform does not know. | The [CollaKit elements](/developer/collakit-elements), which follow dark mode, the accent colour and the language of each person |
+| Call any host | A function reaches only the hosts the manifest declares and an administrator confirmed. | Declare the host in `permissions.hosts` and let the administrator confirm it |
+| Read the data of another app | What a service stores belongs to the app that stored it. | Write the shared result into an object of Collabase through the REST API, for example a comment on a work item |
+| Hold more rights than the person | A call acts with the rights of the person who started it. | Give the person the right, or run the work as the app user in a job or an event, where the rights of the app account apply |
+| Hold an `admin` level | The areas of an app allow `read` and `write` only. | Administration stays with the administrators in the product |
+
+## Areas that stay closed
+
+These areas of `/api/v1` can never be declared. A manifest that names one fails the build with a message such as `Area users cannot be read by an app`.
+
+{/* app-capabilities:excluded:start */}
+
+| Area | Why an app never gets it |
+|---|---|
+| `users` | The directory of the instance is no business of an app; the person lists of the core answer it. |
+| `guests` | Inviting and removing guests changes who may enter the instance. |
+| `audit` | The audit log records the actions of apps too and is not theirs to read. |
+| `apps` | Installing and deleting apps would let an app manage apps. |
+| `me` | The own profile belongs to the person, an app has its own service account. |
+| `appgroups` | Groups an app created for itself go through its own engine route. |
+| `appclients` | Only a token of the app-clients resource carries this area, never an app token or an API key. |
+
+{/* app-capabilities:excluded:end */}
+
+## Endpoints that refuse apps
+
+Some endpoints stay inside an area an app can declare, but they answer `403` with the code `NOT_AVAILABLE_TO_APPS` to an app. They stand for a decision between people, so no app takes it for someone.
+
+{/* app-capabilities:refused:start */}
+
+| Method | Endpoint | Why |
+|---|---|---|
+| `POST` | `/api/v1/portfolios/{portfolioId}/reports/{reportId}/review` | Approving or returning a report of someone else is a decision between people; the route answers 403 to an app at runtime (refuseApp). |
+| `POST` | `/api/v1/tasks/{taskId}/approval/decision` | Approving or rejecting a ticket is the decision of the named approver; the route answers 403 to an app at runtime (refuseApp). |
+| `GET` | `/api/v1/timesheet-periods/{id}/entries` | Reviewing the timesheets of others is a decision between people; the route answers 403 to an app at runtime (refuseApp). |
+| `POST` | `/api/v1/timesheet-periods/{id}/review` | Reviewing the timesheets of others is a decision between people; the route answers 403 to an app at runtime (refuseApp). |
+| `GET` | `/api/v1/timesheet-periods/pending` | Reviewing the timesheets of others is a decision between people; the route answers 403 to an app at runtime (refuseApp). |
+| `GET` | `/api/v1/timesheet-periods/reviews` | Reviewing the timesheets of others is a decision between people; the route answers 403 to an app at runtime (refuseApp). |
+| `GET` | `/api/v1/timesheet-periods/team-pending` | Reviewing the timesheets of others is a decision between people; the route answers 403 to an app at runtime (refuseApp). |
+
+{/* app-capabilities:refused:end */}
+
+## Related
+
+- [What can my app read and change](/developer/apps/read-and-change)
+- [Where can I attach](/developer/apps/where-to-attach)
+- [Platform services](/developer/apps/platform-services#rights)

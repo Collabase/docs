@@ -1,0 +1,42 @@
+---
+title: "Typed API clients"
+sidebarTitle: "Typed API clients"
+icon: "braces"
+description: "Call the Collabase API from a server function with one typed client per area instead of hand-written paths."
+---
+
+The SDK ships one typed client for each area of `/api/v1` an app may declare. A call checks its path parameters, body and query at build time and returns the `data` of the reply.
+
+## Use a client
+
+A function built with `defineServerFunction`, `defineMenuItem`, `defineQueryFunction` or `defineExportFormat` finds the clients on `ctx.api`:
+
+```ts
+import { defineServerFunction } from "@getcollabase/app-sdk/server";
+
+export const openTasks = defineServerFunction(async (args: { projectId: string }, ctx) => {
+  return ctx.api.tasks.list({ projectId: args.projectId });
+});
+```
+
+`ctx.api.request` stays next to the clients for a path no client covers. A function that is exported without one of the `define` helpers receives the plain host context; wrap it with `withApiClients(ctx)` from `@getcollabase/app-sdk/server`, or build the clients with `createApiClients(ctx)`.
+
+Each area is a property of `ctx.api`: `ctx.api.tasks`, `api.meetings`, `api.crm` and so on. A method name starts with the action (`list`, `get`, `create`, `update`, `remove`) and adds the part of the path that follows the area, so `ctx.api.tasks.update(taskId, body)` changes a work item.
+
+- Path parameters come first, in the order of the path, then the body, then an optional `query` object.
+- A reply with an error status throws an `AppCallError` with the `status` and the `code` of the error.
+- The call runs with the rights of the person, and only for the areas the manifest declares. The client of an area the consented scopes do not reach throws an `AppCallError` with the code `SCOPE_NOT_DECLARED` before any call is made.
+- The replies of many routes are typed `unknown` until the route describes its answer in the OpenAPI document; read such a reply defensively.
+
+<Note>
+  The clients cover the routes the allowlist of apps reaches. A few routes refuse apps at run time because they stand for a decision between people, such as reviewing a timesheet or approving a ticket. They answer `403` to an app.
+</Note>
+
+## One file per area
+
+If you need only one area, import its factory from the generated file and pass your own call function. The files are generated from the OpenAPI document at `/api/v1/openapi.json`, so a new route appears in the client with the next SDK version.
+
+## Related
+
+- [App SDK](/developer/app-sdk)
+- [API reference](/api/introduction)

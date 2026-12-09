@@ -1,0 +1,81 @@
+---
+title: "Project phases"
+sidebarTitle: "Phases"
+description: "List, add, change and remove the lifecycle phases of a project through /api/v1."
+---
+
+A phase is a named window with an order. Its state changes only through a transition (gate decision,
+complete or skip), which these calls do not offer. The module gate of the phases also switches them
+here: while it is off, every call answers `404`.
+
+<Info>
+    Reading needs the scope `projects:read`; adding, changing and removing need `projects:write` and, for the person who
+    issued the key, the right to manage the project settings. A project that follows a template answers `409
+    PROJECT_LOCKED_BY_TEMPLATE` on a change. A project the person cannot open answers `404`.
+</Info>
+
+## List the phases {#list}
+
+`GET /api/v1/projects/{projectId}/phases`
+
+Returns `data.items` in order, bounded to 500 entries. The call takes no query parameters; an unknown one answers `422`.
+
+<ResponseField name="data.items[].id" type="string" required>
+    The phase.
+</ResponseField>
+<ResponseField name="data.items[].name" type="string" required>
+    The name.
+</ResponseField>
+<ResponseField name="data.items[].order" type="number" required>
+    The position.
+</ResponseField>
+<ResponseField name="data.items[].status" type="string" required>
+    The state of the phase.
+</ResponseField>
+<ResponseField name="data.items[].startDate" type="string | null" required>
+    ISO 8601 date or `null`; `endDate` likewise.
+</ResponseField>
+<ResponseField name="data.items[].milestoneCount" type="number" required>
+    The milestones that report into the phase; `openMilestoneCount` holds the open ones.
+</ResponseField>
+<ResponseField name="data.items[].gate" type="object | null" required>
+    The gate of the phase with its decision count, or `null`.
+</ResponseField>
+
+## Add a phase {#create}
+
+`POST /api/v1/projects/{projectId}/phases` answers `201` with the phase. Without `order` it is appended after the last phase.
+
+<ParamField body="name" type="string" required>
+    1 to 160 characters.
+</ParamField>
+<ParamField body="description" type="string">
+    Up to 2000 characters.
+</ParamField>
+<ParamField body="startDate" type="string">
+    An ISO 8601 date; `endDate` likewise.
+</ParamField>
+<ParamField body="order" type="number">
+    The position.
+</ParamField>
+
+No other field is accepted, so a `status` answers `422`.
+
+## Change a phase {#update}
+
+`PATCH /api/v1/projects/{projectId}/phases/{phaseId}` takes the same fields, all optional. A phase of another project answers `404`.
+
+## Remove a phase {#delete}
+
+`DELETE /api/v1/projects/{projectId}/phases/{phaseId}` answers `200` with `{ "data": { "success": true } }`.
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/projects/clx0proj01/phases" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{ "name": "Initiation" }'
+```
+
+</RequestExample>

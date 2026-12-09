@@ -1,0 +1,54 @@
+---
+title: "Project baselines and timeline"
+sidebarTitle: "Baselines"
+description: "Freeze the plan of a project as a baseline, compare against it and read the critical path through /api/v1."
+---
+
+A baseline freezes the dates of every work item and milestone of a project, so the timeline can show how the plan moved. The calls act for the person who issued the key and never go beyond what that person may do in the project.
+
+<Info>
+    Reading needs the scope `projects:read`; creating, renaming, activating and deleting need `projects:write` and, for
+    the person, the right to manage the project. A project the person cannot open answers `404`.
+</Info>
+
+## List the baselines {#list}
+
+`GET /api/v1/projects/{projectId}/baselines` returns `data.items`, newest first and without their rows. The list is bounded and takes no query parameters; an unknown one answers `422`.
+
+## Create a baseline {#create}
+
+`POST /api/v1/projects/{projectId}/baselines` answers `201` with the baseline. The first baseline of a project becomes the active one.
+
+<ParamField body="name" type="string" required>
+    The name of the baseline.
+</ParamField>
+<ParamField body="description" type="string">
+    An optional description.
+</ParamField>
+
+A project with too many items answers `400 BASELINE_TOO_LARGE`; one at its baseline limit answers `409 BASELINE_LIMIT_REACHED`.
+
+## Rename, activate or remove {#manage}
+
+- `PATCH /api/v1/projects/{projectId}/baselines/{baselineId}` changes `name` or `description`.
+- `POST /api/v1/projects/{projectId}/baselines/{baselineId}/activate` makes it the baseline the timeline compares against.
+- `DELETE /api/v1/projects/{projectId}/baselines/{baselineId}` answers `200` with `{ "data": { "success": true } }`.
+
+## Compare the plan {#compare}
+
+`GET /api/v1/projects/{projectId}/timeline/compare` compares work items and milestones with a baseline. Without `baselineId` the active baseline is used; a project without one answers `data: null`. `scenarioId` lays a scenario over the live dates first. An unknown baseline or scenario answers `404`.
+
+## Read the critical path {#critical-path}
+
+`GET /api/v1/projects/{projectId}/timeline/critical-path` returns the critical work items, the critical links and the slack per work item. `scenarioId` is optional. The answer carries `kind`: `ok`, `cycle` (with the rows of the cycle) or `no-links`.
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/projects/clx0proj01/baselines" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{ "name": "Kickoff plan" }'
+```
+
+</RequestExample>

@@ -1,0 +1,69 @@
+---
+title: "Write roadmaps"
+sidebarTitle: "Write roadmaps"
+description: "Create and change roadmaps, initiatives, lanes, phases, milestones, comments, links, relations, settings, snapshots and scenarios through /api/v1."
+---
+
+Writing follows the rights of the person who issued the key: a roadmap they cannot open answers `404`, one they may only view answers `403` on every change, and an id that belongs to another roadmap never opens anything. A body with a field a route does not know, or a value that does not fit, answers `422`. Reading is described in [Read roadmaps](/api/roadmaps/read-roadmaps).
+
+<Info>
+    Scope `roadmaps:write`. Deleting, restoring and sharing a roadmap need `roadmaps:admin`, which an app never holds
+    and which answers `403` to an app whatever it was granted.
+</Info>
+
+## Roadmaps {#roadmaps}
+
+`POST /api/v1/roadmaps` creates a roadmap owned by the person, with the default statuses, relation types and one lane. `PATCH /api/v1/roadmaps/{roadmapId}` changes `name` or `description`. `DELETE /api/v1/roadmaps/{roadmapId}` moves it to the deleted section and `POST /api/v1/roadmaps/{roadmapId}/restore` brings it back; both need `roadmaps:admin`. `PUT /api/v1/roadmaps/{roadmapId}/shares` replaces the whole list of shares in one write and needs `roadmaps:admin` too.
+
+## Initiatives {#initiatives}
+
+`POST /api/v1/roadmaps/{roadmapId}/initiatives` adds an initiative at the end of its lane (`name`, `startDate` and `endDate` as `YYYY-MM-DD`; optional `laneId`, `statusId`, `ownerId`, `color`, `description`). `PATCH` and `DELETE` on `/api/v1/roadmaps/{roadmapId}/initiatives/{initiativeId}` change a subset of the fields or remove the initiative with its links, relations and comments.
+
+## Lanes, phases and milestones {#structure}
+
+`POST` on `/lanes`, `/phases` and `/milestones` of a roadmap adds one; `PATCH` and `DELETE` on `/lanes/{laneId}`, `/phases/{phaseId}` and `/milestones/{milestoneId}` change or remove it. Removing a lane needs the body `{ "targetLaneId": "..." }`, which takes over its initiatives.
+
+## Comments {#comments}
+
+`POST /api/v1/roadmaps/{roadmapId}/initiatives/{initiativeId}/comments` writes a comment (`body` as rich text, optional `parentId` for a reply); anyone who may open the roadmap may write. `PATCH` on `/comments/{commentId}` lets the author edit their own comment, `DELETE` lets the author or an editor remove it.
+
+## Links and projects {#links}
+
+`POST /api/v1/roadmaps/{roadmapId}/initiatives/{initiativeId}/links` links a `PROJECT`, `TASK`, `PORTFOLIO` or `PAGE` the person can see; `DELETE` on `/links/{linkId}` removes it. The key also needs the read scope of the kind: `projects:read`, `tasks:read`, `portfolios:read` or `docs:read`, otherwise the call answers `403`. `POST /api/v1/roadmaps/{roadmapId}/initiatives/{initiativeId}/convert` creates a project from the initiative and needs `projects:write` as well. Pages the initiative links to are carried over to the project as web links only when the key also holds `docs:read`; without it they are left out, and the response says so in `pageLinksSkipped` (`scope` and `count`) instead of leaving them out silently.
+
+Three helpers list what can be chosen, each limited the same way. `GET /api/v1/roadmaps/link-targets?kind=` lists objects of one kind and needs the read scope of that kind. `GET /api/v1/roadmaps/convert-targets` lists the spaces in which the person may create projects and needs `projects:write`. `GET /api/v1/roadmaps/{roadmapId}/mention-candidates?q=` lists people who may be mentioned and needs `users:read`, which an app never holds.
+
+## Relations and settings {#relations}
+
+`POST /api/v1/roadmaps/{roadmapId}/relations` draws a relation between two initiatives of the roadmap (`sourceId`, `targetId`, `typeId`, optional `label`). `PATCH` and `DELETE` on `/relations/{relationId}` change the type or the label, or remove the relation. `PUT /api/v1/roadmaps/{roadmapId}/settings/statuses` and `PUT /settings/relation-types` replace the whole list: entries with an `id` are updated, entries without one are created, missing entries are removed, and `replacements` names the entry that takes over the initiatives or relations of a removed one. All of these need `roadmaps:write` and the edit level on the roadmap, as in the app.
+
+## Snapshots and scenarios {#scenarios}
+
+`POST /api/v1/roadmaps/{roadmapId}/snapshots` freezes the roadmap as it is now; `DELETE` on `/snapshots/{snapshotId}` removes one. A snapshot cannot be changed. `POST /api/v1/roadmaps/{roadmapId}/scenarios` starts a what-if plan, `PATCH` on `/scenarios/{scenarioId}` renames it or discards it with `status: "DISCARDED"`, and `PUT` on `/scenarios/{scenarioId}/changes` records overrides without touching an initiative. `POST` on `/scenarios/{scenarioId}/adopt` writes the chosen overrides into the roadmap, all or nothing.
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/roadmaps/clx0road01/initiatives" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{ "name": "Launch", "startDate": "2027-01-11", "endDate": "2027-03-31" }'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 403
+{
+    "error": { "code": "FORBIDDEN", "message": "This call also needs the docs:read scope." }
+}
+```
+
+```json 404
+{
+    "error": { "code": "NOT_FOUND", "message": "Roadmap not found" }
+}
+```
+
+</ResponseExample>

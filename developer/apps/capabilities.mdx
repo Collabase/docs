@@ -1,0 +1,106 @@
+---
+title: "What apps can do"
+sidebarTitle: "Capability map"
+icon: "compass"
+description: "The map of what an app can attach to, build, read and change in Collabase, with every manifest area and capability and the page that explains it."
+---
+
+This page is the starting point when you wonder whether Collabase lets an app do something. It answers four questions, each on its own page, and lists every part of the manifest with its limit. The tables on these pages are generated from the code, so they name what the platform accepts today.
+
+| Question | Page |
+| --- | --- |
+| Where can an app show itself, and what can it listen to? | [Where can I attach](/developer/apps/where-to-attach) |
+| Which services can an app use for its own data, files, search and live updates? | [What can I build](/developer/apps/what-can-i-build) |
+| Which objects of Collabase can an app read, create, change and delete? | [What can my app read and change](/developer/apps/read-and-change) |
+| What does the platform refuse, and what works instead? | [What is not possible](/developer/apps/not-possible) |
+| How do I do one concrete task? | [Recipes](/developer/apps/recipes) |
+
+The interface elements an app draws with are not repeated here. The [CollaKit elements](/developer/collakit-elements) page lists every element with its props and an example, and an administrator can see them in light and dark mode in the live gallery.
+
+## The parts of an app
+
+Each row is one field of the manifest. `collabase build` writes the manifest from the files of your folder, so the column **Declared in** tells you which file creates the field. A field that holds a list accepts at most the number in **Most entries**.
+
+{/* app-capabilities:manifest:start */}
+
+### Identity and permissions
+
+| Field | Declared in | Most entries | What it is | Page |
+|---|---|---|---|---|
+| `platformVersion` | Generated |  | The format of the manifest, always `1` | [Details](/developer/apps/manifest) |
+| `id` | `package.json` |  | The app id, `vendor.app` | [Details](/developer/apps/manifest#the-collabase-field) |
+| `slug` | `package.json` |  | The short name used in addresses and in queries | [Details](/developer/apps/manifest#the-collabase-field) |
+| `version` | `package.json` |  | The version of the app | [Details](/developer/apps/manifest#where-each-part-comes-from) |
+| `platform` | `package.json` |  | The range of platform versions the app runs on | [Details](/developer/apps/manifest#the-collabase-field) |
+| `vendor` | `package.json` |  | Who publishes the app | [Details](/developer/apps/manifest#the-collabase-field) |
+| `name` | `package.json` |  | Text key of the name | [Details](/developer/apps/manifest#the-collabase-field) |
+| `summary` | `package.json` |  | Text key of the short description | [Details](/developer/apps/manifest#the-collabase-field) |
+| `description` | `package.json` |  | Text key of the long description | [Details](/developer/apps/manifest#the-collabase-field) |
+| `permissions` | `package.json` |  | The API areas, capabilities and hosts the app asks for | [Details](/developer/apps/manifest#permissions) |
+
+### Interface
+
+| Field | Declared in | Most entries | What it is | Page |
+|---|---|---|---|---|
+| `pages` | `definePage` and `package.json` | 20 | Pages of the app, each with its own entry in the app drawer | [Details](/developer/apps/entry-points#pages) |
+| `taskPanels` | `src/panels/<key>.json` | 5 | A panel on the work item that opens a page of the app | [Details](/developer/apps/entry-points#work-item-panel) |
+| `panels` | `src/panels/<place>/<key>.json` | 10 | A panel on a page, project, registry object or space | [Details](/developer/apps/locations#declare-a-panel) |
+| `menuItems` | `src/menu-items/<place>/<key>.json` | 20 | A menu or action bar entry on an object | [Details](/developer/apps/locations#declare-a-menu-or-action-bar-entry) |
+| `gadgets` | `src/gadgets/<key>.json` | 10 | A tile for a dashboard or the cockpit of a space | [Details](/developer/apps/entry-points#gadgets) |
+
+### Server
+
+| Field | Declared in | Most entries | What it is | Page |
+|---|---|---|---|---|
+| `functions` | `src/server.ts` | 50 | Server functions that pages, menus and handlers call | [Details](/developer/apps/server-functions#write-a-function) |
+| `events` | `src/events/<name>.json` | 20 | A subscription to an event of the platform | [Details](/developer/apps/connections#platform-events) |
+| `triggers` | `src/triggers/<key>.json` | 20 | A trigger that starts rules in Studio | [Details](/developer/apps/connections#automation-triggers) |
+| `actions` | `src/actions/<key>.json` | 30 | A step that rules in Studio can run in the app | [Details](/developer/apps/connections#automation-actions) |
+| `webhooks` | `src/webhooks/<key>.json` | 10 | An address an external system calls | [Details](/developer/apps/webhooks#declare-a-webhook) |
+| `jobs` | `src/jobs/<key>.json` | 20 | Work that runs in segments, on a schedule or on demand | [Details](/developer/apps/connections#background-jobs) |
+| `queryFunctions` | `src/query-functions/<key>.json` | 10 | A function the query language can call | [Details](/developer/queries-reports-exports#query-functions) |
+| `reportTypes` | `src/report-types/<key>.json` | 5 | A report type in the project reports | [Details](/developer/queries-reports-exports#report-types) |
+| `exportFormats` | `src/export-formats/<key>.json` | 5 | A file format in the export menus | [Details](/developer/queries-reports-exports#export-formats) |
+
+### Data
+
+| Field | Declared in | Most entries | What it is | Page |
+|---|---|---|---|---|
+| `settings` | `src/settings/<level>.json` |  | A settings form for administrators, a space or a project | [Details](/developer/apps/data-and-settings#settings) |
+| `collections` | `src/collections.json` | 20 | Documents the platform stores for the app | [Details](/developer/apps/data-and-settings#collections) |
+
+### Clients and agents
+
+| Field | Declared in | Most entries | What it is | Page |
+|---|---|---|---|---|
+| `clients` | `manifest.json` | 5 | Desktop apps and agents that belong to the app | [Details](/developer/app-clients#overview) |
+| `clientEndpoints` | `manifest.json` | 50 | Endpoints a client can call, each running a function | [Details](/developer/app-clients#overview) |
+| `fileCollections` | `manifest.json` | 20 | Places where a client stores files | [Details](/developer/app-clients#overview) |
+| `mcpTools` | `manifest.json` | 30 | Tools for AI assistants | [Details](/developer/app-clients#mcp-tools-of-an-app) |
+| `aiContext` | `manifest.json` | 10 | Context the app gives to AI assistants | [Details](/developer/app-clients#mcp-tools-of-an-app) |
+
+{/* app-capabilities:manifest:end */}
+
+The field `settings` holds up to three forms, one each for `global`, `space` and `project`. The manifest accepts no other field.
+
+## Capabilities
+
+A capability is a service of the platform that a server function reaches through `ctx`. Declare it in `permissions.capabilities`, or the build stops. Every other service needs no declaration beyond its own file, see [Platform services](/developer/apps/platform-services).
+
+{/* app-capabilities:capabilities:start */}
+
+| Capability | What it unlocks | Page |
+|---|---|---|
+| `notify` | `ctx.platform.notify` | [Details](/developer/apps/server-functions#tell-people) |
+| `notify:urgent` | `ctx.platform.notify` with `urgent: true` | [Details](/developer/apps/server-functions#tell-people) |
+| `audit` | `ctx.platform.audit` | [Details](/developer/apps/server-functions#write-an-audit-entry) |
+| `ai` | `ctx.ai` | [Details](/developer/ai) |
+| `search` | `ctx.search` | [Details](/developer/search) |
+
+{/* app-capabilities:capabilities:end */}
+
+## Related
+
+- [Build an app](/developer/apps/overview)
+- [App manifest](/developer/apps/manifest)
+- [Platform services](/developer/apps/platform-services)

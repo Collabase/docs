@@ -1,0 +1,197 @@
+---
+title: "Server functions"
+sidebarTitle: "Server functions"
+icon: "server"
+description: "Write a server function, call it from a page with invoke, and use the ServerContext to reach the API, the app data and external hosts."
+---
+
+A server function is the backend of an app. It runs on the instance, in an isolated environment, and a page calls it by name. Use one whenever the app needs data, the API of Collabase or an external service.
+
+## Write a function
+
+Export a `defineServerFunction` from `src/server.ts`. The name of the export is the name of the function:
+
+```ts title="src/server.ts"
+import { defineServerFunction, unwrap } from "@getcollabase/app-sdk/server";
+
+export const listNotes = defineServerFunction(async (_args: Record<string, never>, ctx) => {
+    const page = unwrap(await ctx.platform.collections.list("notes", { orderBy: "createdOn:desc", limit: 20 }));
+    return page.items.map((item) => ({ id: item.id, text: String(item.data.text ?? "") }));
+});
+```
+
+| Rule      | Detail                                                                                                        |
+| --------- | ------------------------------------------------------------------------------------------------------------- |
+| Name      | Starts with a lowercase letter, then letters and digits, at most 64 characters. At most 50 functions per app. |
+| Arguments | One JSON value. Its JSON form is at most 256 KB.                                                              |
+| Result    | A JSON value. Return plain objects, arrays, strings, numbers, booleans or `null`.                             |
+| Limits    | 10 seconds and 128 MB per call. A call over a limit is stopped and logged as `TIMEOUT` or `MEMORY`.           |
+| Network   | A function reaches only the hosts the manifest declares and an administrator confirmed.                       |
+
+`defineServerFunction` returns the handler unchanged. It only fixes the types of the arguments and the result.
+
+## Call a function from a page
+
+```tsx title="src/pages/home.tsx"
+import { invoke } from "@getcollabase/app-sdk";
+
+const notes = await invoke("listNotes", {});
+```
+
+`invoke(name, args)` returns the result as `unknown`. Pass a schema, for example a Zod schema, as the third argument to parse the result and get its type:
+
+```tsx
+const notes = await invoke("listNotes", {}, NotesSchema);
+```
+
+A call that fails rejects with an `AppInvokeError`. Its `code` is one of these:
+
+| Code              | Meaning                                                                                                                                         |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `THROWN`          | The function threw an error, used more memory than allowed or reached a host that is not confirmed. The message is shortened to 500 characters. |
+| `TIMEOUT`         | The function ran longer than 10 seconds.                                                                                                        |
+| `UNAVAILABLE`     | The sandbox could not take the call, or the function is not part of the active version.                                                         |
+| `DENIED`          | The person may not use the app or the context of the page.                                                                                      |
+| `INVALID_REQUEST` | The arguments or the context were refused.                                                                                                      |
+
+The run log of the app names the reason more exactly, for example `MEMORY` or `EGRESS_DENIED`. See [Build, package and logs](/developer/apps/build-and-package#read-the-run-log).
+
+## The ServerContext
+
+The second argument of a function is the `ServerContext`:
+
+| Member     | Type                                                                                         | Meaning                                                                                                                        |
+| ---------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `userId`   | `string`                                                                                     | The person who started the call.                                                                                               |
+| `locale`   | `string`                                                                                     | The language of that person.                                                                                                   |
+| `spaceId`  | `string`, optional                                                                           | The Space the page was opened in, when there is one.                                                                           |
+| `api`      | `request(method, path, init?)`                                                               | A call to the API of Collabase for that person.                                                                                |
+| `platform` | `collections`, `kv`, `settings`, `jobs`, `audit`, `notify`, `entityProperties`, `automation` | The data the platform stores for the app, and the calls below. See [App data and settings](/developer/apps/data-and-settings). |
+| `ai`       | `generate(input)`                                                                            | A model call with the AI of the instance. See [Use Collabase AI](/developer/ai).                                               |
+| `fetch`    | `fetch(url, init?)`                                                                          | A call to an external host.                                                                                                    |
+
+`api` and `platform` act for the person who called. The function never has more rights than that person has.
+
+### Call the API
+
+`ctx.api.request` takes a method (`GET`, `POST`, `PUT`, `PATCH`, `DELETE`), a path that starts with `/api/v1/` and an area the app may declare, and an optional `query` and `body`. It returns the status and the decoded body. `createApiClient` wraps it and unwraps the `{ data }` envelope:
+
+```ts
+import { createApiClient, defineServerFunction } from "@getcollabase/app-sdk/server";
+
+export const openTasks = defineServerFunction(async (_args: Record<string, never>, ctx) => {
+    const api = createApiClient(ctx);
+    return api.get("/api/v1/tasks", { limit: 10 });
+});
+```
+
+`ctx.api` also carries one typed client per declared area, for example `ctx.api.tasks.list()`, see [Typed API clients](/developer/api-clients). Declare the area in `permissions.reads` (here `tasks`), or the build stops. The [API reference](/api/introduction) lists the endpoints of every area.
+
+### Handle errors
+
+`unwrap(reply)` returns the `data` of a successful reply and throws an `AppCallError` for any other one. The error has a `status`, a `code` and a `message`. A function that lets it escape ends with the code `THROWN` and the message of the error. Catch it where you can answer better:
+
+```ts
+import { AppCallError, unwrap } from "@getcollabase/app-sdk/server";
+
+try {
+    unwrap(await ctx.platform.collections.get("notes", id));
+} catch (error) {
+    if (!(error instanceof AppCallError) || error.status !== 404) throw error;
+}
+```
+
+### Reach an external host
+
+```ts
+const reply = await ctx.fetch("https://api.example.com/v1/status");
+const status = await reply.json();
+```
+
+Add `api.example.com` to `permissions.hosts`. The build checks every host written as a literal in `ctx.fetch`. An administrator sees the hosts in full when confirming the app, and a call to any other host fails and is logged as `EGRESS_DENIED`. The reply has `status`, `ok`, `body`, `text()` and `json()`.
+
+### Write an audit entry
+
+An app with the capability `audit` can leave a traceable entry in the audit log of the instance. The entry is sent to the host, which sets the rules:
+
+| Field       | Rule                                                                      |
+| ----------- | ------------------------------------------------------------------------- |
+| `action`    | Required. Kebab case, up to 64 characters, for example `export-finished`. |
+| `summary`   | Required. A technical description of up to 300 characters.                |
+| `entityRef` | Optional. `{ type, id }` of the object the entry is about.                |
+| `details`   | Optional. A JSON object of up to 4 KB.                                    |
+
+The entry is always recorded under the fixed action `APP_EVENT_RECORDED`. Your `action` is stored as a detail of that entry, so an app can never pass for a Collabase action. The actor is the account of the app; when a person started the call, their id is recorded next to it.
+
+Never put content, names, email addresses, social security numbers or secrets in `summary` or `details`. The host refuses an entry with a key such as `email`, `name` or `token`, or with an email address in a text, and answers `422`. An app may write up to 20 entries per minute and 5,000 per day; beyond that the host answers `429` with a `Retry-After` header. A successful call answers `202`.
+
+`ctx.platform.audit.record(entry)` is the same call. With the SDK helper `recordAudit(ctx, entry)` a missing capability, a refused entry or a full rate window comes back as a value (`capability_missing`, `invalid`, `rate_limited`) and not as an error.
+
+### Tell people
+
+An app with the capability `notify` can tell people something in its own name:
+
+```ts
+import { sendNotification, sendSignal } from "@getcollabase/app-sdk/server";
+
+await sendNotification(ctx, {
+    recipients: [ctx.userId],
+    title: { en: "Export finished" },
+    body: { en: "Your export is ready." },
+    eventId: "export-42",
+});
+await sendSignal(ctx, "exports", [ctx.userId]);
+```
+
+`title` and `body` hold one text per language, and `en` is required. `eventId` keeps a retry from telling people twice. `urgent: true` counts only with the capability `notify:urgent`. People who may not use the app or silenced it are passed over, and `accepted` is the number of people told. A signal carries a topic and no data, and it passes over the same people (those who may not use the app, or silenced it); an open window of the app reads again with the rights of the person. The raw calls are `ctx.platform.notify.send` and `ctx.platform.notify.signal`.
+
+#### React to a signal in a page
+
+A page listens for a signal with `useSignal(topic, onSignal)`. The host passes a signal to the open windows of the same app within about a second, whichever tab holds them, and calls the listener with the topic. The call carries no data, so read it again with the usual functions.
+
+```ts
+import { useSignal } from "@getcollabase/app-sdk";
+
+const stop = useSignal("exports", () => reload());
+// later: stop();
+```
+
+A topic has up to 80 characters from letters, digits, `_`, `.`, `:` and `-`. A window that is closed misses the signal; it reads the current state when it opens.
+
+### Keep a value on an object
+
+`ctx.platform.entityProperties` keeps a JSON value under a key on a task, page or project of Collabase:
+
+```ts
+await ctx.platform.entityProperties.put("TASK", taskId, "rank", { value: 3 });
+const reply = await ctx.platform.entityProperties.get("TASK", taskId, "rank");
+await ctx.platform.entityProperties.delete("TASK", taskId, "rank");
+```
+
+The person must see the object to read the value and may edit it to write or delete. A key belongs to the app, and no other app reaches it. `get` answers `null` for a key without a value.
+
+### Start rules with a trigger
+
+A trigger the manifest declares under `triggers` is reported with `emitTrigger`. Rules of the workspace that listen to it start, and the fields of the trigger's `output` are the variables of their next steps:
+
+```ts
+import { emitTrigger } from "@getcollabase/app-sdk/server";
+
+const outcome = await emitTrigger(ctx, {
+    trigger: "ticket-opened",
+    payload: { taskId },
+    idempotencyKey: `ticket-opened-${taskId}`,
+});
+```
+
+The host answers `202` when it accepted the report; that is not a promise that a rule has run. It refuses a trigger the manifest does not declare (`404`), a payload that does not match the declared `output` (`422`, and no rule starts) and a trigger that names an object without an id in the payload (`422`). A call made in a Space needs the app switched on for that Space (`403`); `spaceId` names another Space the app is switched on for and defaults to the Space of the call. A report without a Space is not tied to one, and the rules decide from what the account of the workspace sees.
+
+The same `idempotencyKey` reports once. Used again with other content it is refused with `409` and the code `IDEMPOTENCY_KEY_REUSED`. An app may report 50 triggers per second (`429` beyond that), and `payload` may hold up to 64 KB. The report needs Redis, without it the host answers `503` with `QUEUE_UNAVAILABLE`.
+
+A report caused by an action of a rule carries that run as its origin, so the rule is not started by its own report. A chain of more than three app hops starts nothing and is answered with `422`. `ctx.platform.automation.emit` is the same call; `emitTrigger` answers `invalid`, `rate_limited` or `failed` as a value.
+
+## Next steps
+
+- [App data and settings](/developer/apps/data-and-settings)
+- [App manifest](/developer/apps/manifest)
+- [Build, package and logs](/developer/apps/build-and-package)

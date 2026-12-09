@@ -2,21 +2,101 @@
 title: "AgentKit"
 sidebarTitle: "AgentKit"
 icon: "bot"
-description: "Rules, skills and MCP access that help coding agents build Collabase apps and plugs the same way every time, and when AgentKit is available."
+description: "Develop apps with AI: the AgentKit plugin for Claude Code, its skills, commands and reviewer, the rules for app code and how to set it up."
 ---
 
-AgentKit is a package of rules, skills and MCP access for coding agents. It helps agents build Collabase apps and plugs by the same rules every time.
+AgentKit is a package of skills, rules and MCP access that lets coding agents build Collabase apps by the same rules every time. It knows the manifest, the elements of CollaKit, the SDK and the limits of the upload, so an agent follows them instead of guessing.
 
 <Note>
-  AgentKit launches in **Q4 2026**, together with the App SDK. The repository on GitHub is public. The npm packages are published from Q4 2026. AgentKit is open source under the MIT licence.
+    The plugin and the rules are built and tested. They are published in the public repository `Collabase/agentKit` with
+    the first SDK release, together with the npm packages. See [App SDK](/developer/app-sdk) for the schedule. The
+    folder `adapters/` holds the same rules for Codex, Cursor and ChatGPT.
 </Note>
 
 ## What it contains
 
-- A plugin for Claude Code with rules, skills and MCP access.
-- Skills for the steps of building apps and plugs, including plugs and their connections.
-- An `AGENTS.md` file with guidelines for any agent that reads it.
-- Adapters for Codex, Cursor and ChatGPT.
+| Part                    | What it does                                                                                                                                                                                                                                                                                          |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Plugin `collabase-apps` | The Claude Code plugin, in the marketplace `collabase`.                                                                                                                                                                                                                                               |
+| Skills                  | `collabase-app-builder` (scaffold, run, build, package), `collakit-ui` (elements, no free HTML), `collabase-app-sdk` (`ctx`, collections, minimal permissions), `collabase-api` (REST v1 and MCP tools), `collabase-app-workflow` (plan, change, fix) and `collabase-app-rules` (rules for app code). |
+| Commands                | `/collabase:new-app`, `/collabase:check`, `/collabase:plan`, `/collabase:change` and `/collabase:fix`.                                                                                                                                                                                                |
+| Agent                   | `collabase-app-reviewer` reviews permissions, texts, elements and the rules for app code. It reads and reports; it does not edit.                                                                                                                                                                     |
+| MCP                     | A `.mcp.json` with the documentation and the MCP server of your local instance (`/api/mcp`, see [MCP](/developer/mcp)).                                                                                                                                                                               |
+| `AGENTS.md`             | The rules and the commands of an app project for every agent that reads that file.                                                                                                                                                                                                                    |
+| `adapters/`             | The same skills and rules for Codex, Cursor and ChatGPT, generated from the same source.                                                                                                                                                                                                              |
+
+## Develop with AI
+
+<Steps>
+  <Step title="Scaffold the app">
+    `npm create collabase-app my-app` writes the project with `AGENTS.md`, `CLAUDE.md` and `.claude/settings.json`. See [Your first app](/developer/apps/get-started).
+  </Step>
+  <Step title="Install the plugin">
+    Open the folder in Claude Code and trust it. The project suggests the marketplace and the plugin. To install by hand:
+
+    ```text
+    /plugin marketplace add Collabase/agentKit
+    /plugin install collabase-apps@collabase
+    ```
+
+  </Step>
+  <Step title="Plan before you build">
+    For a new app or a larger feature, run `/collabase:plan` and describe what you want. The agent asks first and writes the documents; you approve them. Then it builds step by step.
+  </Step>
+  <Step title="Check before you upload">
+    Run `/collabase:check`. It runs `npx collabase package`, which checks the app against the rules of the upload, and reports every problem as `<file>:<line>: <reason>`. Ask the agent `collabase-app-reviewer` for a review after larger changes.
+  </Step>
+</Steps>
+
+Plugins from a third-party marketplace do not update by themselves in Claude Code. Switch on automatic updates for the marketplace `collabase` in the plugin settings, or update by hand. Each release raises the plugin version, so an update always arrives.
+
+## Plan, change and fix
+
+The skill `collabase-app-workflow` gives an agent a fixed way of working. The documents live in your project, in `docs/plans/<slug>/`, so the whole team reads them.
+
+| Command             | What it does                                                                                                                                                         |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/collabase:plan`   | Asks at most four questions, then writes a short PRD, a design, a test list and a plan.                                                                              |
+| `/collabase:change` | Pulls a change through every document with a new version line and a change log, and reopens the approvals it affects.                                                |
+| `/collabase:fix`    | Reproduces a defect, names the cause as `file:line`, searches for the same mistake, names a regression test that fails before the fix and fixes one place at a time. |
+
+You approve in two places: after the PRD and the design, and after the test list and the plan. An approval is a dated line in `status.md` with your words, for example `2026-03-02 | design approved | "Looks right, go on."` The agent never writes an approval for you. No hook enforces this: the skill tells the agent to wait, and the file shows what was agreed.
+
+A small edit, such as a text or a label, needs no plan. The agent edits it and runs `npm run build`.
+
+## Rules for app code
+
+The skill `collabase-app-rules` holds the rules the agent follows when it writes or reviews code of an app. They cover only what applies to apps.
+
+- **Types.** No `any`, no `as` to silence the compiler, no `enum`. Parse unknown input with a schema or a type guard.
+- **Errors.** A violated precondition throws. An expected outcome is returned as a small object with a closed set of states. Open every platform reply with `unwrap`.
+- **Security.** No key, token or password in a file, a log line or a page. No `eval` and no `new Function`. Outside hosts are called from server functions only, with a timeout.
+- **Permissions and manifest.** Start with none, add what a line of code needs, at the lowest level. No area allows `admin`. Raise `version` before every upload.
+- **Tests.** Logic in plain functions, a test next to its source, a fixed defect gets a test that failed before.
+- **Texts and accessibility.** Every text is a key in `i18n/en.json`. Elements from the catalog only, a label for every control, no state by colour alone.
+- **Comments and size.** A comment says why, not what. A file under 100 lines is the target and 300 lines is the limit.
+
+`npm run build` enforces the permission, element and stylesheet rules itself. The rest depends on the agent and the reviewer, which is why a review of larger changes pays off.
+
+## Other agents
+
+The folder `adapters/` of the repository holds one set of files per agent. They are generated from the skills and from `AGENTS.md`, so they say the same as the plugin. Each configuration points at the documentation server and at the MCP server of your instance.
+
+| Agent   | Copy into your app project                                                                                                      | Result                                                                                            |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Codex   | `adapters/codex/AGENTS.md` and `adapters/codex/skills/`; add `adapters/codex/config.toml` to the Codex configuration.           | The agent reads the rules and the skills, and reaches both MCP servers.                           |
+| Cursor  | `adapters/cursor/rules/` to `.cursor/rules/` and `adapters/cursor/mcp.json` to `.cursor/mcp.json`.                              | The rules apply to every request; the skills are rules that the agent picks by their description. |
+| ChatGPT | The text of `adapters/chatgpt/instructions.md` in a custom GPT and the files of `adapters/chatgpt/knowledge/` as its knowledge. | ChatGPT advises by the same rules. It cannot run commands in your project.                        |
+
+In an agent without the commands `/collabase:plan`, `/collabase:change` and `/collabase:fix`, ask for the job in words: the adapter names the reference to follow. ChatGPT reaches an MCP server only over a public HTTPS address, so a local instance is not reachable from it; see `adapters/chatgpt/README.md`. How each agent reads skills and MCP files depends on its version, so check its current documentation if a file is not picked up.
+
+Run `node scripts/build.mjs` after a change in `skills/` or `AGENTS.md`. `node scripts/build.mjs --check` fails when an adapter differs from its source.
+
+## What AgentKit does not do
+
+- It does not upload an app and does not commit. Both stay with you.
+- It does not write approvals, keys or licences.
+- It does not replace your reading of a change. Read what an agent wrote before you upload it.
 
 ## How it relates to MCP
 
@@ -25,6 +105,7 @@ AgentKit uses the [MCP server](/developer/mcp) to give an agent access to a Coll
 ## Related
 
 - [Developers](/developer/overview)
+- [Build an app](/developer/apps/overview)
 - [App SDK](/developer/app-sdk)
-- [Plug SDK](/developer/plug-sdk)
+- [Build, package and logs](/developer/apps/build-and-package)
 - [The page on the website](https://collabase.ch/platform/developers/agentkit)

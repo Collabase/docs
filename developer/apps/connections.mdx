@@ -1,0 +1,211 @@
+---
+title: "Connections of an app"
+sidebarTitle: "Connections"
+icon: "cable"
+description: "How an app talks to the outside and to the rest of Collabase: webhooks, platform events, automation triggers and actions, background jobs and the REST API."
+---
+
+An app connects in five ways. Each one is declared in the app folder, and the build checks the declaration against the code, for example that `onEvent` exists when the app subscribes to an event.
+
+| Connection         | Direction                  | Declared in               | Handled by                 |
+| ------------------ | -------------------------- | ------------------------- | -------------------------- |
+| Webhook            | External system to the app | `src/webhooks/<key>.json` | `onWebhook`                |
+| Platform event     | Collabase to the app       | `src/events/<name>.json`  | `onEvent`                  |
+| Automation trigger | App to rules in Studio     | `src/triggers/<key>.json` | `emitTrigger` in your code |
+| Automation action  | Rules in Studio to the app | `src/actions/<key>.json`  | `onAction`                 |
+| Background job     | The app to itself          | `src/jobs/<key>.json`     | The function the job names |
+
+Every handler is a server function. It runs as the app user, with the limits of every [server function](/developer/apps/server-functions): 10 seconds, 128 MB and 256 KB of arguments.
+
+## Webhooks
+
+A webhook is an address that an external system calls with a secret. Collabase confirms the call with `202` and hands it to `onWebhook` in the background. The declaration, the secret handling, the answers and the retries are on [Incoming webhooks for apps](/developer/apps/webhooks). An app may declare up to 10 webhooks.
+
+## Platform events
+
+An app subscribes to events of Collabase and receives each one in `onEvent`. An entry is one file in `src/events/`, and the file name is free.
+
+```json title="src/events/new-bugs.json"
+{
+    "type": "collabase.task.created",
+    "filter": { "projectKeys": ["WEB"], "taskTypes": ["Bug"] }
+}
+```
+
+The filter is optional, and each list holds up to 50 values. A filter on a fact the event does not carry does not match. An app may hold one subscription per event type.
+
+| Event type                      | Payload fields                                                                   |
+| ------------------------------- | -------------------------------------------------------------------------------- |
+| `collabase.task.created`        | `taskId`, `taskKey`, `title`, `priority`, `projectId`, `assigneeId`, `source`    |
+| `collabase.task.assigned`       | `taskId`, `taskKey`, `title`, `assigneeId`, `projectId`                          |
+| `collabase.task.status_changed` | `taskId`, `taskKey`, `title`, `oldStatusId`, `newStatusId`, `projectId`          |
+| `collabase.page.created`        | `pageId`, `title`, `spaceId`, `type`, `authorId`                                 |
+| `collabase.page.updated`        | `pageId`, `title`, `spaceId`, `authorId`, `changedFields`                        |
+| `collabase.page.deleted`        | `pageId`, `title`, `spaceId`, `permanent`                                        |
+| `collabase.comment.created`     | `commentId`, `entityKind`, `entityId`, `authorId`, `excerpt`, `mentionedUserIds` |
+| `collabase.user.anonymized`     | `userId`                                                                         |
+
+Every other field of an event is cut before it reaches the app. The function receives one argument, `event`:
+
+```ts title="src/server.ts"
+import { defineServerFunction } from "@getcollabase/app-sdk/server";
+
+type EventArgs = { event: { id: string; type: string; attempt: number; payload: Record<string, unknown> } };
+
+export const onEvent = defineServerFunction(async (args: EventArgs) => {
+    if (args.event.type !== "collabase.task.created") return { ok: true };
+    return { ok: true };
+});
+```
+
+| Field        | Detail                                                                                        |
+| ------------ | --------------------------------------------------------------------------------------------- |
+| `id`         | One id per event. Every try of a delivery carries the same id, so store it and skip a repeat. |
+| `type`       | The event type                                                                                |
+| `occurredAt` | When Collabase queued the event for the app, as an ISO date                                   |
+| `attempt`    | The number of this try, starting at 1                                                         |
+| `spaceId`    | The space of the object, when it has one                                                      |
+| `entity`     | `type` and `id` of the object. It is absent for `collabase.user.anonymized`.                  |
+| `payload`    | The fields from the table above                                                               |
+
+### Who receives an event
+
+An event reaches an app only when all of this holds:
+
+- The app is active and subscribed to the type, and its filter matches.
+- The app is switched on in the space of the object.
+- The app user may see the object. For a deletion it may still receive the event, without the title.
+- The app did not cause the event itself, and the event was not caused by a chain of more than three app hops.
+
+The checks run again before each try, so an event that was queued before an administrator switched the app off is dropped.
+
+### Delivery
+
+A function that fails or runs into its limit is tried again, up to 5 tries in all, with a pause that doubles from 2 seconds. An app receives up to 600 events per minute, and the rest waits in the queue. An event whose arguments exceed 256 KB is dropped. A batch of more than 100 items, for example a bulk move, becomes one event per app with the type unchanged and `bulk: true`, `count`, `entityType` and up to 100 `entityIds` in the payload. Events are delivered through Redis, and an instance without it delivers none.
+
+## Automation triggers
+
+A trigger lets the app start rules in [Studio](/automation/overview). Declare its name and the fields it reports, and call `emitTrigger` from your code.
+
+```json title="src/triggers/ticket-opened.json"
+{
+    "title": "triggers.ticketOpened",
+    "output": {
+        "type": "object",
+        "properties": {
+            "taskId": { "type": "string", "title": "triggers.taskId" },
+            "priority": { "type": "string", "title": "triggers.priority", "enum": ["low", "high"] }
+        },
+        "required": ["taskId"]
+    },
+    "entity": { "kind": "TASK", "idKey": "taskId" }
+}
+```
+
+| Property      | Required | Meaning                                                                                                               |
+| ------------- | -------- | --------------------------------------------------------------------------------------------------------------------- |
+| `title`       | Yes      | Text key for the name in the trigger list                                                                             |
+| `description` | No       | Text key for a hint                                                                                                   |
+| `output`      | Yes      | A settings schema. Its fields are the variables of the next steps in a rule. A secret property is refused.            |
+| `entity`      | No       | `kind` (`TASK`, `PAGE`, `PROJECT`, `SPACE` or `COMMENT`) and `idKey`, a string property of `output` that holds the id |
+
+An app may declare up to 20 triggers. The call, its answers and its limits are described in [Start rules with a trigger](/developer/apps/server-functions#start-rules-with-a-trigger).
+
+## Automation actions
+
+An action is a step an automation can run in your app. Declare its input and, optionally, its output, and export a function named `onAction`.
+
+```json title="src/actions/create-ticket.json"
+{
+    "title": "actions.createTicket",
+    "input": {
+        "type": "object",
+        "properties": { "summary": { "type": "string", "title": "actions.summary" } },
+        "required": ["summary"]
+    },
+    "output": {
+        "type": "object",
+        "properties": { "ticketId": { "type": "string", "title": "actions.ticketId" } }
+    }
+}
+```
+
+`onAction` receives `action` (the key), `input` and `run` with the `flowId` and `runId`:
+
+```ts title="src/server.ts"
+export const onAction = defineServerFunction(
+    async (args: { action: string; input: Record<string, unknown>; run: { flowId: string; runId: string } }) => {
+        return { ticketId: "T-1" };
+    },
+);
+```
+
+The function runs as the app user for the service account of the workspace, never as the person who built the rule. The result must be JSON, and with a declared `output` it must match it, or the step fails with `APP_ACTION_BAD_RESULT`. An app may declare up to 30 actions. Neither `input` nor `output` may hold a secret property.
+
+## Background jobs
+
+A job runs work that takes longer than one function call. It runs in segments: each segment is one call of your function, and the function hands its state to the next one.
+
+```json title="src/jobs/nightly-sync.json"
+{ "fn": "syncSegment", "schedule": "30 2 * * *", "concurrency": 2 }
+```
+
+| Property      | Required | Meaning                                                                                                                  |
+| ------------- | -------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `fn`          | Yes      | A server function of the app that runs each segment                                                                      |
+| `schedule`    | No       | A cron expression with five fields (numbers, ranges, lists and steps). It must not fire more often than every 5 minutes. |
+| `concurrency` | No       | 1 to 5. At most this many segments of this job run at the same time. Jobs without it share 2 segments per app.           |
+
+The key is the file name: letters, digits and `. _ -`, up to 64 characters. An app may declare up to 20 jobs. A job without `schedule` starts when your code starts it:
+
+```ts
+import { checkpoint, defineServerFunction, done } from "@getcollabase/app-sdk/server";
+import type { JobSegmentArgs } from "@getcollabase/app-sdk/server";
+
+export const syncSegment = defineServerFunction(async (args: JobSegmentArgs) => {
+    const { checkpoint: state } = args.job;
+    // work through one portion, then either hand on the state or finish
+    return state === null ? checkpoint({ page: 1 }, 50, { label: "Page 1" }) : done({ synced: true });
+});
+
+// elsewhere in a function with ctx:
+// unwrap(await ctx.platform.jobs.start("nightly-sync", { full: true }, { idempotencyKey: "sync-2026-12-08" }));
+```
+
+A segment ends with `checkpoint(state, progress)` to continue or with `done(result)` to finish. `progress` is a whole number from 0 to 100, and a `delayMs` option asks for a pause of up to one hour before the next segment. The segment function receives `job` with `id`, `key`, `attempt`, `segmentId`, `checkpoint` and `args`. The `segmentId` stays the same for every try of one segment.
+
+| Limit                           | Value                              |
+| ------------------------------- | ---------------------------------- |
+| Jobs of an app that run at once | 5. A start beyond that is refused. |
+| Jobs of an app that wait        | 100                                |
+| Arguments of a job              | 64 KB as JSON                      |
+| State between segments          | 256 KB as JSON                     |
+| Segments of one job             | 2,000                              |
+| Total time of one job           | 24 hours                           |
+| Tries of one segment            | 3, with a growing pause            |
+| Finished jobs                   | Kept for 30 days                   |
+
+`ctx.platform.jobs` also offers `get(id)`, `cancel(id)` and `list()`. A start needs an `idempotencyKey`, and a repeated start with the same key answers with the first job. A job key the manifest does not declare is refused with `422`. Jobs need Redis; without it a start answers `503` with `QUEUE_UNAVAILABLE`. A scheduled start that is refused, for example because the queue is full, is skipped and logged, and the next slot is not affected. A scheduled job starts with empty arguments.
+
+An administrator follows the jobs of an app, cancels a running one and starts a failed one again in the **Logs** tab, see [App Store](/admin/app-store#jobs).
+
+## Call the REST API
+
+A server function reaches the same REST API as any client, with the rights of the person, through `ctx.api`. The areas you declare in `permissions` limit the paths it may call. For work outside a function, for example the upload of a package, see the reference of the endpoints:
+
+- [Upload an app package](/api/apps/upload-package) and [Get the status of an app](/api/apps/get-app-status)
+- [List spaces](/api/spaces/list-spaces)
+- [List projects](/api/projects/list-projects) and [Get a project](/api/projects/get-project)
+- [List pages](/api/pages/list-pages), [Get a page](/api/pages/get-page) and [Update a page](/api/pages/update-page)
+- [Search API](/api/search/overview)
+
+To prove who built a package, sign it. See [Sign a package](/developer/apps/build-and-package#sign-a-package).
+
+## Related
+
+- [Events and automation reference](/developer/apps/events-and-automation)
+- [Platform services](/developer/apps/platform-services)
+- [Server functions](/developer/apps/server-functions)
+- [Incoming webhooks for apps](/developer/apps/webhooks)
+- [Entry points of an app](/developer/apps/entry-points)
+- [Build, package and logs](/developer/apps/build-and-package)

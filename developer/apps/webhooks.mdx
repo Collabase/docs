@@ -1,0 +1,106 @@
+---
+title: "Incoming webhooks for apps"
+sidebarTitle: "Webhooks"
+icon: "webhook"
+description: "Let an external system send data to an app: declare a webhook, read the call in onWebhook and know which answers the sender gets."
+---
+
+A webhook is an address on the instance that an external system calls, for example a CI that reports test results. Collabase checks the call, confirms it at once and hands it to the `onWebhook` function of the app in the background.
+
+## Declare a webhook
+
+Declare each endpoint as one file in `src/webhooks/`. The file name is the key, and the file holds the largest body you accept. Export a function named `onWebhook` from `src/server.ts`; the build adds it to the functions of the app.
+
+```json title="src/webhooks/ci-results.json"
+{ "maxBytes": 65536 }
+```
+
+| Property   | Detail                                                                              |
+| ---------- | ----------------------------------------------------------------------------------- |
+| key        | The file name: lowercase letters, digits and hyphens. Unique within the app.        |
+| `maxBytes` | The largest body in bytes. Defaults to the platform limit, which is at most 200 KB. |
+
+The build adds the entry to `webhooks` in the manifest. See [Manifest](/developer/apps/manifest#one-file-per-entry).
+
+An administrator sees the address of each webhook in the **Webhooks** tab of the app and creates or renews its secret there. When the administrator confirms the app, Collabase creates a secret for every declared webhook and shows it once in the answer to the confirmation; an upgrade creates secrets only for new webhooks and removes those of webhooks that are gone. The tab appears only for an app that declares webhooks.
+
+## Send a call
+
+The sender posts to the address of the webhook and presents the secret in a header:
+
+```bash
+curl -X POST 'https://your-instance.example/api/v1/app-webhooks/acme.ci/ci-results' \
+  -H 'Content-Type: application/json' \
+  -H 'x-collabase-webhook-secret: whsec_...' \
+  -d '{"build":"412","passed":true}'
+```
+
+The secret goes in the `x-collabase-webhook-secret` header and nowhere else. A secret in the address is never read, and the call is refused.
+
+Add `?spaceId=<id>` to the address when the call belongs to a space. The app must be switched on in that space.
+
+Collabase signs nothing and checks no HMAC of the body. The secret is the only proof of the sender, so treat it like a password and keep the address on HTTPS.
+
+## Answers
+
+| Status | Meaning                                                                                         |
+| ------ | ----------------------------------------------------------------------------------------------- |
+| `202`  | Accepted. The body is `{ "data": { "accepted": true, "deliveryId": "..." } }`.                  |
+| `401`  | The secret is missing or wrong, or was revoked.                                                 |
+| `404`  | The app, the webhook or the space does not exist or is switched off. All three answer the same. |
+| `413`  | The body is larger than the declared `maxBytes`.                                                |
+| `429`  | Too many calls to this app. The limit is 10 per second.                                         |
+| `503`  | Background processing is not available on this instance. Try again later.                       |
+
+No app code runs before the call is accepted. A refused call never reaches the app.
+
+## Read the call in onWebhook
+
+The function receives one argument, `webhook`:
+
+```ts title="src/server.ts"
+import { defineServerFunction } from "@getcollabase/app-sdk/server";
+
+type WebhookArgs = { webhook: { key: string; deliveryId: string; body: string } };
+
+export const onWebhook = defineServerFunction(async (args: WebhookArgs) => {
+    const { key, deliveryId, body } = args.webhook;
+    if (key !== "ci-results") return { ok: true };
+    const result = JSON.parse(body);
+    // store the result, for example in a collection
+    return { ok: true };
+});
+```
+
+| Field         | Detail                                                                                                  |
+| ------------- | ------------------------------------------------------------------------------------------------------- |
+| `key`         | The key of the webhook that was called.                                                                 |
+| `deliveryId`  | One id per accepted call. A retry of the same delivery carries the same id.                             |
+| `receivedAt`  | When the instance accepted the call, as an ISO date.                                                    |
+| `attempt`     | The number of this try, starting at 1.                                                                  |
+| `contentType` | The `Content-Type` of the call, or `null`.                                                              |
+| `headers`     | The headers of the call. Credentials, cookies and the secret are removed, and the list is shortened.    |
+| `body`        | The body as text. Parse it yourself.                                                                    |
+| `spaceId`     | Only when the address named a space.                                                                    |
+
+The function runs as the app user, within the limits of every server function.
+
+## Retries and duplicates
+
+A function that throws is tried again, up to 5 times with a growing pause. Every try carries the same `deliveryId`, so store it and skip a delivery you already handled.
+
+A sender can name its own delivery id with the `Idempotency-Key`, `X-Delivery-Id` or `X-GitHub-Delivery` header. Collabase ignores a repeated id for one hour. Without such a header every call gets a new id, and two identical calls are two deliveries.
+
+## Renew a secret
+
+An administrator renews a secret in the **Webhooks** tab of the app, see [App Store](/admin/app-store#webhooks):
+
+- **Renew**: a new secret is created and the old one keeps working for 24 hours, so you can update the sender without a gap. A second renewal in that time replaces the old secret.
+- **Revoke**: a new secret is created and the old one stops working at once. Use it when a secret has leaked.
+
+A secret is shown once, when it is created or renewed. Collabase stores only a hash and cannot show it again.
+
+## Related
+
+- [Server functions](/developer/apps/server-functions)
+- [Manifest](/developer/apps/manifest)

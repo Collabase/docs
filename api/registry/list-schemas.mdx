@@ -1,0 +1,74 @@
+---
+title: "List registry schemas"
+description: "The registry schemas the owner of the key may open, one page at a time."
+api: "GET /api/v1/registry/schemas"
+---
+
+<Info>
+    Scope `registry:read`. The key acts as the person who issued it: only schemas that person may open appear, and the
+    person needs access to the Registry. The scope only narrows what the owner may do, it never adds rights.
+</Info>
+
+## Query parameters {#query}
+
+<ParamField query="limit" type="integer">
+    Rows per page, from `1` to `100`. A larger value is cut down to `100`. Default `20`.
+</ParamField>
+
+<ParamField query="cursor" type="string">
+    The `nextCursor` of the previous page. Leave it out for the first page. A value the API did not hand out answers
+    `422`.
+</ParamField>
+
+## Response {#response}
+
+<ResponseField name="data.items" type="object[]" required>
+    One entry per schema, newest first: `id`, `name`, `description`, `icon`, `color`, `createdAt`, `updatedAt` (ISO
+    8601) and `objectTypes`, a short list with `id`, `name`, `icon`, `color` and `keyPrefix`. Fields and object counts
+    come with [Get registry schema](/api/registry/get-schema).
+</ResponseField>
+
+<ResponseField name="data.nextCursor" type="string | null" required>
+    Pass it as `cursor` to read the next page. `null` on the last page.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/registry/schemas?limit=2" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "items": [
+            {
+                "id": "clx0schema1",
+                "name": "Assets",
+                "description": null,
+                "icon": null,
+                "color": "#6366f1",
+                "createdAt": "2026-11-05T09:00:00.000Z",
+                "updatedAt": "2026-11-06T10:30:00.000Z",
+                "objectTypes": [
+                    { "id": "clx0type01", "name": "Laptop", "icon": null, "color": "#6366f1", "keyPrefix": "LAP" }
+                ]
+            }
+        ],
+        "nextCursor": null
+    }
+}
+```
+
+```json 403
+{
+    "error": { "code": "INSUFFICIENT_SCOPE", "message": "This token lacks the scope \"registry:read\"." }
+}
+```
+
+</ResponseExample>

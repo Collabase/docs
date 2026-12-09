@@ -1,0 +1,102 @@
+---
+title: "Update page"
+description: "Change the title and the content of a page without overwriting someone else's edit."
+api: "PATCH /api/v1/pages/{id}"
+---
+
+Changes the title, the content or both. Fields you leave out stay as they are.
+
+<Info>
+    Your API key needs the `docs:write` scope, and its owner needs the right to edit the page. A page the owner may not
+    see answers `404`, the same as a page that does not exist; a page the owner may see but not edit answers `403`. If
+    the page has unsaved draft work, the content is written to the draft, as in the editor.
+</Info>
+
+## Path parameters
+
+<ParamField path="id" type="string" required>
+    UUID of the page.
+</ParamField>
+
+## Request body
+
+<ParamField body="baseUpdatedAt" type="string" required>
+    The `updatedAt` of the page as you read it, an ISO 8601 timestamp. If the page has been changed since, the call
+    answers `409` and writes nothing: read the page again and merge. A missing value answers `422`.
+</ParamField>
+
+<ParamField body="title" type="string">
+    The new title, between 1 and 500 characters.
+</ParamField>
+
+<ParamField body="content" type="array">
+    The new body as Plate JSON (an array of nodes). Only for `STANDARD` and `BLOG`; the maximum size is 1 MB. A link
+    whose target is not an `http`, `https`, `mailto` or relative address answers `422` and names the path of the node.
+    Text is never rewritten.
+</ParamField>
+
+Unknown fields are rejected with `422`. The same link check applies to `content` in [Create page](/api/pages/create-page).
+
+## Response
+
+The response is wrapped in `data` and has the fields of [Get page](/api/pages/get-page), including the content and the new `updatedAt`.
+
+<RequestExample>
+
+```bash cURL
+curl -X PATCH "https://your-collabase.ch/api/v1/pages/e45b4129-650a-4a6c-9226-9d33261ea2a0" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{
+    "baseUpdatedAt": "2026-10-30T09:12:44.000Z",
+    "title": "My renamed page"
+  }'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "id": "e45b4129-650a-4a6c-9226-9d33261ea2a0",
+        "title": "My renamed page",
+        "type": "STANDARD",
+        "status": "DRAFT",
+        "url": "https://your-collabase.ch/my-space/e45b4129-650a-4a6c-9226-9d33261ea2a0",
+        "spaceSlug": "my-space",
+        "parentId": null,
+        "icon": null,
+        "createdAt": "2026-10-30T09:12:44.000Z",
+        "updatedAt": "2026-10-30T09:30:02.000Z",
+        "content": null
+    }
+}
+```
+
+```json 403
+{
+    "error": { "code": "FORBIDDEN", "message": "Forbidden access" }
+}
+```
+
+```json 404
+{
+    "error": { "code": "NOT_FOUND", "message": "Page not found" }
+}
+```
+
+```json 409
+{
+    "error": { "code": "CONFLICT", "message": "Page was modified by someone else since it was loaded" }
+}
+```
+
+```json 422
+{
+    "error": { "code": "VALIDATION_ERROR", "message": "Invalid input: expected string, received undefined" }
+}
+```
+
+</ResponseExample>

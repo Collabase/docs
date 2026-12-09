@@ -7,7 +7,9 @@ api: "POST /api/v1/pages"
 Creates a page inside a space. The page type decides where it appears: `STANDARD` in the space's document tree, `BLOG` in the intranet blog feed, `FOLDER` as a folder in the tree and `SCRIBBLE` as a whiteboard.
 
 <Info>
-  Your API key needs the `docs:write` scope, and its owner needs the right to create pages in the space (the right to create blog posts for `BLOG`). The scope only narrows what the owner may do, it never adds rights. Pass your API key as a Bearer token in the `Authorization` header.
+    Your API key needs the `docs:write` scope, and its owner needs the right to create pages in the space (the right to
+    create blog posts for `BLOG`). The scope only narrows what the owner may do, it never adds rights. Pass your API key
+    as a Bearer token in the `Authorization` header.
 </Info>
 
 ## Request body
@@ -25,14 +27,16 @@ Creates a page inside a space. The page type decides where it appears: `STANDARD
 </ParamField>
 
 <ParamField body="parentId" type="string">
-  UUID of the parent page to nest this page under. The parent must be in the same space. Omit to create a top-level page.
+    UUID of the parent page to nest this page under. The parent must be in the same space. Omit to create a top-level
+    page.
 </ParamField>
 
 <ParamField body="content" type="array">
-  The body as Plate JSON (an array of nodes). Only for `STANDARD` and `BLOG`; the maximum size is 1 MB. Omit to create an empty page.
+    The body as Plate JSON (an array of nodes). Only for `STANDARD` and `BLOG`; the maximum size is 1 MB. Omit to create
+    an empty page.
 </ParamField>
 
-Unknown fields are rejected with `422`.
+Unknown fields are rejected with `422`. A link in `content` whose target is not an `http`, `https`, `mailto` or relative address is rejected with `422`. To list pages see [List pages](/api/pages/list-pages), to change one see [Update page](/api/pages/update-page).
 
 ## Idempotency
 
@@ -137,7 +141,10 @@ curl -X POST "https://your-collabase.ch/api/v1/pages" \
 
 ```json 422
 {
-  "error": { "code": "VALIDATION_ERROR", "message": "Invalid option: expected one of STANDARD, BLOG, FOLDER, SCRIBBLE" }
+    "error": {
+        "code": "VALIDATION_ERROR",
+        "message": "Invalid option: expected one of STANDARD, BLOG, FOLDER, SCRIBBLE"
+    }
 }
 ```
 

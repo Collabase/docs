@@ -565,10 +565,49 @@
                   "developer/overview",
                   "developer/app-sdk",
                   "developer/app-clients",
+                  "developer/app-files-and-leases",
+                  "developer/app-mcp-tools",
+                  "developer/api-clients",
                   "developer/collakit",
+                  "developer/collakit-elements",
+                  "developer/queries-reports-exports",
                   "developer/mcp",
+                  "developer/mcp-tools",
                   "developer/plug-sdk",
                   "developer/agentkit"
+                ]
+              },
+              {
+                "group": "Build apps",
+                "icon": "app-window",
+                "pages": [
+                  "developer/apps/overview",
+                  "developer/apps/get-started",
+                  "developer/apps/manifest",
+                  "developer/apps/server-functions",
+                  "developer/apps/webhooks",
+                  "developer/apps/connections",
+                  "developer/apps/locations",
+                  "developer/apps/entry-points",
+                  "developer/ai",
+                  "developer/apps/data-and-settings",
+                  "developer/apps/data-reference",
+                  "developer/apps/events-and-automation",
+                  "developer/apps/platform-services",
+                  "developer/apps/build-and-package"
+                ]
+              },
+              {
+                "group": "App capabilities",
+                "icon": "compass",
+                "pages": [
+                  "developer/apps/capabilities",
+                  "developer/apps/where-to-attach",
+                  "developer/apps/what-can-i-build",
+                  "developer/apps/read-and-change",
+                  "developer/apps/not-possible",
+                  "developer/apps/recipes",
+                  "developer/search"
                 ]
               },
               {
@@ -582,6 +621,18 @@
                   "developer/ui/lint-ratchet",
                   "developer/ui/collakit-tokens"
                 ]
+              },
+              {
+                "group": "CollaKit foundations",
+                "icon": "layers",
+                "pages": [
+                  "developer/foundations/color",
+                  "developer/foundations/icons",
+                  "developer/foundations/emoji",
+                  "developer/foundations/typography",
+                  "developer/foundations/tokens",
+                  "developer/foundations/ai-patterns"
+                ]
               }
             ]
           },
@@ -593,20 +644,49 @@
                 "group": "Overview",
                 "pages": [
                   "api/introduction",
-                  "api/native-clients"
+                  "api/native-clients",
+                  "api/directory"
+                ]
+              },
+              {
+                "group": "Apps",
+                "pages": [
+                  "api/apps/upload-package",
+                  "api/apps/get-app-status"
                 ]
               },
               {
                 "group": "Pages",
                 "pages": [
+                  "api/pages/list-pages",
                   "api/pages/create-page",
-                  "api/pages/get-page"
+                  "api/pages/get-page",
+                  "api/pages/update-page",
+                  "api/pages/comments",
+                  "api/pages/discussions",
+                  "api/pages/labels",
+                  "api/pages/field-values",
+                  "api/pages/lifecycle",
+                  "api/pages/access"
                 ]
               },
               {
                 "group": "Work Items",
                 "pages": [
-                  "api/tasks/move-work-item"
+                  "api/tasks/move-work-item",
+                  "api/tasks/comment-actions",
+                  "api/tasks/labels-votes-shares",
+                  "api/tasks/batch-and-lists",
+                  "api/tasks/structure-and-planning",
+                  "api/tasks/work-item-costs"
+                ]
+              },
+              {
+                "group": "Relations",
+                "pages": [
+                  "api/relations/graph",
+                  "api/relations/references",
+                  "api/relations/page-work-item-links"
                 ]
               },
               {
@@ -615,7 +695,8 @@
                   "api/search/overview",
                   "api/search/search",
                   "api/search/aggregate",
-                  "api/search/fields"
+                  "api/search/fields",
+                  "api/search/suggest-values-exports"
                 ]
               },
               {
@@ -629,16 +710,86 @@
                   "api/filters/delete-filter",
                   "api/filters/filter-results",
                   "api/filters/get-filter-shares",
-                  "api/filters/replace-filter-shares"
+                  "api/filters/replace-filter-shares",
+                  "api/filters/subscriptions-and-more"
+                ]
+              },
+              {
+                "group": "Time and finance",
+                "pages": [
+                  "api/finance/project-costs",
+                  "api/time/time-reports",
+                  "api/time/time-entries",
+                  "api/time/absences",
+                  "api/time/timesheets"
+                ]
+              },
+              {
+                "group": "Spaces",
+                "pages": [
+                  "api/spaces/list-spaces",
+                  "api/spaces/space-administration"
                 ]
               },
               {
                 "group": "Projects",
                 "pages": [
+                  "api/projects/list-projects",
+                  "api/projects/get-project",
                   "api/projects/list-task-types",
                   "api/projects/offer-task-type",
                   "api/projects/order-task-types",
-                  "api/projects/remove-task-type"
+                  "api/projects/remove-task-type",
+                  "api/projects/project-statuses",
+                  "api/projects/project-milestones",
+                  "api/projects/project-phases",
+                  "api/projects/project-gates",
+                  "api/projects/project-members",
+                  "api/projects/project-quick-filters",
+                  "api/projects/project-links",
+                  "api/projects/project-task-groups",
+                  "api/projects/project-settings",
+                  "api/projects/project-guests",
+                  "api/projects/project-catalogs",
+                  "api/projects/project-templates",
+                  "api/projects/project-sprints",
+                  "api/projects/project-baselines",
+                  "api/projects/project-scenarios",
+                  "api/projects/project-overviews",
+                  "api/projects/project-status-reports"
+                ]
+              },
+              {
+                "group": "Registry",
+                "pages": [
+                  "api/registry/list-schemas",
+                  "api/registry/get-schema",
+                  "api/registry/list-objects",
+                  "api/registry/get-object",
+                  "api/registry/write-objects",
+                  "api/registry/manage-schemas",
+                  "api/registry/import-objects"
+                ]
+              },
+              {
+                "group": "Roadmaps",
+                "pages": [
+                  "api/roadmaps/read-roadmaps",
+                  "api/roadmaps/write-roadmaps"
+                ]
+              },
+              {
+                "group": "Service Management",
+                "pages": [
+                  "api/service-management/customers-and-calendars",
+                  "api/service-management/queues-forms-and-sla",
+                  "api/service-management/requests-replies-and-portal"
+                ]
+              },
+              {
+                "group": "Portfolios and capacity",
+                "pages": [
+                  "api/portfolios/portfolios-and-capacity"
                 ]
               },
               {
@@ -651,7 +802,15 @@
                   "api/dashboards/update-dashboard",
                   "api/dashboards/delete-dashboard",
                   "api/dashboards/gadget-data",
-                  "api/dashboards/replace-dashboard-shares"
+                  "api/dashboards/replace-dashboard-shares",
+                  "api/dashboards/gadgets-and-comments",
+                  "api/dashboards/home-data-and-public-links"
+                ]
+              },
+              {
+                "group": "Intranet and activity",
+                "pages": [
+                  "api/intranet/intranet-and-activity"
                 ]
               },
               {
@@ -684,7 +843,17 @@
                   "api/crm/list-lists",
                   "api/crm/create-list",
                   "api/crm/update-list",
-                  "api/crm/delete-list"
+                  "api/crm/delete-list",
+                  "api/crm/get-items",
+                  "api/crm/list-entries",
+                  "api/crm/record-context",
+                  "api/crm/lookups",
+                  "api/crm/meeting-links",
+                  "api/crm/list-writes",
+                  "api/crm/view-trash-link-writes",
+                  "api/crm/model-writes",
+                  "api/crm/files-logo-links",
+                  "api/crm/imports-exports-privacy"
                 ]
               },
               {
@@ -693,6 +862,15 @@
                   "api/capture/overview",
                   "api/capture/get-transcript",
                   "api/capture/list-recordings"
+                ]
+              },
+              {
+                "group": "Files",
+                "pages": [
+                  "api/attachments/overview",
+                  "api/attachments/list-attachments",
+                  "api/attachments/upload-attachment",
+                  "api/attachments/get-attachment-text"
                 ]
               },
               {
@@ -775,7 +953,11 @@
                       "api/meetings/series/change-series-rule",
                       "api/meetings/series/get-series"
                     ]
-                  }
+                  },
+                  "api/meetings/live-state",
+                  "api/meetings/lookups",
+                  "api/meetings/templates",
+                  "api/meetings/meeting-actions"
                 ]
               },
               {
@@ -789,7 +971,12 @@
                   "api/test-management/import-report",
                   "api/test-management/sync-cases",
                   "api/test-management/list-changes",
-                  "api/test-management/case-evidence"
+                  "api/test-management/case-evidence",
+                  "api/test-management/latest-cycles",
+                  "api/test-management/requirements-analyses",
+                  "api/test-management/analysis-editing",
+                  "api/test-management/transfer-analysis",
+                  "api/test-management/project-administration"
                 ]
               },
               {
@@ -813,7 +1000,9 @@
                   "api/automation/test-webhook",
                   "api/automation/app-events",
                   "api/automation/resume-run",
-                  "api/automation/upload-plug"
+                  "api/automation/upload-plug",
+                  "api/automation/flow-history-and-catalog",
+                  "api/automation/connections-variables-and-releases"
                 ]
               },
               {
@@ -1450,10 +1639,49 @@
                   "developer/overview",
                   "developer/app-sdk",
                   "developer/app-clients",
+                  "developer/app-files-and-leases",
+                  "developer/app-mcp-tools",
+                  "developer/api-clients",
                   "developer/collakit",
+                  "developer/collakit-elements",
+                  "developer/queries-reports-exports",
                   "developer/mcp",
+                  "developer/mcp-tools",
                   "developer/plug-sdk",
                   "developer/agentkit"
+                ]
+              },
+              {
+                "group": "Apps entwickeln",
+                "icon": "app-window",
+                "pages": [
+                  "developer/apps/overview",
+                  "developer/apps/get-started",
+                  "developer/apps/manifest",
+                  "developer/apps/server-functions",
+                  "developer/apps/webhooks",
+                  "developer/apps/connections",
+                  "developer/apps/locations",
+                  "developer/apps/entry-points",
+                  "developer/ai",
+                  "developer/apps/data-and-settings",
+                  "developer/apps/data-reference",
+                  "developer/apps/events-and-automation",
+                  "developer/apps/platform-services",
+                  "developer/apps/build-and-package"
+                ]
+              },
+              {
+                "group": "App capabilities",
+                "icon": "compass",
+                "pages": [
+                  "developer/apps/capabilities",
+                  "developer/apps/where-to-attach",
+                  "developer/apps/what-can-i-build",
+                  "developer/apps/read-and-change",
+                  "developer/apps/not-possible",
+                  "developer/apps/recipes",
+                  "developer/search"
                 ]
               },
               {
@@ -1467,6 +1695,18 @@
                   "developer/ui/lint-ratchet",
                   "developer/ui/collakit-tokens"
                 ]
+              },
+              {
+                "group": "CollaKit-Grundlagen",
+                "icon": "layers",
+                "pages": [
+                  "developer/foundations/color",
+                  "developer/foundations/icons",
+                  "developer/foundations/emoji",
+                  "developer/foundations/typography",
+                  "developer/foundations/tokens",
+                  "developer/foundations/ai-patterns"
+                ]
               }
             ]
           },
@@ -1478,20 +1718,49 @@
                 "group": "Übersicht",
                 "pages": [
                   "api/introduction",
-                  "api/native-clients"
+                  "api/native-clients",
+                  "api/directory"
+                ]
+              },
+              {
+                "group": "Apps",
+                "pages": [
+                  "api/apps/upload-package",
+                  "api/apps/get-app-status"
                 ]
               },
               {
                 "group": "Seiten",
                 "pages": [
+                  "api/pages/list-pages",
                   "api/pages/create-page",
-                  "api/pages/get-page"
+                  "api/pages/get-page",
+                  "api/pages/update-page",
+                  "api/pages/comments",
+                  "api/pages/discussions",
+                  "api/pages/labels",
+                  "api/pages/field-values",
+                  "api/pages/lifecycle",
+                  "api/pages/access"
                 ]
               },
               {
                 "group": "Work Items",
                 "pages": [
-                  "api/tasks/move-work-item"
+                  "api/tasks/move-work-item",
+                  "api/tasks/comment-actions",
+                  "api/tasks/labels-votes-shares",
+                  "api/tasks/batch-and-lists",
+                  "api/tasks/structure-and-planning",
+                  "api/tasks/work-item-costs"
+                ]
+              },
+              {
+                "group": "Relations",
+                "pages": [
+                  "api/relations/graph",
+                  "api/relations/references",
+                  "api/relations/page-work-item-links"
                 ]
               },
               {
@@ -1500,7 +1769,8 @@
                   "api/search/overview",
                   "api/search/search",
                   "api/search/aggregate",
-                  "api/search/fields"
+                  "api/search/fields",
+                  "api/search/suggest-values-exports"
                 ]
               },
               {
@@ -1514,16 +1784,86 @@
                   "api/filters/delete-filter",
                   "api/filters/filter-results",
                   "api/filters/get-filter-shares",
-                  "api/filters/replace-filter-shares"
+                  "api/filters/replace-filter-shares",
+                  "api/filters/subscriptions-and-more"
+                ]
+              },
+              {
+                "group": "Time and finance",
+                "pages": [
+                  "api/finance/project-costs",
+                  "api/time/time-reports",
+                  "api/time/time-entries",
+                  "api/time/absences",
+                  "api/time/timesheets"
+                ]
+              },
+              {
+                "group": "Spaces",
+                "pages": [
+                  "api/spaces/list-spaces",
+                  "api/spaces/space-administration"
                 ]
               },
               {
                 "group": "Projects",
                 "pages": [
+                  "api/projects/list-projects",
+                  "api/projects/get-project",
                   "api/projects/list-task-types",
                   "api/projects/offer-task-type",
                   "api/projects/order-task-types",
-                  "api/projects/remove-task-type"
+                  "api/projects/remove-task-type",
+                  "api/projects/project-statuses",
+                  "api/projects/project-milestones",
+                  "api/projects/project-phases",
+                  "api/projects/project-gates",
+                  "api/projects/project-members",
+                  "api/projects/project-quick-filters",
+                  "api/projects/project-links",
+                  "api/projects/project-task-groups",
+                  "api/projects/project-settings",
+                  "api/projects/project-guests",
+                  "api/projects/project-catalogs",
+                  "api/projects/project-templates",
+                  "api/projects/project-sprints",
+                  "api/projects/project-baselines",
+                  "api/projects/project-scenarios",
+                  "api/projects/project-overviews",
+                  "api/projects/project-status-reports"
+                ]
+              },
+              {
+                "group": "Registry",
+                "pages": [
+                  "api/registry/list-schemas",
+                  "api/registry/get-schema",
+                  "api/registry/list-objects",
+                  "api/registry/get-object",
+                  "api/registry/write-objects",
+                  "api/registry/manage-schemas",
+                  "api/registry/import-objects"
+                ]
+              },
+              {
+                "group": "Roadmaps",
+                "pages": [
+                  "api/roadmaps/read-roadmaps",
+                  "api/roadmaps/write-roadmaps"
+                ]
+              },
+              {
+                "group": "Service Management",
+                "pages": [
+                  "api/service-management/customers-and-calendars",
+                  "api/service-management/queues-forms-and-sla",
+                  "api/service-management/requests-replies-and-portal"
+                ]
+              },
+              {
+                "group": "Portfolios and capacity",
+                "pages": [
+                  "api/portfolios/portfolios-and-capacity"
                 ]
               },
               {
@@ -1536,7 +1876,15 @@
                   "api/dashboards/update-dashboard",
                   "api/dashboards/delete-dashboard",
                   "api/dashboards/gadget-data",
-                  "api/dashboards/replace-dashboard-shares"
+                  "api/dashboards/replace-dashboard-shares",
+                  "api/dashboards/gadgets-and-comments",
+                  "api/dashboards/home-data-and-public-links"
+                ]
+              },
+              {
+                "group": "Intranet and activity",
+                "pages": [
+                  "api/intranet/intranet-and-activity"
                 ]
               },
               {
@@ -1569,7 +1917,17 @@
                   "api/crm/list-lists",
                   "api/crm/create-list",
                   "api/crm/update-list",
-                  "api/crm/delete-list"
+                  "api/crm/delete-list",
+                  "api/crm/get-items",
+                  "api/crm/list-entries",
+                  "api/crm/record-context",
+                  "api/crm/lookups",
+                  "api/crm/meeting-links",
+                  "api/crm/list-writes",
+                  "api/crm/view-trash-link-writes",
+                  "api/crm/model-writes",
+                  "api/crm/files-logo-links",
+                  "api/crm/imports-exports-privacy"
                 ]
               },
               {
@@ -1578,6 +1936,15 @@
                   "api/capture/overview",
                   "api/capture/get-transcript",
                   "api/capture/list-recordings"
+                ]
+              },
+              {
+                "group": "Files",
+                "pages": [
+                  "api/attachments/overview",
+                  "api/attachments/list-attachments",
+                  "api/attachments/upload-attachment",
+                  "api/attachments/get-attachment-text"
                 ]
               },
               {
@@ -1660,7 +2027,11 @@
                       "api/meetings/series/change-series-rule",
                       "api/meetings/series/get-series"
                     ]
-                  }
+                  },
+                  "api/meetings/live-state",
+                  "api/meetings/lookups",
+                  "api/meetings/templates",
+                  "api/meetings/meeting-actions"
                 ]
               },
               {
@@ -1674,7 +2045,12 @@
                   "api/test-management/import-report",
                   "api/test-management/sync-cases",
                   "api/test-management/list-changes",
-                  "api/test-management/case-evidence"
+                  "api/test-management/case-evidence",
+                  "api/test-management/latest-cycles",
+                  "api/test-management/requirements-analyses",
+                  "api/test-management/analysis-editing",
+                  "api/test-management/transfer-analysis",
+                  "api/test-management/project-administration"
                 ]
               },
               {
@@ -1698,7 +2074,9 @@
                   "api/automation/test-webhook",
                   "api/automation/app-events",
                   "api/automation/resume-run",
-                  "api/automation/upload-plug"
+                  "api/automation/upload-plug",
+                  "api/automation/flow-history-and-catalog",
+                  "api/automation/connections-variables-and-releases"
                 ]
               },
               {

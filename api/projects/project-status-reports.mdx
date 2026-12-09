@@ -1,0 +1,60 @@
+---
+title: "Project status reports"
+sidebarTitle: "Status reports"
+description: "Open, edit, submit, approve and revise the monthly status reports of a project through /api/v1."
+---
+
+A status report describes one month of a project: traffic light, texts and figures. Every call acts for the person who issued the key. While the status report feature is off, every call answers `404`.
+
+<Info>
+    Reading needs the scope `projects:read`; every change needs `projects:write`. The right to write a report, and the
+    right to decide on one (approve, reject), come from the role of the person in the project, never from the key.
+    Without it the call answers `403`; a project the person cannot open answers `404`.
+</Info>
+
+## List the reports {#list}
+
+`GET /api/v1/projects/{projectId}/status-reports` returns `data.items`, newest period first, at most the list cap. It takes no query parameters.
+
+## Read a report {#get}
+
+`GET /api/v1/projects/{projectId}/status-reports/{reportId}` returns one report. Figures are frozen once the report is approved and live before. Cost figures are left out for a person who may not see costs.
+
+## Open a report {#create}
+
+`POST /api/v1/projects/{projectId}/status-reports` answers `201` with the first revision of a period.
+
+<ParamField body="year" type="number" required>
+    The year.
+</ParamField>
+<ParamField body="month" type="number" required>
+    1 to 12.
+</ParamField>
+
+A period that already has a report answers `409`.
+
+## Edit or discard a draft {#update}
+
+`PATCH /api/v1/projects/{projectId}/status-reports/{reportId}` changes a draft. `baseUpdatedAt` (the `updatedAt` you read) is required; a draft that changed since answers `409 REPORT_STALE`. Optional: `sections`, `health`, `managementAttention`. Anything but a draft answers `409 REPORT_LOCKED`.
+
+`DELETE` on the same path discards a draft.
+
+## Review {#review}
+
+- `POST .../submit` sends a draft to review. With management attention set it needs a reason in the sections, otherwise `422 MANAGEMENT_ATTENTION_REASON_REQUIRED`.
+- `POST .../approve` approves a submitted report and freezes its figures. The body may hold a `comment`.
+- `POST .../reject` returns it to its author; `comment` is required.
+- `POST .../revise` answers `201` with a correction of an approved report as the next revision.
+
+A report in the wrong state answers `409`.
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/projects/clx0proj01/status-reports" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{ "year": 2026, "month": 11 }'
+```
+
+</RequestExample>

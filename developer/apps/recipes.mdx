@@ -1,0 +1,305 @@
+---
+title: "Recipes"
+sidebarTitle: "Recipes"
+icon: "chef-hat"
+description: "Nine short recipes for the main tasks of an app: a table with a data source, a panel, a menu entry, a job, a query function, an export, data, AI and API calls."
+---
+
+Each recipe solves one task with the smallest set of files, and links the page that explains every property. The code follows the SDK and the build rules, so a recipe that works here fails the build only when you leave out a declaration it names. Each recipe ends with the files of the sample app `packages/app-sdk/examples/capability-tour` that show the same task in a complete app. The sample splits its functions into files under `src/functions/` and re-exports them from `src/server.ts`, which the recipes shorten to one file.
+
+| Task | Recipe |
+| --- | --- |
+| Show a long list in a table | [Show a table with a data source](#show-a-table-with-a-data-source) |
+| Add a panel next to an object | [Show a panel on a page](#show-a-panel-on-a-page) |
+| Add an action to an object | [Add a menu entry that calls a function](#add-a-menu-entry-that-calls-a-function) |
+| Do work that takes long | [Run a background job](#run-a-background-job) |
+| Filter by your own data | [Add a query function](#add-a-query-function) |
+| Offer a file format | [Add an export format](#add-an-export-format) |
+| Store data of your own | [Keep data in a collection](#keep-data-in-a-collection) |
+| Summarise or classify text | [Use Collabase AI](#use-collabase-ai) |
+| Create or change work items and pages | [Create and change objects](#create-and-change-objects) |
+
+## Show a table with a data source
+
+A record table reads its rows page by page from a source, so it can hold thousands of rows. The source is a collection of the app, a list of inline rows (up to 500) or a server function. A collection needs no code:
+
+```jsx
+<RecordTable
+    label="Runs"
+    columns={[
+        { key: "name", label: "Name", type: "text", sortable: true },
+        { key: "state", label: "State", type: "status" },
+    ]}
+    source={{ kind: "collection", name: "runs" }}
+/>
+```
+
+Use a function when the rows need work first. The host calls the function with the `args` of the source plus `cursor`, `limit`, and `orderBy` and `filter` when the person sorts or filters. The function answers one page, at most `limit` rows and at most 100, as `{ rows, nextCursor }`. Add the document `id` to each row, as the collection source does:
+
+```ts title="src/server.ts"
+import { defineServerFunction, unwrap } from "@getcollabase/app-sdk/server";
+
+type PageArgs = { cursor: string | null; limit: number; orderBy?: string; filter?: Record<string, string | number> };
+
+export const listRuns = defineServerFunction(async (args: PageArgs, ctx) => {
+    const page = unwrap(
+        await ctx.platform.collections.list("runs", {
+            limit: args.limit,
+            ...(args.cursor ? { cursor: args.cursor } : {}),
+            ...(args.orderBy ? { orderBy: args.orderBy } : {}),
+            ...(args.filter ? { filter: JSON.stringify(args.filter) } : {}),
+        }),
+    );
+    return { rows: page.items.map((item) => ({ ...item.data, id: item.id })), nextCursor: page.nextCursor };
+});
+```
+
+```jsx
+<RecordTable label="Runs" columns={columns} source={{ kind: "function", fn: "listRuns", args: {} }} />
+```
+
+The answer of a function may be at most 1 MB, and a function that answers more rows than `limit` or a different shape fails the page. A column key must match a key of the rows. For the props and the other elements that read a source, see [CollaKit elements](/developer/collakit-elements#recordtable). For the collection, see [App data and settings](/developer/apps/data-and-settings#collections).
+
+In the sample app: the table is `src/ui/idea-table.tsx` with the function `listIdeas` in `src/functions/ideas.server.ts`, and a row action calls `voteIdea`.
+
+## Show a panel on a page
+
+A panel is two files with the same name in the folder of its place: one declares it, one draws it. See [Panels and menu items](/developer/apps/locations) for every property.
+
+```json title="src/panels/page.panel/notes.json"
+{ "titleKey": "panels.notes", "icon": "page" }
+```
+
+```tsx title="src/panels/page.panel/notes.tsx"
+import { Card, Text, definePanel } from "@getcollabase/app-sdk";
+
+function Notes({ entity }: { entity: { kind: "PAGE"; id: string } }) {
+    return (
+        <Card>
+            <Text>{`Notes for page ${entity.id}`}</Text>
+        </Card>
+    );
+}
+
+export const notes = definePanel({ key: "notes", location: "page.panel", component: Notes });
+```
+
+Import the view in `src/index.ts` and pass it to `startPageWorker` next to your pages, or the panel stays empty. The panel receives the kind and the id of the page, never its title.
+
+A panel on a work item is a page of the app instead: declare it in `src/panels/<key>.json` and draw it with a page of the same key, which reads the work item with `useObjectIds()`:
+
+```tsx title="src/pages/task-notes.tsx"
+import { Card, Text, definePage, useObjectIds } from "@getcollabase/app-sdk";
+
+function TaskNotes() {
+    const { taskId } = useObjectIds();
+    return (
+        <Card>
+            <Text>{`Notes for work item ${taskId}`}</Text>
+        </Card>
+    );
+}
+
+export const taskNotes = definePage({ key: "task-notes", component: TaskNotes });
+```
+
+In the sample app: `src/panels/page.panel/page-ideas.tsx` and `src/panels/project.panel/project-ideas.tsx` for the places on objects, and `src/panels/task-ideas.json` with `src/pages/task-ideas.tsx` for the work item panel.
+
+## Add a menu entry that calls a function
+
+A menu entry is one file in the folder of its place, and its target is a server function.
+
+```json title="src/menu-items/task.menu/export.json"
+{
+    "titleKey": "menu.export",
+    "icon": "export",
+    "requires": "edit",
+    "target": { "kind": "function", "key": "exportTask" }
+}
+```
+
+```ts title="src/server.ts"
+import { createApiClient, defineMenuItem } from "@getcollabase/app-sdk/server";
+
+export const exportTask = defineMenuItem(async (args, ctx) => {
+    const task = await createApiClient(ctx).get<{ title: string }>(`/api/v1/tasks/${args.entity.id}`);
+    return { message: `Exported ${task.title}` };
+});
+```
+
+The function runs as the person who clicked. With `requires` set to `edit`, the entry appears only for people who may edit the object. The result may be a `message` to show or `{ navigate: { pageKey } }` to open a page of the app. The app needs `tasks` in `permissions.reads` for the call. See [Panels and menu items](/developer/apps/locations#declare-a-menu-or-action-bar-entry).
+
+In the sample app: `src/menu-items/task.menu/promote.json` and `src/menu-items/page.bar/new-idea.json` with `promoteToIdea` and `ideaFromPage` in `src/functions/locations.server.ts`. A function may also answer `{ navigate: { pageKey } }`, as `ideaFromPage` does.
+
+## Run a background job
+
+A job runs work that takes longer than a function call, in segments. A job with a `schedule` starts itself, a job without one starts from your code.
+
+```json title="src/jobs/nightly-sync.json"
+{ "fn": "syncSegment", "schedule": "30 2 * * *" }
+```
+
+```ts title="src/server.ts"
+import { checkpoint, defineServerFunction, done } from "@getcollabase/app-sdk/server";
+import type { JobSegmentArgs } from "@getcollabase/app-sdk/server";
+
+export const syncSegment = defineServerFunction(async (args: JobSegmentArgs) => {
+    const { checkpoint: state } = args.job;
+    return state === null ? checkpoint({ page: 1 }, 50, { label: "Page 1" }) : done({ synced: true });
+});
+```
+
+To start the job from a function, call `ctx.platform.jobs.start("nightly-sync", { full: true }, { idempotencyKey: "sync-1" })`. A window that shows the progress listens with `useWatch("job:<id>", reload)`, see [Keep a window current](/developer/apps/what-can-i-build#keep-a-window-current). The segments, limits and answers are on [Connections of an app](/developer/apps/connections#background-jobs).
+
+In the sample app: `src/jobs/nightly-recount.json` (scheduled) and `src/jobs/archive-done.json` (on demand) with `recount`, `archiveDone` and `startArchive` in `src/functions/jobs.server.ts`.
+
+## Add a query function
+
+A query function lets a person filter with your data. The function answers the ids of the objects that match, and Collabase still applies what the person may see.
+
+```json title="src/query-functions/failedRuns.json"
+{
+    "titleKey": "queries.failedRuns",
+    "entity": "TASK",
+    "args": [{ "name": "suite", "type": "text" }],
+    "fn": "failedRuns"
+}
+```
+
+```ts title="src/server.ts"
+import { defineQueryFunction, unwrap } from "@getcollabase/app-sdk/server";
+
+export const failedRuns = defineQueryFunction(async ({ args }, ctx) => {
+    const suite = String(args.suite);
+    const runs = unwrap(await ctx.platform.collections.list("runs", { limit: 100 }));
+    const ids = runs.items.filter((run) => run.data.suite === suite).map((run) => String(run.data.taskId));
+    return { ids };
+});
+```
+
+A person then writes `test_runs.failedRuns("nightly") AND status = "Open"` for an app with the slug `test-runs`. See [Queries, reports and exports](/developer/queries-reports-exports#query-functions).
+
+In the sample app: `src/query-functions/ideasWithVotes.json` with `ideasWithVotes` in `src/functions/extensions.server.ts`. A report type is the same pattern: `src/report-types/ideas-report.json` opens the page `src/pages/ideas-report.tsx`.
+
+## Add an export format
+
+An export format adds a file type to the export menus. The function receives the rows in blocks and answers the file on the last one.
+
+```json title="src/export-formats/csv-rows.json"
+{
+    "titleKey": "exports.csvRows",
+    "extension": "csv",
+    "mimeType": "text/csv",
+    "sources": ["filterResults", "registryObjects"],
+    "fn": "toCsv"
+}
+```
+
+```ts title="src/server.ts"
+import { defineExportFormat, exportTextFile } from "@getcollabase/app-sdk/server";
+
+export const toCsv = defineExportFormat(({ export: call }) => {
+    const header = call.state === null ? [call.fields.map((field) => field.label).join(",")] : [];
+    const lines = call.rows.map((row) => call.fields.map((field) => String(row.cells[field.key] ?? "")).join(","));
+    const text = [...(typeof call.state === "string" ? [call.state] : header), ...lines].join("\n");
+    if (!call.last) return { state: text };
+    return exportTextFile("rows.csv", text);
+});
+```
+
+Up to 2,000 rows are exported at once, up to 10,000 as a background job, and a file may be at most 10 MB. The row contract is on [Queries, reports and exports](/developer/queries-reports-exports#the-row-contract).
+
+In the sample app: `src/export-formats/ideas-csv.json` with `toCsv` in `src/functions/extensions.server.ts`, which also quotes cells that hold a comma, a quote or a line break.
+
+## Keep data in a collection
+
+A collection holds JSON documents that belong to the app. Declare the fields that you filter and sort by as `indexed`.
+
+```json title="src/collections.json"
+[
+    {
+        "name": "notes",
+        "fields": [
+            { "name": "text", "type": "text" },
+            { "name": "createdOn", "type": "date", "indexed": true }
+        ]
+    }
+]
+```
+
+```ts title="src/server.ts"
+import { defineServerFunction, unwrap } from "@getcollabase/app-sdk/server";
+
+export const addNote = defineServerFunction(async (args: { text: string }, ctx) => {
+    const { collections } = ctx.platform;
+    unwrap(await collections.create("notes", { text: args.text, createdOn: new Date().toISOString() }));
+    return unwrap(await collections.list("notes", { orderBy: "createdOn:desc", limit: 10 }));
+});
+```
+
+A page reads the notes with `invoke("addNote", { text })`. Pass `spaceId` or `entity` as options of `create` to bind a document to an object, and only people who may see that object get it. See [App data and settings](/developer/apps/data-and-settings#collections).
+
+In the sample app: `src/collections.json` (indexed and searchable fields), `src/functions/ideas-store.ts` and `voteIdea` in `src/functions/ideas.server.ts`, which patches with `expectedUpdatedAt` so two votes at once cannot overwrite each other.
+
+## Use Collabase AI
+
+The AI of the instance is available to a server function, and the app never holds a provider key. Declare `ai` as a capability and set `sendsToAi`.
+
+```json title="package.json"
+{
+    "collabase": {
+        "permissions": { "capabilities": ["ai"], "sendsToAi": true }
+    }
+}
+```
+
+```ts title="src/server.ts"
+import { aiGenerate, defineServerFunction, withCollabaseContext } from "@getcollabase/app-sdk/server";
+
+export const summarise = defineServerFunction(async (args: { text: string }, ctx) => {
+    const outcome = await aiGenerate(
+        ctx,
+        withCollabaseContext([{ label: "Task description", text: args.text }], {
+            system: "You write summaries of one or two sentences.",
+            prompt: "Summarise the task.",
+            maxTokens: 200,
+        }),
+    );
+    if (outcome.status !== "ok") return { summary: null, reason: outcome.status };
+    return { summary: outcome.text };
+});
+```
+
+Check `outcome.status` before you use the text, because the call can be refused, for example when the instance has no AI or a limit of the app is reached. Content of Collabase goes into `context` so that the host can fence it. See [Use Collabase AI](/developer/ai) for the limits, the structured answer and the errors.
+
+In the sample app: `summarizeIdeas` in `src/functions/ideas.server.ts`.
+
+## Create and change objects
+
+A server function creates and changes objects of Collabase through the API, with the rights of the person who called it. Declare the area in `permissions.writes`, here `tasks`.
+
+```ts title="src/server.ts"
+import { createApiClients, defineServerFunction } from "@getcollabase/app-sdk/server";
+
+export const addTask = defineServerFunction(async (args: { projectId: string; title: string }, ctx) => {
+    const api = createApiClients(ctx);
+    return api.tasks.create({ projectId: args.projectId, title: args.title });
+});
+
+export const renameTask = defineServerFunction(
+    async (args: { taskId: string; baseUpdatedAt: string; title: string }, ctx) => {
+        const api = createApiClients(ctx);
+        return api.tasks.update(args.taskId, { baseUpdatedAt: args.baseUpdatedAt, title: args.title });
+    },
+);
+```
+
+An update carries `baseUpdatedAt`, the `updatedAt` of the work item you read. When the work item changed in the meantime, the call fails with the code of a conflict and you read again. A call for an object the person may not see answers `404`, and a call the person may not make answers `403`. See [What can my app read and change](/developer/apps/read-and-change) for the areas and [Typed API clients](/developer/api-clients) for the clients.
+
+In the sample app: `createTaskFor` in `src/functions/ideas.server.ts`, and `promoteToIdea` and `ideaFromPage` in `src/functions/locations.server.ts`.
+
+## Next steps
+
+- [Where can I attach](/developer/apps/where-to-attach)
+- [What can I build](/developer/apps/what-can-i-build)
+- [What is not possible](/developer/apps/not-possible)

@@ -1,0 +1,78 @@
+---
+title: "Build an app"
+sidebarTitle: "Overview"
+icon: "map"
+description: "How an app for Collabase is put together: pages, server functions, data, the generated manifest and the path from the first command to an installed package."
+---
+
+An app for Collabase is a folder of TypeScript and React code. A page shows the window of the app, a server function does the work behind it, and Collabase reads everything else (the manifest, the settings form, the collections) from the folder. You write no manifest by hand.
+
+<Note>
+    The packages `@getcollabase/app-sdk`, `@getcollabase/app-cli` and `create-collabase-app` are published to npm with
+    the first SDK release. Until then the commands on these pages work from the packages of the product repository. See
+    [App SDK](/developer/app-sdk) for the schedule.
+</Note>
+
+## The parts of an app
+
+| Part                         | Where it lives                          | What it does                                                                                                                               |
+| ---------------------------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Pages**                    | `src/pages/`                            | Describe the window of the app with elements from the SDK. A page runs in a worker in the browser and has no access to the page around it. |
+| **Server functions**         | `src/server.ts`                         | Run on the server of the instance, in an isolated environment with limits for time and memory. A page calls them with `invoke`.            |
+| **Data**                     | `src/collections.json`, `src/settings/` | Collections, key-value entries and settings that the platform stores for the app.                                                          |
+| **Texts**                    | `i18n/`                                 | The names and labels of the app per language. English is required.                                                                         |
+| **Identity and permissions** | `package.json`, field `collabase`       | The app id, the vendor and what the app asks to read, write and reach.                                                                     |
+
+A page never talks to the server of Collabase directly. It calls a server function by name, and that function reaches the platform through the `ctx` object it receives. The function acts for the person who opened the page and never has more rights than that person.
+
+## From idea to installed app
+
+<Steps>
+  <Step title="Scaffold">
+    `npm create collabase-app my-app` writes the folder with one page, three server functions, a collection and a settings form. See [Your first app](/developer/apps/get-started).
+  </Step>
+  <Step title="Develop">
+    `npm run dev` starts a local Collabase instance in Docker, builds the app, installs it and uploads it again on every change.
+  </Step>
+  <Step title="Package">
+    `npm run package` checks the app against the rules of the upload and writes `dist/<slug>-<version>.zip`. See [Build, package and logs](/developer/apps/build-and-package).
+  </Step>
+  <Step title="Upload and confirm">
+    A system administrator uploads the package in the App Store, reads what it asks for and confirms. See [App Store](/admin/app-store#upload).
+  </Step>
+</Steps>
+
+## Limits at a glance
+
+| Limit                              | Value                                   |
+| ---------------------------------- | --------------------------------------- |
+| Time of one server function call   | 10 seconds                              |
+| Memory of one server function call | 128 MB                                  |
+| Arguments of one call, as JSON     | 256 KB                                  |
+| Package size                       | 20 MB zipped, 60 MB unpacked, 500 files |
+| Pages per app                      | 20                                      |
+| Server functions per app           | 50                                      |
+| Collections per app                | 20                                      |
+| Address of the code of a page      | 5 minutes, issued again for each page that opens |
+
+The code of a page loads from an address that Collabase issues for the person and that ends after 5 minutes. The page loads its code when it opens and keeps working while it stays open; code that a page asks for after the address ended is refused, so a window that stays open for hours opens again on the next visit to the page. The address carries a policy that lets the page run scripts and its own worker and nothing else: no styles, images, network or frames of its own.
+
+## Next steps
+
+<CardGroup cols={2}>
+    <Card title="Your first app" icon="rocket" href="/developer/apps/get-started">
+        Scaffold, run and change an app in ten minutes.
+    </Card>
+    <Card title="App manifest" icon="file-json" href="/developer/apps/manifest">
+        What the build generates and what you declare yourself.
+    </Card>
+    <Card title="Server functions" icon="server" href="/developer/apps/server-functions">
+        The `ServerContext` and how a page calls a function.
+    </Card>
+    <Card title="App data and settings" icon="database" href="/developer/apps/data-and-settings">
+        Collections, key-value entries and settings.
+    </Card>
+    <Card title="What apps can do" icon="compass" href="/developer/apps/capabilities">
+        Where an app attaches, what it can build and what it can read and change.
+    </Card>
+</CardGroup>

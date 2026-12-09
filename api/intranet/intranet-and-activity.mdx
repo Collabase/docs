@@ -1,0 +1,68 @@
+---
+title: "Intranet and activity"
+sidebarTitle: "Intranet and activity"
+description: "Read intranet news, events, quick links and birthdays, manage events and quick links, read the activity feeds and the figures of your own work through /api/v1."
+---
+
+These endpoints show what the person who issued the token sees on the intranet and on their home. Every call runs as that person, with their rights. Reading is open to everyone who may use the Intranet app; changing the intranet also needs the Intranet admin role of that person.
+
+<Info>
+    The intranet reads need `intranet:read`, the intranet writes `intranet:write`, the activity feeds and `POST
+    /activity/track` `activity:read`. The two figures under `/dashboard` need `dashboards:read` and `activity:read`. App
+    tokens can hold all four.
+</Info>
+
+## Intranet {#intranet}
+
+Without the Intranet app, every intranet endpoint answers `404 NOT_FOUND`, as if it did not exist.
+
+| Endpoint                           | Returns                                                                  |
+| ---------------------------------- | ------------------------------------------------------------------------ |
+| `GET /api/v1/intranet/config`      | Name, tagline, logo, cover, colour, design and the news space            |
+| `GET /api/v1/intranet/news`        | News posts in `data.items`, newest first                                 |
+| `GET /api/v1/intranet/events`      | The next events in `data.items`                                          |
+| `GET /api/v1/intranet/quick-links` | The quick links in `data.items`, in their order                          |
+| `GET /api/v1/intranet/birthdays`   | `data.today` and `data.upcoming`, each person with `birthday` as `MM-DD` |
+
+News is paged with a cursor: `limit` defaults to 20 and is cut down to 100, `label` filters by one label, and `data.nextCursor` is `null` on the last page. A post whose page the person may no longer open is left out. Events take `limit` (default 10, at most 100). The year of birth is never returned.
+
+### Manage the intranet {#manage}
+
+Every write runs with the rights of the person and needs `intranet:write`. A person without the Intranet admin role gets `404 NOT_FOUND`, as if the intranet did not exist.
+
+| Endpoint                                       | Does                                                                                                                                                        |
+| ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `POST /api/v1/intranet/config`                 | Changes any of `name`, `tagline`, `logoUrl`, `coverUrl`, `primaryColor` (`#rrggbb`), `design` (`cards` or `hub`), `isPublic`, `spaceId`; returns the config |
+| `POST /api/v1/intranet/events`                 | Creates an event from `title` and `date`; optional `endDate`, `description`, `imageUrl`, `location`, `isAllDay`. Answers `201`                              |
+| `PATCH /api/v1/intranet/events/{eventId}`      | Changes the fields you send                                                                                                                                 |
+| `DELETE /api/v1/intranet/events/{eventId}`     | Removes the event                                                                                                                                           |
+| `POST /api/v1/intranet/quick-links`            | Creates a link from `title` and `url`; optional `icon`, `imageUrl`, `description`, `order`, `openInNew`. Answers `201`                                      |
+| `PATCH /api/v1/intranet/quick-links/{linkId}`  | Changes the fields you send                                                                                                                                 |
+| `DELETE /api/v1/intranet/quick-links/{linkId}` | Removes the link                                                                                                                                            |
+| `POST /api/v1/intranet/quick-links/reorder`    | Takes `ids`, each link once, and returns the links in the new order                                                                                         |
+
+Dates are ISO 8601 and `endDate` must not be before `date`. A link target is an in-app path such as `/pages` or a `http(s)` address. `spaceId` must be a space the person may open. An app token cannot change `isPublic` or `spaceId`: it answers `403 FORBIDDEN`.
+
+## Activity {#activity}
+
+`GET /api/v1/activity/recent` returns `data.items`: the last five pages the person opened that they may still open. `GET /api/v1/activity/team` returns the newest ten pages of teammates in the person's spaces, without the person's own pages and without any page they may not open.
+
+`POST /api/v1/activity/track` with `{ "pageId": "..." }` puts a page on the person's recent list and returns `{ "success": true }`. A page the person may not open answers `404 NOT_FOUND`.
+
+## Figures of your own work {#figures}
+
+`GET /api/v1/dashboard/task-stats` returns `openCount`, `overdueCount`, `dueThisWeekCount` and `activeProjectsCount`. `GET /api/v1/dashboard/assigned-tasks` returns the open work assigned to the person in `data.items` with `data.pagination`; `page` starts at 1 and `pageSize` defaults to 10 and is cut down to 100. Both count only projects the person reaches, so a total never gives away a project they cannot see.
+
+## Conventions {#conventions}
+
+- Every endpoint takes only the parameters and body fields named here. Anything else answers `422 VALIDATION_ERROR`.
+- A token without the scope answers `403 INSUFFICIENT_SCOPE` and names the scope.
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/intranet/news?limit=5" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>

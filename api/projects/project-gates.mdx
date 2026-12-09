@@ -1,0 +1,64 @@
+---
+title: "Phase gates and transitions"
+sidebarTitle: "Gates"
+description: "Read and set the gate of a phase, record a decision, close or skip a phase and import a phase model through /api/v1."
+---
+
+A gate closes a phase: a team clears its criteria and a decision releases the phase. The same module gate that switches the project phases switches these calls: while it is off, every call answers `404`.
+
+<Info>
+    Reading needs `projects:read` and, for the person who issued the key, the right to see the project's work items.
+    Setting or removing a gate and importing a phase model need `projects:write` and the right to manage the project
+    settings. Recording a decision needs `projects:admin`, which apps never receive. A project that follows a template
+    answers `409 PROJECT_LOCKED_BY_TEMPLATE` on a change. A project the person cannot open answers `404`.
+</Info>
+
+## Get a gate {#get}
+
+`GET /api/v1/projects/{projectId}/phases/{phaseId}/gate` returns the gate with its criteria, the milestone it waits for and the decision history. Costs in the history appear only for a person who may see the project costs. A phase without a gate, or a phase of another project, answers `404`. The call takes no query parameters; an unknown one answers `422`.
+
+## Set or remove a gate {#set}
+
+`PUT /api/v1/projects/{projectId}/phases/{phaseId}/gate` creates or replaces the gate.
+
+<ParamField body="name" type="string" required>
+    1 to 160 characters.
+</ParamField>
+<ParamField body="criteria" type="string[]" required>
+    The checklist, up to 50 entries of up to 500 characters. It is read by people and never computed.
+</ParamField>
+<ParamField body="milestoneId" type="string">
+    A milestone of this project that must be reached before the gate can release the phase.
+</ParamField>
+
+`DELETE` on the same path removes the gate and answers `{ "data": { "success": true } }`.
+
+## Record a decision {#decide}
+
+`POST /api/v1/projects/{projectId}/phases/{phaseId}/gate/decisions` answers `201` with the decision and the phases as they now are.
+
+<ParamField body="decision" type="string" required>
+    `APPROVED`, `APPROVED_WITH_CONDITIONS` or `REJECTED`.
+</ParamField>
+<ParamField body="rationale" type="string" required>
+    1 to 4000 characters.
+</ParamField>
+<ParamField body="conditions" type="string">
+    Required for `APPROVED_WITH_CONDITIONS`.
+</ParamField>
+
+A release closes the phase and starts the next one. Decisions are never edited: a withdrawn approval is a further decision. A phase that is no longer active answers `409 PHASE_NOT_ACTIVE`, a release before the gate's milestone is reached `409 MILESTONE_OPEN`. The person must hold the right to decide gates in the project.
+
+## Close or skip a phase {#transition}
+
+`POST /api/v1/projects/{projectId}/phases/{phaseId}/complete` closes a phase that has no gate and starts the next one. `POST .../skip` skips a planned or running phase without a gate. A phase with a gate answers `409 GATE_PENDING` on `complete`: it closes with its decision. Both answer the phases and the project status.
+
+## Import a phase model {#import}
+
+`GET /api/v1/projects/{projectId}/phases/import` lists the phase models the project can import, up to 100, each with its phases and gates.
+
+`POST /api/v1/projects/{projectId}/phases/import` appends the phases, gates and milestones of one model and answers `201`.
+
+<ParamField body="templateId" type="string" required>
+    A model from the list. One the space may not use answers `404`.
+</ParamField>

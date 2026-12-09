@@ -1,0 +1,81 @@
+---
+title: "Page comments"
+description: "List, write, change, delete and like the comments of a page."
+---
+
+Comments are the threads under a page, not the inline threads in its text; those are the
+[discussions](/api/pages/discussions). Every call runs with the rights of the token owner.
+
+<Info>
+    Reading needs the `docs:read` scope, every other call `docs:write`. The owner must be able to open the page,
+    otherwise the call answers `404`, the same as for a page that does not exist. Writing also needs the comment right
+    in the space and answers `403` without it.
+</Info>
+
+## Calls
+
+| Call                                                | Description                                                                  |
+| --------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `GET /api/v1/pages/{id}/comments`                   | The threads, newest first, each with its replies (oldest first, at most 50). |
+| `POST /api/v1/pages/{id}/comments`                  | Writes a comment, or a reply when `parentId` is set.                         |
+| `PUT /api/v1/pages/{id}/comments/{commentId}`       | Changes a comment. Only its author may.                                      |
+| `DELETE /api/v1/pages/{id}/comments/{commentId}`    | Deletes a comment with its replies. Only its author may.                     |
+| `POST /api/v1/pages/{id}/comments/{commentId}/like` | Likes a comment, or takes the like back.                                     |
+
+## List comments
+
+<ParamField query="cursor" type="string">
+    The `nextCursor` of the previous page.
+</ParamField>
+<ParamField query="limit" type="number" default="20">
+    1 to 100; more is cut down to 100.
+</ParamField>
+
+The response is wrapped in `data` with `items` and `nextCursor` (`null` on the last page). Each item has
+`id`, `parentId`, `authorId`, `authorName`, `content`, `isEdited`, `createdAt`, `updatedAt`, `likeCount`,
+`likedByMe` and `replies`. A guest sees external comments only.
+
+## Write or change a comment
+
+<ParamField body="content" type="string" required>
+    The text, 1 to 20,000 characters.
+</ParamField>
+<ParamField body="parentId" type="string">
+    On `POST` only: the comment to reply to.
+</ParamField>
+
+Unknown fields answer `422`. Writing answers `201` with the stored comment; mentioned people and the
+page author are notified as for a comment written in the app.
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://your-collabase.ch/api/v1/pages/7c0f6a7e/comments" \
+  -H "Authorization: Bearer cb_xYz123ABCD..." \
+  -H "Content-Type: application/json" \
+  -d '{"content": "Please add the acceptance criteria."}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 201
+{
+    "data": {
+        "id": "c91f0d2a",
+        "parentId": null,
+        "authorId": "cm3user0001",
+        "authorName": "Ada Keller",
+        "content": "Please add the acceptance criteria.",
+        "isEdited": false,
+        "createdAt": "2026-12-08T09:30:00.000Z",
+        "updatedAt": "2026-12-08T09:30:00.000Z",
+        "likeCount": 0,
+        "likedByMe": false,
+        "replies": []
+    }
+}
+```
+
+</ResponseExample>

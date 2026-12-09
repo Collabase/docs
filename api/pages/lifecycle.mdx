@@ -1,0 +1,70 @@
+---
+title: "Page lifecycle"
+description: "Read and restore versions, publish or discard a draft, archive, copy, star, create from a template and export Markdown."
+---
+
+These calls cover what happens to a page over time. Every call runs with the rights of the token owner.
+
+<Info>
+    Reading needs `docs:read`; everything that changes a page needs `docs:write`. A page the owner may not open answers
+    `404`. Publishing, discarding, restoring a version and copying also need the right to edit the page (`403` without
+    it); archiving needs the archive right of the space. Page permissions and guest sharing are described under [Page
+    access](/api/pages/access).
+</Info>
+
+## Versions
+
+| Call                                                   | Description                                                                                                                                                           |
+| ------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/v1/pages/{id}/versions`                      | The published versions, newest first, without bodies, with `cursor` and `limit` (1 to 100). Each has `id`, `versionNumber`, `createdAt`, `authorId` and `authorName`. |
+| `GET /api/v1/pages/{id}/versions/{versionId}/raw`      | The body of one version exactly as stored. A version of another page answers `404`.                                                                                   |
+| `POST /api/v1/pages/{id}/versions/{versionId}/restore` | Puts the version back as the state of the page. Answers the page.                                                                                                     |
+
+## Draft, archive and copy
+
+| Call                              | Description                                                                                                                                                                                                  |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `POST /api/v1/pages/{id}/publish` | Publishes the draft as a new version. A page without content answers `422`.                                                                                                                                  |
+| `POST /api/v1/pages/{id}/discard` | Throws the unpublished draft away. The published body stays.                                                                                                                                                 |
+| `POST /api/v1/pages/{id}/archive` | Archives the page now, or schedules it with `plannedArchiveAt`. Answers `archived` and `scheduled`.                                                                                                          |
+| `POST /api/v1/pages/{id}/restore` | Takes an archived page out of the archive.                                                                                                                                                                   |
+| `POST /api/v1/pages/{id}/clone`   | Copies the page as a draft next to the original. Answers `201` with the copy. The copy carries the draft body, so the owner needs the edit right on the original and the right to create pages in the space. |
+
+<ParamField body="reason" type="string">
+    Why the page is archived, at most 500 characters. Archive only.
+</ParamField>
+<ParamField body="plannedArchiveAt" type="string">
+    A time in the future as an ISO 8601 date and time. Archive only; a time in the past answers `422`.
+</ParamField>
+
+## Drafts and stars
+
+| Call                         | Description                                                                                                                                    |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/v1/pages/drafts`   | The drafts of the token owner, most recently changed first, with `cursor` and `limit`. A page the owner can no longer open is left out.      |
+| `GET /api/v1/pages/starred`  | The pages the token owner starred, newest star first, with `cursor` and `limit`. A page the owner can no longer open is left out.              |
+| `POST /api/v1/pages/starred` | Stars or unstars a page. Body `pageId`, and optionally `starred` (`true` or `false`) to make the call repeatable; without it the star toggles. |
+
+## Templates and export
+
+| Call                                                   | Description                                                                                                                                  |
+| ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/v1/page-templates`                           | The page templates, newest first, with `cursor` and `limit`. With `spaceSlug` only the templates that space offers.                          |
+| `POST /api/v1/page-templates/{templateId}/instantiate` | Creates a page from the template. Body `spaceSlug`, optional `title` and `parentId` (a page of the same space). Answers `201` with the page. |
+| `POST /api/v1/export/markdown`                         | Body `pageId`, optional `format`. Answers `markdown`, `title` and `truncated`; a page longer than 1,000,000 characters is cut. Needs only `docs:read`. With `"format": "markdown"` the answer is the raw file (`text/markdown`, as an attachment, `X-Truncated` header) instead of the JSON envelope. |
+
+Unknown fields in a body or query answer `422`.
+
+## Page tree {#tree}
+
+`GET /api/v1/pages/tree?spaceId=...` answers the pages of one space the token owner may open as a flat list in sidebar order (`id`, `title`, `parentId`, `order`, `icon`, `type`, `status`, `isRestricted`). Build the nesting from `parentId`. The list holds at most 2,000 nodes; `truncated: true` says the space has more, and `GET /api/v1/pages?parentId=...` pages through the children of one page with a cursor. Needs `docs:read`; a space that does not exist answers `404`.
+
+## Checklist entries assigned to you {#action-items}
+
+Entries of a page checklist that name the person behind the key are available as action items.
+
+| Call                                    | Scope        | Answer                                                                                                                                              |
+| --------------------------------------- | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/v1/action-items`              | `docs:read`  | `data.items`: `id`, `task`, `status` (`OPEN` or `DONE`), `pageId`, `pageTitle`, `createdAt` and `updatedAt`. Up to 500 entries.                      |
+| `PATCH /api/v1/action-items/{itemId}`   | `docs:write` | Body `{ "status": "OPEN" \| "DONE" }`. The check mark in the page follows. An entry assigned to someone else answers `404`; an unknown field `422`. |
+

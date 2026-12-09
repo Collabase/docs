@@ -1,0 +1,72 @@
+---
+title: "Get registry schema"
+description: "One schema with its object types, their fields and the number of objects."
+api: "GET /api/v1/registry/schemas/{schemaId}"
+---
+
+<Info>
+    Scope `registry:read`. A schema the owner of the key may not open answers `404`, the same as a schema that does not
+    exist.
+</Info>
+
+## Path parameters {#path}
+
+<ParamField path="schemaId" type="string" required>
+    Id of the schema.
+</ParamField>
+
+## Response {#response}
+
+The fields of an entry in [List registry schemas](/api/registry/list-schemas), and for every object type its `objectCount` and `attributes`. An attribute has `customFieldId`, `name`, `type`, `isLabel` and `isRequired`. Use the `customFieldId` to write field values.
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/registry/schemas/clx0schema1" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "id": "clx0schema1",
+        "name": "Assets",
+        "description": null,
+        "icon": null,
+        "color": "#6366f1",
+        "createdAt": "2026-11-05T09:00:00.000Z",
+        "updatedAt": "2026-11-06T10:30:00.000Z",
+        "objectTypes": [
+            {
+                "id": "clx0type01",
+                "name": "Laptop",
+                "icon": null,
+                "color": "#6366f1",
+                "keyPrefix": "LAP",
+                "objectCount": 12,
+                "attributes": [
+                    {
+                        "customFieldId": "clx0field01",
+                        "name": "Serial number",
+                        "type": "TEXT",
+                        "isLabel": true,
+                        "isRequired": true
+                    }
+                ]
+            }
+        ]
+    }
+}
+```
+
+```json 404
+{
+    "error": { "code": "NOT_FOUND", "message": "Schema not found" }
+}
+```
+
+</ResponseExample>

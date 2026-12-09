@@ -1,0 +1,142 @@
+---
+title: "Build, package and logs"
+sidebarTitle: "Build, package, logs"
+icon: "package-check"
+description: "The collabase commands for building an app, writing the upload package, checking its status and reading its run log, with exit codes and limits."
+---
+
+The `collabase` command line builds an app, packs it for upload and reads its status and run log from an instance. The scaffold wires each command to an npm script.
+
+| Command                                                                                    | npm script        | What it does                                                                                |
+| ------------------------------------------------------------------------------------------ | ----------------- | ------------------------------------------------------------------------------------------- |
+| `collabase dev [--port <n>] [--dir <folder>]`                                              | `npm run dev`     | Starts a local instance in Docker, builds in watch mode and uploads every successful build. |
+| `collabase build [--dir <folder>]`                                                         | `npm run build`   | Checks the app and writes `dist/manifest.json`.                                             |
+| `collabase package [--dir <folder>]`                                                       | `npm run package` | Builds and writes `dist/<slug>-<version>.zip`.                                              |
+| `collabase status [--url <url>] [--app <id>] [--dir <folder>]`                             | none              | Prints the status of the installed app as JSON.                                             |
+| `collabase logs [--url <url>] [--app <id>] [--dir <folder>] [--limit <n>] [--kind <kind>]` | `npm run logs`    | Prints the run log of the installed app, newest first.                                      |
+
+Pass options to an npm script after `--`, for example `npm run logs -- --limit 20`. Without `--dir` a command works in the current folder.
+
+## Build
+
+`collabase build` runs these steps and stops at the first group of problems:
+
+<Steps>
+    <Step title="Read the folder">
+        The manifest is assembled from `package.json`, the `define*` calls and the JSON files. See [App
+        manifest](/developer/apps/manifest).
+    </Step>
+    <Step title="Check the rules">
+        The manifest and the source files are checked against the rules of the upload: permissions, elements,
+        stylesheets, texts.
+    </Step>
+    <Step title="Bundle the code">
+        `src/index.ts` becomes `dist/ui/index.js` for the browser and `src/server.ts` becomes `dist/server/index.js`. An
+        app needs at least one of the two files.
+    </Step>
+    <Step title="Check the licences">
+        The packages bundled into the server code are listed with their licences. A licence outside the allowed list
+        prints a warning, and the upload refuses the package.
+    </Step>
+</Steps>
+
+A problem prints as `<file>:<line>: <reason>`. The build ends with `Built <id> <version>.` and the exit code 0.
+
+## Package
+
+`collabase package` builds the app and zips these files:
+
+| File              | Content                                                   |
+| ----------------- | --------------------------------------------------------- |
+| `manifest.json`   | The generated manifest                                    |
+| `ui/index.js`     | The page code, when `src/index.ts` exists                 |
+| `server/index.js` | The server functions, when `src/server.ts` exists         |
+| `licenses.json`   | The licences of the packages bundled into the server code |
+| `i18n/*.json`     | The texts of every language                               |
+| `checksums.json`  | The SHA-256 hash of every other file                      |
+
+The result is `dist/<slug>-<version>.zip`. The command refuses a package over 20 MB. The instance applies more limits before it reads a file:
+
+| Limit         | Value                                    |
+| ------------- | ---------------------------------------- |
+| Packed size   | 20 MB                                    |
+| Unpacked size | 60 MB                                    |
+| Files         | 500                                      |
+| File types    | `.js`, `.json`, `.png`, `.svg`, `.woff2` |
+
+## Upload the package
+
+Outside `collabase dev`, a system administrator uploads the zip in the App Store and confirms what the app asks for. See [App Store](/admin/app-store#upload). A version must be higher than the one that runs, so raise `version` in `package.json` before you package again. The upload is also available as an endpoint, see [Upload app package](/api/apps/upload-package).
+
+## Check the status
+
+```bash
+collabase status --url https://collabase.example.com
+```
+
+The command prints the status of the app (`ACTIVE`, `PENDING_CONSENT`, `DISABLED` or `SUSPENDED`), the running version and a waiting version. `--app` names the app id, and without it the command reads the id from the app folder. `--url` defaults to `http://localhost:` and the port, 3000 unless you pass `--port`. The command needs an API key, see below. An app that fails repeatedly is locked by the platform, and its status says so.
+
+## Read the run log
+
+```bash
+collabase logs --kind FUNCTION --limit 20
+```
+
+The log holds the failed runs of the app. A run that succeeds only moves a counter of the platform and writes no line. Each line is one failure: the time, the kind, the handler (for a function, its name), the outcome (`error` or `timeout`), the error code, the duration and, for a development install, the message of the app.
+
+```text
+2026-12-08T09:13:40.087Z FUNCTION addNote error THROWN 31ms The document changed since it was read.
+2026-12-08T09:11:02.511Z FUNCTION listNotes timeout TIMEOUT 10001ms
+```
+
+The error code is the one the sandbox reports: `THROWN`, `TIMEOUT`, `MEMORY` or `EGRESS_DENIED` for the app itself, `UNAVAILABLE`, `BUSY` or `BUNDLE_MISSING` when the sandbox could not take the call.
+
+| Option    | Meaning                                                     |
+| --------- | ----------------------------------------------------------- |
+| `--limit` | 1 to 100 lines, default 50                                  |
+| `--kind`  | `FUNCTION`, `EVENT`, `WEBHOOK`, `ACTION`, `RENDER` or `JOB` |
+
+The instance keeps the log for 14 days. It stores the free-text message only for apps installed with `collabase dev`, shortened to 500 characters, and never for an uploaded package.
+
+## API key
+
+`status` and `logs` read the instance through its API. They look for the key in the environment variable `COLLABASE_API_KEY` first and in `.collabase/api-key` second. The key needs the area **Apps** at the level **Administer**, and its owner must be a system administrator. See [Upload app package](/api/apps/upload-package) for how a key is sent. The CLI sends it only in the `Authorization` header and never prints it.
+
+## Sign a package
+
+A signed package shows as verified once an administrator trusts your key in the App Store. Create a key pair once:
+
+```bash
+collabase keys generate --out collabase-signing-key.pem
+```
+
+The command writes the private key to the file (readable by you only, never overwritten) and prints the public key in base64 and its fingerprint. Keep the file secret and out of version control. Give the public key to the administrator, who adds it under the trusted signing keys.
+
+Sign while you package:
+
+```bash
+collabase package --sign-key collabase-signing-key.pem
+```
+
+You can also set `COLLABASE_SIGN_KEY` to the path of the file. The package then carries a `signature.json` with an Ed25519 signature over `checksums.json`. The CLI never prints the private key and never writes it into the package. A missing or unreadable key stops the command with exit code 9 before anything is built.
+
+## Exit codes
+
+| Code | Meaning                                                                                                  |
+| ---- | -------------------------------------------------------------------------------------------------------- |
+| 0    | The command succeeded.                                                                                   |
+| 1    | The build found problems, the instance did not answer or a request failed. The message names the reason. |
+| 2    | Wrong call: an unknown command or option, an invalid port or limit, a missing dev licence, or no app id. |
+| 3    | Docker or the compose plugin is missing.                                                                 |
+| 4    | The port is in use.                                                                                      |
+| 5    | The platform version does not fit the `platform` range of the app.                                       |
+| 6    | The API key is missing or was rejected.                                                                  |
+| 9    | The signing key is missing, unreadable or not an Ed25519 key, or the key file to create already exists.  |
+
+`create-collabase-app` uses 2 for a missing name, 7 for an invalid name and 8 for a folder that is not empty.
+
+## Next steps
+
+- [Your first app](/developer/apps/get-started)
+- [App Store](/admin/app-store)
+- [Upload app package](/api/apps/upload-package)

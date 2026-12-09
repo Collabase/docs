@@ -1,0 +1,94 @@
+---
+title: "Search from an app"
+sidebarTitle: "Search from an app"
+icon: "search"
+description: "Search the objects of Collabase from a server function with ctx.search: the capability, the scope each kind of object needs, paging and the answers."
+---
+
+An app can search what the person who runs the function may see. It uses the same search as the product, with the same query language. This page lists the kinds of object a function can search and the scope each one needs. The query language itself is described in the [Search API](/api/search/overview).
+
+## Declare it
+
+The manifest must declare the capability `search`, or the build stops. It also reads the area `search` and, for every kind of object the function searches, the area that kind belongs to.
+
+```json title="package.json"
+{
+    "collabase": {
+        "permissions": {
+            "capabilities": ["search"],
+            "reads": ["search", "tasks"]
+        }
+    }
+}
+```
+
+This manifest lets a function search work items. A function that also searches pages reads `docs` too. The table shows the scope each kind needs besides `search:read`.
+
+{/* app-capabilities:kinds:start */}
+
+| Kind | Scope besides `search:read` |
+|---|---|
+
+{/* app-capabilities:kinds:end */}
+
+A call for a kind without its scope does not run. The helper answers `insufficient_scope` and names the scope that is missing.
+
+## Run a query
+
+```ts title="src/server.ts"
+import { defineServerFunction, searchQuery } from "@getcollabase/app-sdk/server";
+
+export const openHighTasks = defineServerFunction(async (_args: Record<string, never>, ctx) => {
+    const outcome = await searchQuery(ctx, {
+        entity: "task",
+        cqlText: 'priority = "high" AND status != "Done"',
+        limit: 20,
+    });
+    if (outcome.status !== "ok") return { rows: [], reason: outcome.status };
+    return { rows: outcome.value.items, nextCursor: outcome.value.nextCursor };
+});
+```
+
+| Input | Meaning |
+| --- | --- |
+| `entity` | The kind of object, one of the kinds in the table |
+| `cqlText` | A query in the search language. Empty finds everything the person may see. |
+| `sort` | A list of `{ field, direction }` with `asc` or `desc` |
+| `columns` | The fields to return in each row |
+| `limit` | The rows per page. A larger value is cut to the page size the host allows, at most 100. |
+| `cursor` | The `nextCursor` of the previous page. It holds only for the same query and sort. |
+| `context` | Narrows the search with `projectId`, `spaceId` or `objectTypeId` |
+
+A page is `{ items, nextCursor, columns }`. Each item is `{ id, href, cells }`: the id of the object, the address of the object in Collabase and its values by field. `nextCursor` is `null` on the last page.
+
+## Count, sum and group
+
+`searchAggregate(ctx, input)` takes `entity`, `cqlText` and `context` like a query, plus a `measure` and a `groupBy`.
+
+| Input | Meaning |
+| --- | --- |
+| `measure` | `{ kind: "count" }`, or `{ kind: "sum" }` or `{ kind: "avg" }` with the `field` to add up or average |
+| `groupBy` | A list of `{ field, interval }` axes. An `interval` applies to a date field. |
+
+The meaning of the measures and the axes is the one of the [Aggregate](/api/search/aggregate) endpoint.
+
+## Suggest while someone types
+
+`ctx.search.suggest(typed, { entities })` returns hits for a text a person is typing, grouped by kind, with at most five hits per kind. The call answers with the status and the body of the host. Pass `entities` to restrict the kinds.
+
+## Read the answer
+
+A call through the helper returns a value and never throws for an answer the host gave.
+
+| Status | Meaning |
+| --- | --- |
+| `ok` | `value` holds the page or the figures |
+| `insufficient_scope` | The manifest lacks the scope of the kind. `scope` names it. |
+| `invalid` | The host could not run the query. `code` names the problem. |
+| `failed` | Anything else. `httpStatus` and `code` say what happened. |
+
+## Related
+
+- [Search API](/api/search/overview)
+- [Platform services](/developer/apps/platform-services)
+- [Collections in the global search](/developer/apps/data-reference#collections-in-the-global-search)

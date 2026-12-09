@@ -1,0 +1,90 @@
+---
+title: "Get the neighbourhood of an object"
+description: "Read the objects linked to a work item, page or test case as nodes and edges."
+api: "GET /api/v1/graph"
+---
+
+Returns the objects around a work item, a page or a test case: work item links, subtasks, links between
+pages and work items, links from test cases to work items, and registry objects referenced from work
+items. The answer is a list of nodes and a list of edges, ready to draw or to walk.
+
+<Info>
+    Scope `search:read`, plus the scope of the kind you start from and of every kind you want in the answer:
+    `tasks:read` for work items, `docs:read` for pages, `tests:read` for test cases and `registry:read` for registry
+    objects. A kind your token has no scope for is left out of the answer without an error.
+</Info>
+
+## Query parameters
+
+<ParamField query="type" type="string" required>
+    `task`, `page` or `testCase`.
+</ParamField>
+<ParamField query="id" type="string" required>
+    The id of the object to start from.
+</ParamField>
+<ParamField query="depth" type="integer">
+    How many hops to follow from a work item, 1 to 4. The default is 1. A page or a test case always shows its direct
+    neighbours.
+</ParamField>
+
+## Who can see a node
+
+Every node is checked against the rights of the token owner. An object they may not open is never
+listed, and its title never appears in an edge. If the object you start from is not visible to them,
+the call answers `404 NOT_FOUND`, exactly as for an object that does not exist.
+
+The graph holds at most 150 nodes. When more were found, `data.truncated` is `true`.
+
+## Response
+
+<ResponseField name="data.nodes" type="array" required>
+    Each node has `id`, `kind` (`task`, `page`, `registryObject` or `testCase`) and the fields of its kind, such as
+    `key` and `title`.
+</ResponseField>
+<ResponseField name="data.edges" type="array" required>
+    Each edge has `id`, `sourceId`, `targetId`, `relationKind` (`taskLink`, `subtask`, `taskPage`, `taskRegistryObject`,
+    `objectRelation` or `testCaseTask`) and an optional `label`.
+</ResponseField>
+<ResponseField name="data.truncated" type="boolean" required>
+    `true` when the node limit cut the graph short.
+</ResponseField>
+
+| Status | Code                 | When                                                            |
+| ------ | -------------------- | --------------------------------------------------------------- |
+| `403`  | `INSUFFICIENT_SCOPE` | The token lacks the scope of the kind you start from.           |
+| `404`  | `NOT_FOUND`          | The object does not exist or is not visible to the token owner. |
+| `422`  | `VALIDATION_ERROR`   | A parameter is missing, unknown or out of range.                |
+
+<RequestExample>
+
+```bash cURL
+curl "https://your-collabase.ch/api/v1/graph?type=task&id=7c0f6a7e-52f4-4d6c-9a43-0d0f0b5b1f10&depth=2" \
+  -H "Authorization: Bearer cb_xYz123ABCD..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "data": {
+        "nodes": [
+            { "kind": "task", "id": "task:7c0f6a7e", "key": "REQ-12", "title": "Export as PDF", "isCenter": true },
+            { "kind": "testCase", "id": "testCase:9a1b", "key": "TC-4", "title": "PDF export renders" }
+        ],
+        "edges": [
+            {
+                "id": "testCaseTask:9a1b:7c0f6a7e",
+                "sourceId": "testCase:9a1b",
+                "targetId": "task:7c0f6a7e",
+                "relationKind": "testCaseTask",
+                "label": null
+            }
+        ],
+        "truncated": false
+    }
+}
+```
+
+</ResponseExample>

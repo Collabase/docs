@@ -427,9 +427,14 @@ would warrant a release note, flag that it is due and let the user decide; do no
 
 Release notes use the changelog format of Mintlify, with labels, category tags and an RSS feed.
 
-- **One page.** `changelog/overview.mdx` holds every release, newest first. There is no page per
-  release, so `docs.json` does not change when you add one. Keep the page in the default page mode:
-  `custom`, `center` and `wide` hide the tag filters and the table of contents.
+- **Overview and one page per release.** `changelog/overview.mdx` holds one `<Update>` per release,
+  newest first, with the lead, the `<Warning>` if there is one, and a link to the release page. The
+  full notes live on `changelog/vX-Y-Z.mdx` (and `de/changelog/vX-Y-Z.de` as `de/changelog/vX-Y-Z.mdx`),
+  with `title: "Collabase X.Y.Z"`, `sidebarTitle: "vX.Y.Z"` and the month and major name as
+  `description`. Sections are `##` there, and links in the `<Warning>` of the overview point to the
+  page (`/changelog/vX-Y-Z#update-notice-for-self-hosters`). A new release adds its page to the
+  `Releases` group in `docs.json`, and the German navigation is generated. Keep the overview in the
+  default page mode: `custom`, `center` and `wide` hide the tag filters and the table of contents.
 - **Frontmatter** has `rss: true`, which shows the RSS button.
 - **A new major** (x.0.0) opens its entry with the contour lines of its name in a `<Frame>` without a
   caption: `contour-light-wide.webp` with `className="block dark:hidden"`,
@@ -447,7 +452,7 @@ Release notes use the changelog format of Mintlify, with labels, category tags a
   product repo, copied to `docs/release-notes/vX.Y.Z.mdx` and kept current while the version is
   built. The draft lives outside `docs/docs/` on purpose: it is not synced, not published and not
   part of `npm run docs:check`. Only when the version is released (tag pushed, images published) is
-  its `<Update>` moved to the top of `changelog/overview.mdx`, the draft file deleted, and the docs
+  its notes become the release page and its short `<Update>` goes to the top of `changelog/overview.mdx`, the draft file deleted, and the docs
   synced to the publish repo (`docs-update.md` in the product repo). Never sync a release note, or
   a page that describes an unreleased change, before its version is out.
 - **Sections, in this order.** Omit a section, and a bold group inside it, that has no entry.
@@ -457,16 +462,36 @@ Release notes use the changelog format of Mintlify, with labels, category tags a
   | Lead (no heading) | One to three sentences on what the version is about. If it has a breaking change, a `<Warning>` that links to the update notice |
   | `New apps and features` | The highlights: a new app, or a feature a person will notice, one line each with a link |
   | One section per app (`Docs`, `Projects`, ...) | Every change in that app, grouped under the bold labels **New features**, **Improvements**, **Changed behaviour**, **Bug fixes**. Apps in the order of the Apps tab in `docs.json`, then the platform areas (Collabase AI, Search, Automation) |
+  | `Critical bug fixes` | Only fixes of errors that stopped a feature or lost input, as a table, see below |
   | `Security` | Vulnerabilities and security updates, in one of the two formats below |
   | `Administration` | Admin settings, permissions, users and groups, licence, App Store |
   | `Performance & stability` | Speed, reliability, resource use, maintenance |
-  | `Update notice for self-hosters` | Always last. Bold groups **Breaking changes** (what breaks, for whom, the migration), **Before you update**, **What the update does** (migrations, new services, downtime), **Configuration** (environment variables) |
+  | `Update notice for self-hosters` | Always last. Bold groups **Breaking changes** (what breaks, for whom, the migration), **Before you update**, **What the update does** (migrations, new services, downtime), **Supported platforms** (table), **Configuration** (environment variables) |
 
 - **App headings** carry the app icon pair from `images/apps/` (24 px, light and dark switched with
   `inline-block dark:hidden` / `hidden dark:inline-block`) inside an `aria-hidden` span, so the feed
   and screen readers see only the name. An area without an app icon uses its `docs.json` group icon
   through `<Icon>`. This is the one place where an app icon sits in a heading (§10). Copy the markup
   from the template.
+- **Legend and audience labels.** The first line of every release page, directly under the frontmatter,
+  explains the labels (copy it from the template). Every entry in `New apps and features`, in an app
+  section and in `Performance & stability` starts with `<Badge color="gray">Everyone</Badge>` (German
+  `Alle`) for what a person notices in their work, or `<Badge color="blue">Admins</Badge>` for a change
+  that only administrators use or must act on. `Security`, `Administration` and `Update notice for
+  self-hosters` carry one `Admins` badge under the heading instead of one per entry. Grouping stays by app.
+- **Supported until.** Below the lead, one line: `**Supported until:** <Month YYYY>`, taken from
+  `supportedUntil` of the major in `src/config/platform/releases.ts`, with the sentence from the template
+  (German `Unterstützt bis`). Every release page of a major carries it. No release date is printed, the
+  month of the release is in the `description`.
+- **Critical bug fixes.** An `## Critical bug fixes` section after the app sections, with a table
+  `App | What was wrong`, lists only fixes of errors that stopped a feature or lost input. A fix that is
+  merely annoying stays in its app section. The section is deleted when there is no such fix. German
+  `Kritische Fehlerbehebungen`, columns `App | Was falsch war`.
+- **Supported platforms.** The update notice ends before `Configuration` with a table
+  `Component | Supported` (Docker, Kubernetes, Linux, PostgreSQL, Redis, application runtime), copied from the
+  previous release and changed only where this version changes it, with values from
+  `admin/system-requirements`. A platform that is removed, deprecated or newly confirmed gets its own row
+  with that word in the second column. German `Unterstützte Plattformen`, columns `Komponente | Unterstützt`.
 - **Tags** are the sections the entry has (`New apps`, `New features`, `Bug fixes`, `Security`,
   `Administration`, `Performance & stability`, `Breaking changes`) plus the name of every app with a
   section, so readers can filter by app.

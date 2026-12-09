@@ -1,0 +1,137 @@
+---
+title: "Panels and menu items"
+sidebarTitle: "Panels and menu items"
+icon: "panel-top"
+description: "Show an app panel on a page, project, registry object or space, and add menu and action bar entries to an object, all declared in code."
+---
+
+An app is not limited to its own pages. It can attach a panel to an object, for example a test report beside a page, and add an entry to the menu of an object, for example "Export" on a work item. Both are declared as files in the app folder, and the build reads them into the manifest.
+
+An entry appears only for a person who may use the app and may see the object. Where the object belongs to a space, the app must also be active in that space. A registry object has no space, so the role of the person on its schema decides. The app receives only the kind and id of the object, never its title, and reads anything else through `ctx` with the rights of the person.
+
+## Places
+
+The places form a closed list. A folder name outside the list fails the build.
+
+| Place                  | Object          | The entry appears                                                   |
+| ---------------------- | --------------- | ------------------------------------------------------------------- |
+| `page.panel`           | Page            | As a panel in the page information                                  |
+| `project.panel`        | Project         | In the Apps tab of the project                                      |
+| `registryObject.panel` | Registry object | In the Apps tab of the object, for people with a role on its schema |
+| `space.panel`          | Space           | As a page of its own in the space                                   |
+| `task.menu`            | Work item       | In the menu of the work item                                        |
+| `page.menu`            | Page            | In the page menu                                                    |
+| `project.menu`         | Project         | In the project menu                                                 |
+| `registryObject.menu`  | Registry object | In the object menu                                                  |
+| `task.bar`             | Work item       | As a button in the action bar, at most 2 per place                  |
+| `page.bar`             | Page            | As a button in the action bar, at most 2 per place                  |
+| `registryObject.bar`   | Registry object | As a button in the action bar, at most 2 per place                  |
+
+An app can declare at most 10 panels, 20 menu and bar entries, and 5 entries per menu place. A panel on the work item is not a place: it is the task panel, a JSON file directly in `src/panels/`.
+
+## Declare a panel
+
+A panel is two files with the same name in the folder of its place: the JSON file declares it, the `.tsx` file draws it.
+
+```text
+src/panels/page.panel/notes.json
+src/panels/page.panel/notes.tsx
+```
+
+```json title="src/panels/page.panel/notes.json"
+{
+    "titleKey": "panels.notes",
+    "icon": "page"
+}
+```
+
+| Property   | Required | Meaning                                                    |
+| ---------- | -------- | ---------------------------------------------------------- |
+| `titleKey` | Yes      | Text key for the title, resolved in `i18n/<language>.json` |
+| `icon`     | Yes      | The name of an icon                                        |
+| `weight`   | No       | 0 to 999, default 100. A lower weight comes first.         |
+
+The view calls `definePanel` with the same key and place. The component receives the kind and id of the object:
+
+```tsx title="src/panels/page.panel/notes.tsx"
+import { Card, Text, definePanel } from "@getcollabase/app-sdk";
+
+function Notes({ entity }: { entity: { kind: "PAGE"; id: string } }) {
+    return (
+        <Card>
+            <Text>{`Notes for page ${entity.id}`}</Text>
+        </Card>
+    );
+}
+
+export const notes = definePanel({ key: "notes", location: "page.panel", component: Notes });
+```
+
+Import the view in `src/index.ts` and hand it to the page worker next to your pages, or the panel stays empty:
+
+```ts title="src/index.ts"
+import { startPageWorker } from "@getcollabase/app-sdk";
+
+import { home } from "./pages/home";
+import { notes } from "./panels/page.panel/notes";
+
+startPageWorker([home, notes]);
+```
+
+The panel uses the same elements as a page, and the same build rules apply.
+
+A page that serves as the work item panel has no `entity` prop. Call `useObjectIds()` from `@getcollabase/app-sdk` to read `taskId`, `projectId`, `pageId`, `spaceId` or `registryObjectId`, whichever the window has.
+
+## Declare a menu or action bar entry
+
+An entry is one JSON file in the folder of its place:
+
+```json title="src/menu-items/task.menu/export.json"
+{
+    "titleKey": "menu.export",
+    "icon": "export",
+    "requires": "edit",
+    "target": { "kind": "function", "key": "exportTask" }
+}
+```
+
+| Property   | Required | Meaning                                                                                                         |
+| ---------- | -------- | --------------------------------------------------------------------------------------------------------------- |
+| `titleKey` | Yes      | Text key for the label                                                                                          |
+| `icon`     | Yes      | The name of an icon                                                                                             |
+| `weight`   | No       | 0 to 999, default 100                                                                                           |
+| `requires` | No       | `view` (default) or `edit`. With `edit` the entry appears only for people who may edit the object.              |
+| `target`   | Yes      | What a click does: `function` runs a server function, `page` opens a page of the app, `panel` points at a panel |
+
+A function target runs as the person who clicked. Write it with `defineMenuItem` from `@getcollabase/app-sdk/server`. It receives the place and the kind and id of the object, and it may return a text to show or a page of the app to open:
+
+```ts title="src/server.ts"
+import { createApiClient, defineMenuItem } from "@getcollabase/app-sdk/server";
+
+export const exportTask = defineMenuItem(async (args, ctx) => {
+    const task = await createApiClient(ctx).get<{ title: string }>(`/api/v1/tasks/${args.entity.id}`);
+    return { message: `Exported ${task.title}` };
+});
+```
+
+`{ navigate: { pageKey: "report" } }` opens the page `report` of the app for the same object. A function without a result shows a short confirmation.
+
+## What the build checks
+
+| Rule                                              | Message                                                                                                    |
+| ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| A panel has a view                                | `The panel "notes" has no view: add src/panels/page.panel/notes.tsx with a definePanel call.`              |
+| A view has a declaration                          | `The view has no declaration: add src/panels/page.panel/notes.json with the title and icon of the panel.`  |
+| The key and place in code match the file          | `The panel key "other" must match its file name "notes".`                                                  |
+| A panel key is not a page key or a task panel key | `The panel key "home" is already used by a page or a task panel; the view of a panel is found by its key.` |
+| A target exists                                   | `menuItems.0.target.key: No function named exportTask is declared`                                         |
+| A view is imported in `src/index.ts`              | `The view src/panels/page.panel/notes.tsx is not imported here, so the panel stays empty.` (a warning)     |
+
+Each message names the file, and the line where the file is code. A JSON problem names the file only.
+
+## Related
+
+- [App manifest](/developer/apps/manifest)
+- [Server functions](/developer/apps/server-functions)
+- [Queries, reports and exports](/developer/queries-reports-exports)
+- [Build, package and logs](/developer/apps/build-and-package)
